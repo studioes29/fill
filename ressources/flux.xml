@@ -6,8 +6,17 @@
     <atom:link href="https://fill.studioes.fr/ressources/flux.xml" rel="self" type="application/rss+xml"/>
     <description>Guides, constats et études pour tenir la communication d’une commune ou d’une entreprise.</description>
     <language>fr-FR</language>
-    <lastBuildDate>Fri, 27 Nov 2026 09:00:00 +0100</lastBuildDate>
+    <lastBuildDate>Tue, 01 Dec 2026 09:00:00 +0100</lastBuildDate>
     <image><url>https://fill.studioes.fr/assets/icon-512.png</url><title>Ressources de Fill</title><link>https://fill.studioes.fr/ressources/</link></image>
+    <item>
+      <title>La com de décembre en huit rendez-vous</title>
+      <link>https://fill.studioes.fr/ressources/la-com-de-decembre/</link>
+      <guid isPermaLink="true">https://fill.studioes.fr/ressources/la-com-de-decembre/</guid>
+      <pubDate>Tue, 01 Dec 2026 09:00:00 +0100</pubDate>
+      <category>Guides</category>
+      <description>Décembre est le mois le plus dense de l’année pour la communication, et le plus court : les deux dernières semaines, une bonne partie des équipes est en congés. Programme des fêtes, dates limites, horaires d’ouverture, vœux, bilan de l’année : voici les huit rendez-vous à prévoir, dans l’ordre où ils arrivent, pour une collectivité comme pour une entreprise.</description>
+      <enclosure url="https://fill.studioes.fr/ressources/la-com-de-decembre/img/couverture.jpg" type="image/jpeg" length="115400"/>
+    </item>
     <item>
       <title>Sites des communes : un sur six s’est arrêté</title>
       <link>https://fill.studioes.fr/ressources/sites-internet-communes-barometre-2026/</link>
