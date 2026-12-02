@@ -86,8 +86,8 @@
   "serie": "Temps fort",
   "couverture": "encre",
   "titre": "Bonnes fêtes",
-  "statut": "a_produire",
-  "cover": null
+  "statut": "a_valider",
+  "cover": "/_blob/5deb04f51ae7633731f17de2ac1e7d55"
  },
  {
   "id": "2026-12-29-guide-com-janvier",
@@ -95,8 +95,8 @@
   "serie": "Guide",
   "couverture": "lavc",
   "titre": "La com de janvier",
-  "statut": "a_produire",
-  "cover": null
+  "statut": "a_valider",
+  "cover": "/_blob/6f7219cfb2c7ba2d1fbc62741af2152d"
  },
  {
   "id": "2026-12-31-outil-demarrer-2027",
@@ -104,8 +104,8 @@
   "serie": "Outil",
   "couverture": "sable",
   "titre": "Douze réglages pour démarrer 2027",
-  "statut": "a_produire",
-  "cover": null
+  "statut": "a_valider",
+  "cover": "/_blob/7cacc76eaaa21ff0d407c445a2e0b142"
  },
  {
   "id": "2027-01-05-semaine-com",
