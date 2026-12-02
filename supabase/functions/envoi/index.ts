@@ -32,7 +32,9 @@ const EXPEDITEUR_PROSPECTION = (Deno.env.get("PROSPECTION_EXPEDITEUR") ?? "").tr
 // Avec OVH, l'adresse d'envoi doit être la boîte authentifiée : sinon le message est refusé ou part mal signé.
 const DE_SMTP = SMTP_USER;
 const PAR_PASSAGE = 6;      // messages au plus par passage (toutes les 10 minutes)
-const PAR_JOUR = 45;        // plafond quotidien, toutes séquences confondues
+// plafond quotidien, toutes séquences confondues ; réglable par le secret PLAFOND_JOUR (3 déc 2026 : 20 conseillé
+// tant que la boîte d'envoi n'est pas une boîte dédiée à la prospection)
+const PAR_JOUR = Math.max(1, Math.min(200, Number(Deno.env.get("PLAFOND_JOUR") ?? "45") || 45));
 const sb = createClient(URL_SB, CLE, { auth: { persistSession: false } });
 const smtp = PAR_SMTP ? nodemailer.createTransport({ host: SMTP_HOTE, port: 465, secure: true, auth: { user: SMTP_USER, pass: SMTP_PASS } }) : null;
 
@@ -140,6 +142,13 @@ ${desinscription ? `<p style="margin:28px 0 0;font-size:12px;color:#8A8680">Vous
   throw new Error("boîte OVH non réglée (OVH_SMTP_USER, OVH_SMTP_PASS)");
 }
 
+// erreurs qui viennent de la boîte d'envoi ou du serveur, pas de l'adresse du destinataire
+function pannePlateforme(e: unknown): boolean {
+  const s = String((e as any)?.code ?? "") + " " + String((e as any)?.responseCode ?? "") + " " + String(e);
+  if (/recipients were rejected|adresse refusée/i.test(s)) return false;
+  return /Invalid login|Authentication|\b535\b|\b534\b|\b454\b|\b421\b|EAUTH|ECONNECTION|ETIMEDOUT|ESOCKET|ECONNREFUSED|ENOTFOUND|EDNS|Greeting never received|boîte OVH non réglée|too many|rate limit/i.test(s);
+}
+
 async function passage(forcer = false) {
   const jour = new Date().toLocaleDateString("en-GB", { timeZone: "Europe/Paris", weekday: "short" });
   const heure = Number(new Date().toLocaleString("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", hour12: false }));
@@ -166,6 +175,13 @@ async function passage(forcer = false) {
       if (!reste.length) await sb.from("sequence").update({ statut: "terminee", maj: new Date().toISOString() }).eq("id", d.sequence_id).eq("statut", "active");
       bilan.push({ email: d.email, rang: d.rang, envoye: true });
     } catch (e) {
+      // 3 déc 2026 : une panne de la boîte (mot de passe refusé, compte bloqué, serveur injoignable) n'est pas la faute
+      // du destinataire. Le 1er décembre, l'erreur 535 d'OVH a classé 91 séquences « en erreur » en un passage.
+      // Désormais : on laisse le message « prévu », on ne touche pas à la séquence et on arrête le passage.
+      if (pannePlateforme(e)) {
+        bilan.push({ email: d.email, panne: String(e).slice(0, 200) });
+        return { panne: String(e).slice(0, 300), envoyes: bilan, voie: "ovh" };
+      }
       await sb.from("sequence_message").update({ statut: "echec", erreur: String(e).slice(0, 300) }).eq("id", d.message_id);
       await sb.from("sequence").update({ statut: "erreur", raison: String(e).slice(0, 200), maj: new Date().toISOString() }).eq("id", d.sequence_id);
       bilan.push({ email: d.email, erreur: String(e) });
