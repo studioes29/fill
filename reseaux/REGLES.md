@@ -64,3 +64,14 @@ Ce fichier complète la charte du prompt de production. En cas de doute, il fait
 - « La com de <mois> » : toujours le modèle de guide2.py (couverture calendrier du mois, sommaire daté, semaine en tête, deux exemples, décompte, « Parlons de votre mois de … »), publié au plus près du 1er.
 - Couverture d'un outil : visuel qui dit le sujet (douze interrupteurs pour douze réglages), pas une photo d'ambiance.
 - Photos écartées : cj-bonnets et cj-flutes2 (marques lisibles).
+
+## 4 déc. (2) : passage aux réels
+
+Décision d'Ewen : à partir des prochains posts proposés, le format est le réel, à la place du carrousel. La ligne éditoriale ne change pas.
+
+- Un réel répond à une question que la cible se pose et pour laquelle elle serait prête à payer. La question ouvre le réel, dans les deux premières secondes.
+- But à terme : promouvoir les réels en publicité. Ils doivent intriguer, puis convertir : une seule idée, une seule réponse, une seule action à la fin.
+- Montage dynamique, voix off (voix de synthèse), sous-titres lisibles sans le son.
+- Images : motion design et captures d'écran mises en scène (sites, fiches Google, publications), dans la continuité des visuels actuels. Pas de plans filmés.
+- Les règles existantes restent valables : pas de dégradés, texte sur aplat, alignements, exemples universels (collectivité et entreprise), pas de tiret long.
+- Pilote en cours : sujet de janvier à choisir par Ewen, voix à valider sur un essai.
