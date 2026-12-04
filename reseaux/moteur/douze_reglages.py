@@ -42,7 +42,18 @@ def p1():
           f'<div class="D" style="font-weight:700;font-size:104px;line-height:.92;letter-spacing:-.05em">Douze réglages</div>'
           f'<div class="I" style="font-size:86px;line-height:1.04;letter-spacing:-.02em;color:{T};margin-top:6px">pour démarrer 2027.</div>'
           f'<div style="margin-top:26px;font-weight:550;font-size:32px;line-height:1.3;color:rgba(26,26,26,.78)">Une liste à cocher en janvier,<br>pour être tranquille toute l’année.</div></div>')
-    b += cadre('dr-carnet', M, 590, 904, 520, 'center 45%', 40)
+    # panneau de réglages : douze interrupteurs, les premiers déjà activés
+    tw, th, g = 208, 150, 24
+    v = ''
+    for i, t in enumerate(COURT):
+        on = i < 5
+        x = (i % 4) * (tw + g); y = (i // 4) * (th + g)
+        sw = (f'<span style="display:block;width:76px;height:42px;border-radius:21px;background:{C["lavf"] if on else "rgba(26,26,26,.14)"};position:relative">'
+              f'<span style="position:absolute;top:5px;left:{39 if on else 5}px;width:32px;height:32px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(26,26,26,.25)"></span></span>')
+        v += (f'<div style="position:absolute;left:{x}px;top:{y}px;width:{tw}px;height:{th}px;box-sizing:border-box;padding:20px 20px 0;border-radius:28px;background:#fff;box-shadow:{OMBRE}">'
+              f'<div style="display:flex;justify-content:space-between;align-items:center"><span class="D" style="font-weight:780;font-size:34px;letter-spacing:-.03em;color:{T if on else "rgba(26,26,26,.35)"}">{i + 1}</span>{sw}</div>'
+              f'<div style="margin-top:22px;font-weight:650;font-size:22px;letter-spacing:-.01em;white-space:nowrap">{t}</div></div>')
+    b += f'<div style="position:absolute;left:{M}px;top:600px;width:904px;height:{3 * th + 2 * g}px">{v}</div>'
     b += rond_fleche(1080 - M - 104, 1350 - M - 104, C['encre'], C['sable'])
     return b
 
@@ -109,7 +120,7 @@ def p6():
 
 
 def p7():
-    return fin(N, 6, MOTIF['lavf'], 'Une année<br>qui démarre bien.', 'Écrivez-nous, on regarde ça ensemble.', C['lavc'])
+    return fin(N, 6, MOTIF['lavf'], 'Une année<br>qui démarre bien.', 'Parlons de votre communication.', C['lavc'])
 
 
 PAGES = [(p1, C['sable']), (p2, C['lavc']), (lambda: pfiche(0), C['lav']), (lambda: pfiche(1), C['lavc']),
@@ -125,7 +136,7 @@ Avec un abonnement Fill, cinq cases sont déjà cochées. Il vous reste les vôt
 
 Enregistrez ce post pour le ressortir à la reprise.
 
-Écrivez-nous, on regarde ça ensemble."""
+Parlons de votre communication."""
 TAGS = "\n\n#communication #collectivites #entreprises #organisation #reseauxsociaux"
 
 if __name__ == '__main__':

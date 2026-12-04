@@ -14,7 +14,6 @@ CT = C['cort']
 # ---------- 1 · couverture (fixe) ----------
 def p1():
     b = f'<div style="position:absolute;left:{M}px;top:{M}px">{logo(56, C["encre"], C["lav"], C["cor"])}</div>'
-    b += f'<div style="position:absolute;right:{M}px;top:92px">{pill("Mairies et entreprises", C["encre"], C["sable"], 58, 24)}</div>'
     b += (f'<div style="position:absolute;left:{M}px;right:{M}px;top:196px">'
           f'<div class="D" style="font-weight:700;font-size:100px;line-height:.92;letter-spacing:-.05em">Pendant les fêtes,</div>'
           f'<div class="I" style="font-size:80px;line-height:1.04;letter-spacing:-.02em;color:{CT};margin-top:8px">qui publie à votre place{NB}?</div>'
@@ -155,21 +154,21 @@ def p7():
 
 
 def p8():
-    return fin(N, 7, '#C3604D', 'Des fêtes<br>sans trou d’air.', 'Écrivez-nous, on regarde ça ensemble.', C['corc'])
+    return fin(N, 7, '#C3604D', 'Des fêtes<br>sans trou d’air.', 'Parlons de votre communication.', C['corc'])
 
 
 PAGES = [(p1, C['corc']), (p2, C['corc']), (p3, C['cor']), (p4, C['corc']), (p5, C['cor']), (p6, C['corc']), (p7, C['cor']), (p8, C['corf'])]
 
 TEXTE = """Entre le 21 décembre et le 3 janvier, tout change : jours fériés, horaires réduits, fermetures. C'est le moment où l'on vous cherche le plus, et où l'équipe est en congé.
 
-Sous le dernier post, les questions sur les horaires restent sans réponse. Le site affiche les horaires habituels un jour férié. Le compte se tait trois semaines, puis les vœux arrivent après ceux des autres.
+Sous le dernier post, les questions sur les horaires restent sans réponse. Le site affiche les horaires habituels un jour férié. Le compte se tait deux semaines, puis les vœux arrivent après ceux des autres.
 
 Une com tenue règle ça avant le départ : horaires des fêtes publiés, site mis à jour, publications programmées, vœux prêts pour la reprise.
 
 Abonné Fill, tout est validé en décembre et part aux dates prévues. Si votre chargé de com s'absente, Relais tient le poste à partir de deux semaines, pour 690 € par semaine.
 
-Écrivez-nous, on regarde ça ensemble."""
-TAGS = "\n\n#communication #collectivites #entreprises #fetesdefinannee #reseauxsociaux"
+Parlons de votre communication."""
+TAGS = "\n\n#communication #collectivites #entreprises #fetesdefindannee #reseauxsociaux"
 
 if __name__ == '__main__':
     for i, (f, bg) in enumerate(PAGES):

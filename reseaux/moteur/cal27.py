@@ -3,7 +3,7 @@ Storytelling : couverture (à enregistrer) → contexte (une date connue se pré
 → quatre trimestres en calendrier (dates fixes de 2027, pour tous / communes / commerces) → ce que ça représente en unités → fin.
 Famille lavande (pour tous), couverture sable, 8 pages fixes. Rendu : python3 cal27.py ; render.py ca-01..08.
 Dates : jours de la semaine calculés pour 2027 (Pâques le 28 mars) ; soldes selon la règle du Code de commerce
-(hiver : mercredi 6 janvier ; été : mercredi 23 juin) ; Journées du patrimoine laissées à « mi-septembre » (dates 2027 non publiées)."""
+(hiver : mercredi 6 janvier ; été : mercredi 23 juin) ; Journées du patrimoine laissées à « mi-septembre » (dates 2027 non publiées) ; recensement : collecte à partir du jeudi 21 janvier (Insee)."""
 from kit_dec import *
 
 N = 8
@@ -53,49 +53,94 @@ def p2():
 
 
 # ---------- 3 à 6 · les trimestres ----------
+# Version 2 (retour d'Ewen du 4 déc.) : un mois par bande, avec son vrai calendrier (jours repérés) à gauche et les rendez-vous à droite ;
+# frise des douze mois en tête de page pour se situer dans l'année. Recensement : collecte à partir du jeudi 21 janvier 2027 (Insee).
+import calendar
+
+MOIS_N = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre']
+MOIS_C = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.']
+# (repère, intitulé, cible '' / 'c' communes / 'e' commerces, jours du mois à marquer)
 TRIM = [
-    ('Janvier à mars,', 'l’année démarre.', 'Vœux, soldes, recensement et budget :<br>un trimestre chargé dès la reprise.', [
-        ('Janvier', [('Tout le mois', 'Vœux et<br>rétrospective', ''), ('Mer. 6', 'Début des<br>soldes d’hiver', 'e'), ('Mi-janv.', 'Recensement<br>(communes concernées)', 'c')]),
-        ('Février', [('Selon zone', 'Horaires des<br>vacances d’hiver', ''), ('Tout le mois', 'Agenda<br>du printemps', '')]),
-        ('Mars', [('Lun. 29', 'Lundi de Pâques<br>(férié)', ''), ('Mars ou avril', 'Vote du budget', 'c')])]),
-    ('Avril à juin,', 'les beaux jours.', 'Ponts de mai, fêtes de quartier et soldes :<br>les horaires bougent, il faut les annoncer.', [
-        ('Avril', [('Jeu. 15', 'Dernier jour<br>pour le budget', 'c'), ('Selon zone', 'Vacances<br>de printemps', '')]),
-        ('Mai', [('Sam. 1er et 8', 'Fériés, un samedi', ''), ('Jeu. 6', 'Ascension<br>et son pont', ''), ('Lun. 17', 'Lundi de Pentecôte', '')]),
-        ('Juin', [('Lun. 21', 'Fête de la musique', ''), ('Mer. 23', 'Début des<br>soldes d’été', 'e'), ('Fin juin', 'Horaires d’été<br>à publier', '')])]),
-    ('Juillet à septembre,', 'l’été puis la rentrée.', 'Fermetures, fête nationale, rentrée et patrimoine :<br>la rentrée se prépare dès la fin juillet.', [
-        ('Juillet', [('Mer. 14', 'Fête nationale', ''), ('Tout l’été', 'Fermetures et<br>horaires d’été', '')]),
-        ('Août', [('Dim. 15', 'Assomption', ''), ('Fin août', 'Rentrée à annoncer', '')]),
-        ('Septembre', [('Début sept.', 'Rentrée scolaire<br>et associative', ''), ('Mi-sept.', 'Journées<br>du patrimoine', ''), ('Sept.', 'Forum des<br>associations', 'c')])]),
-    ('Octobre à décembre,', 'la fin d’année.', 'Toussaint, budget suivant et fêtes :<br>c’est aussi là que se prépare 2028.', [
-        ('Octobre', [('Selon zone', 'Vacances<br>de la Toussaint', ''), ('Tout le mois', 'Budget 2028<br>en préparation', 'c')]),
-        ('Novembre', [('Lun. 1er', 'Toussaint', ''), ('Jeu. 11', 'Armistice', '')]),
-        ('Décembre', [('Tout le mois', 'Marchés et animations', ''), ('Sam. 25', 'Noël', ''), ('Fin déc.', 'Horaires des fêtes,<br>vœux 2028', '')])]),
+    ('Janvier à mars,', 'l’année démarre.', [
+        [('Tout le mois', 'Vœux et rétrospective', '', ()), ('Mer. 6', 'Début des soldes d’hiver', 'e', (6,)), ('Jeu. 21', 'Début du recensement', 'c', (21,))],
+        [('Selon zone', 'Horaires des vacances d’hiver', '', ()), ('Tout le mois', 'Agenda du printemps', '', ())],
+        [('Lun. 29', 'Lundi de Pâques, férié', '', (29,)), ('Mars ou avril', 'Vote du budget', 'c', ())]]),
+    ('Avril à juin,', 'les beaux jours.', [
+        [('Jeu. 15', 'Date limite du budget', 'c', (15,)), ('Selon zone', 'Vacances de printemps', '', ())],
+        [('Sam. 1er et 8', 'Deux fériés un samedi', '', (1, 8)), ('Jeu. 6', 'Ascension et son pont', '', (6,)), ('Lun. 17', 'Lundi de Pentecôte', '', (17,))],
+        [('Lun. 21', 'Fête de la musique', '', (21,)), ('Mer. 23', 'Début des soldes d’été', 'e', (23,)), ('Fin juin', 'Horaires d’été à publier', '', ())]]),
+    ('Juillet à septembre,', 'l’été puis la rentrée.', [
+        [('Mer. 14', 'Fête nationale', '', (14,)), ('Tout l’été', 'Fermetures et horaires d’été', '', ())],
+        [('Dim. 15', 'Assomption', '', (15,)), ('Fin août', 'Rentrée à annoncer', '', ())],
+        [('Début sept.', 'Rentrée scolaire et associative', '', ()), ('Mi-sept.', 'Journées du patrimoine', '', ()), ('Sept.', 'Forum des associations', 'c', ())]]),
+    ('Octobre à décembre,', 'la fin d’année.', [
+        [('Selon zone', 'Vacances de la Toussaint', '', ()), ('Tout le mois', 'Budget 2028 en préparation', 'c', ())],
+        [('Lun. 1er', 'Toussaint', '', (1,)), ('Jeu. 11', 'Armistice', '', (11,))],
+        [('Tout le mois', 'Marchés et animations', '', ()), ('Sam. 25', 'Noël', '', (25,)), ('Fin déc.', 'Horaires des fêtes, vœux 2028', '', ())]]),
 ]
+COL_K = {'': (C['lavf'], C['sable']), 'c': (C['lavt'], C['sable']), 'e': (C['cor'], C['encre'])}
 
 
-def mois(nom, items, w):
+def frise_annee(k, clair):
+    """Les douze mois de 2027, le trimestre de la page en avant."""
+    cw, g = 66, 10
+    out = ''
+    for m in range(12):
+        on = m // 3 == k
+        bg = C['lavf'] if on else ('rgba(255,255,255,.5)' if clair else 'rgba(255,255,255,.3)')
+        fg = C['sable'] if on else 'rgba(26,26,26,.5)'
+        out += (f'<span style="flex:none;width:{cw}px;height:{56 if on else 48}px;border-radius:16px;background:{bg};color:{fg};display:grid;place-items:center;'
+                f'font-weight:{750 if on else 600};font-size:{19 if on else 17}px;{"box-shadow:" + OMBRE if on else ""}">{MOIS_C[m]}</span>')
+    return f'<div style="display:flex;align-items:center;gap:{g}px;margin-bottom:34px">{out}</div>'
+
+
+def mini_cal(m, marques):
+    """Calendrier du mois (2027), lundi en premier ; marques = {jour: cible}."""
+    cw, ch = 30, 23
+    out = ''.join(f'<span style="width:{cw}px;text-align:center;font-weight:700;font-size:12px;color:rgba(26,26,26,.4)">{j}</span>' for j in 'LMMJVSD')
+    out = f'<div style="display:flex;height:20px">{out}</div>'
+    for sem in calendar.Calendar(0).monthdayscalendar(2027, m + 1):
+        row = ''
+        for i, d in enumerate(sem):
+            if not d:
+                row += f'<span style="width:{cw}px"></span>'
+            elif d in marques:
+                bg, fg = COL_K[marques[d]]
+                row += (f'<span style="width:{cw}px;display:grid;place-items:center"><span style="width:26px;height:{ch}px;border-radius:9px;background:{bg};color:{fg};'
+                        f'display:grid;place-items:center;font-weight:800;font-size:14px">{d}</span></span>')
+            else:
+                row += f'<span style="width:{cw}px;text-align:center;line-height:{ch}px;font-weight:600;font-size:14px;color:rgba(26,26,26,{.32 if i >= 5 else .62})">{d}</span>'
+        out += f'<div style="display:flex;height:{ch}px">{row}</div>'
+    return out
+
+
+def bande(m, items, h):
+    marques = {d: k for _, _, k, js in items for d in js}
     rows = ''
-    for d, t, k in items:
+    for i, (rep, t, k, js) in enumerate(items):
+        bg, fg = COL_K[k] if js else (C['lavc'], C['lavt'])
         tag = ''
         if k:
-            lab, bg, fg = TAG[k]
-            tag = f'<div style="margin-top:8px">{pill(lab, bg, fg, 34, 16)}</div>'
-        rows += (f'<div style="padding:18px 0 20px;border-top:2px solid rgba(26,26,26,.07)">'
-                 f'<div style="font-weight:750;font-size:21px;letter-spacing:.02em;color:{C["lavt"]}">{d}</div>'
-                 f'<div style="margin-top:4px;font-weight:650;font-size:26px;line-height:1.22">{t}</div>{tag}</div>')
-    return (f'<div style="width:{w}px;padding:26px 24px 10px;border-radius:30px;box-sizing:border-box;background:#fff;box-shadow:{OMBRE}">'
-            f'<div class="D" style="font-weight:740;font-size:38px;letter-spacing:-.03em;padding-bottom:14px">{nom}</div>{rows}</div>')
+            lab, tb, tf = TAG[k]
+            tag = f'<span style="flex:none">{pill(lab, tb, tf, 34, 16)}</span>'
+        rows += (f'<div style="display:flex;align-items:center;gap:16px;height:54px;{"border-top:2px solid rgba(26,26,26,.07)" if i else ""}">'
+                 f'<span style="flex:none;width:150px;height:38px;border-radius:12px;background:{bg};color:{fg};display:grid;place-items:center;font-weight:750;font-size:19px">{rep}</span>'
+                 f'<span style="flex:1;font-weight:650;font-size:24px;letter-spacing:-.01em;white-space:nowrap">{t}</span>{tag}</div>')
+    return (f'<div style="height:{h}px;box-sizing:border-box;padding:0 30px;border-radius:32px;background:#fff;box-shadow:{OMBRE};display:flex;align-items:center;gap:34px">'
+            f'<div style="flex:none;width:210px"><div class="D" style="font-weight:740;font-size:30px;letter-spacing:-.03em;margin-bottom:8px">{MOIS_N[m]}</div>{mini_cal(m, marques)}</div>'
+            f'<div style="flex:1;min-width:0">{rows}</div></div>')
 
 
 def ptrim(k):
-    l1, l2, desc, ms = TRIM[k]
+    l1, l2, ms = TRIM[k]
     nom = ['lav', 'lavc', 'lav', 'lavc'][k]
     b = fond(nom) + hd(N, 2 + k, nom)
-    w = (904 - 2 * 16) // 3
-    v = f'<div style="display:flex;gap:16px;align-items:stretch">' + ''.join(mois(n, it, w) for n, it in ms) + '</div>'
-    leg = (f'<div style="margin-top:22px;display:flex;gap:12px;align-items:center;font-weight:600;font-size:20px;color:{GRIS}">'
-           f'Sans mention : pour tous{NB}·{NB}{pill("Communes", C["lavf"], C["sable"], 34, 16)}{pill("Commerces", C["cor"], C["encre"], 34, 16)}</div>')
-    b += mise2(tete(l1, l2, desc, 84, C['encre'], C['lavt'] if nom == 'lavc' else C['encre'], 'rgba(26,26,26,.78)'), v + leg, 640)
+    h, g = 232, 20
+    v = f'<div style="display:flex;flex-direction:column;gap:{g}px">' + ''.join(bande(3 * k + i, it, h) for i, it in enumerate(ms)) + '</div>'
+    leg = (f'<span style="display:inline-flex;gap:12px;align-items:center;font-weight:600;font-size:23px;color:rgba(26,26,26,.72)">'
+           f'Pour tous, sauf mention{NB}:{NB}{pill("Communes", C["lavf"], C["sable"], 38, 18)}{pill("Commerces", C["cor"], C["encre"], 38, 18)}</span>')
+    b += mise2(tete(l1, l2, leg, 76, C['encre'], C['lavt'] if nom == 'lavc' else C['encre'], 'rgba(26,26,26,.78)', pre=frise_annee(k, nom == 'lavc')),
+               v, 3 * h + 2 * g, gmin=36)
     return b
 
 
@@ -122,7 +167,7 @@ def p7():
 
 
 def p8():
-    return fin(N, 7, MOTIF['lavf'], 'Une année<br>bien calée.', 'Écrivez-nous, on regarde ça ensemble.', C['lavc'])
+    return fin(N, 7, MOTIF['lavf'], 'Une année<br>bien calée.', 'Parlons de votre communication.', C['lavc'])
 
 
 PAGES = [(p1, C['sable']), (p2, C['lavc']), (lambda: ptrim(0), C['lav']), (lambda: ptrim(1), C['lavc']),
@@ -138,7 +183,7 @@ Avec Fill, chaque rendez-vous devient une demande planifiée. Vous validez, tout
 
 Enregistrez ce post pour l'avoir sous la main toute l'année.
 
-Écrivez-nous, on regarde ça ensemble."""
+Parlons de votre communication."""
 TAGS = "\n\n#communication #collectivites #entreprises #calendrier2027 #reseauxsociaux"
 
 if __name__ == '__main__':

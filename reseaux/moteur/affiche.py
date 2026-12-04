@@ -1,11 +1,14 @@
-"""Démo · « Une affiche reçue, trois formats publiés » (mardi 22 décembre 2026, 11 h).
+"""Démo · « On vous envoie une affiche. Et maintenant ? » (mardi 22 décembre 2026, 11 h).
+Version 2 (retour d'Ewen du 4 déc.) : couverture et titre refaits (le mail reçu avec l'affiche en pièce jointe), page 2 en maquette de téléphone
+(l'affiche publiée telle quelle, ce qu'elle perd), nouvelle page 3 qui dit que Fill s'en occupe et annonce les trois formats, pages suivantes numérotées. 9 pages.
 Storytelling : couverture → contexte (une affiche A4 n'est pas faite pour un écran : coupée, trop petite, texte prisonnier de l'image)
 → la demande (le fichier tel quel, trois supports, 3 unités) → post carré → story → fiche agenda du site → décompte → fin.
 Exemple fictif : concert solidaire d'une chorale, samedi 23 janvier 2027 (un samedi), reçu par une mairie ou une entreprise partenaire.
 Famille lavande (pour tous), couverture lavande, 8 pages fixes. Rendu : python3 affiche.py ; render.py af-01..08."""
 from kit_dec import *
+from lgen import arrow
 
-N = 8
+N = 9
 NOM = 'Votre structure'
 EV = 'Concert solidaire'
 QUAND = f'Samedi 23 janvier · 20{NB}h{NB}30'
@@ -30,38 +33,79 @@ def affiche(w, dense=True):
             f'<div style="position:absolute;left:0;right:0;bottom:0;height:{t(46)}px;background:{C["cort"]};color:#FFF7EC;display:flex;align-items:center;justify-content:space-between;padding:0 {t(18)}px;font-weight:700;font-size:{t(11)}px;letter-spacing:.08em;text-transform:uppercase"><span>Ensemble vocal</span><span>Entrée libre</span></div></div>')
 
 
-# ---------- 1 · couverture (fixe) ----------
+# ---------- 1 · couverture (fixe) : le mail reçu ----------
 def p1():
-    b = f'<div style="position:absolute;left:{M}px;top:{M}px">{logo(56, C["encre"], C["lavf"], C["cor"])}</div>'
-    b += f'<div style="position:absolute;right:{M}px;top:92px">{pill("Comment ça marche", C["encre"], C["sable"], 58, 24)}</div>'
-    b += (f'<div style="position:absolute;left:{M}px;right:{M}px;top:196px">'
-          f'<div class="D" style="font-weight:700;font-size:104px;line-height:.92;letter-spacing:-.05em">Une affiche reçue,</div>'
-          f'<div class="I" style="font-size:88px;line-height:1.04;letter-spacing:-.02em;color:{C["lavt"]};margin-top:6px">trois formats publiés.</div>'
-          f'<div style="margin-top:26px;font-weight:550;font-size:32px;line-height:1.3;color:rgba(26,26,26,.78)">Ce que devient le fichier d’une association<br>ou d’un partenaire, une fois envoyé.</div></div>')
-    b += cadre('af-panneau', M, 600, 904, 500, 'center 50%', 40)
+    b = fond('lav')
+    b += f'<div style="position:absolute;left:{M}px;top:{M}px">{logo(56, C["encre"], C["lavf"], C["cor"])}</div>'
+    b += (f'<div style="position:absolute;left:{M}px;right:{M}px;top:190px">'
+          f'<div class="D" style="font-weight:700;font-size:104px;line-height:.92;letter-spacing:-.05em">On vous envoie<br>une affiche.</div>'
+          f'<div class="I" style="font-size:96px;line-height:1.06;letter-spacing:-.02em;color:{C["lavt"]};margin-top:8px">Et maintenant{NB}?</div></div>')
+    # l'affiche reçue, en grand
+    b += f'<div style="position:absolute;left:574px;top:566px;transform:rotate(4deg);box-shadow:0 40px 70px -34px rgba(26,10,60,.6);border-radius:10px">{affiche(392)}</div>'
+    # le mail
+    pj = (f'<div style="margin-top:18px;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:rgba(26,26,26,.05)">'
+          f'<span style="flex:none;width:46px;height:56px;border-radius:8px;background:{C["cor"]};display:grid;place-items:center;font-weight:800;font-size:14px">PDF</span>'
+          f'<div><b style="font-size:21px">affiche-concert.pdf</b><div style="font-weight:550;font-size:17px;color:{GRIS}">Format A4</div></div></div>')
+    mail = (f'<div style="display:flex;align-items:center;gap:14px">{av("CH", C["corc"], s=54)}<div style="flex:1"><b style="font-size:23px">La chorale</b>'
+            f'<div style="font-weight:550;font-size:18px;color:{GRIS}">à vous · 9:12</div></div>{ico("mail", 28, C["lavt"])}</div>'
+            f'<div class="D" style="margin-top:18px;font-weight:720;font-size:30px;letter-spacing:-.02em;line-height:1.08">Notre affiche pour le concert</div>'
+            f'<div style="margin-top:10px;font-weight:550;font-size:23px;line-height:1.38;color:rgba(26,26,26,.8)">Bonjour, pourriez-vous la relayer<br>sur vos réseaux et votre site ? Merci !</div>{pj}')
+    b += carte(M, 884, 474, mail, pad='24px 26px 24px', rad=34, rot=-2.5)
     b += rond_fleche(1080 - M - 104, 1350 - M - 104, C['encre'], C['sable'])
     return b
 
 
-# ---------- 2 · contexte : une affiche n'est pas faite pour un écran ----------
+# ---------- 2 · le problème : publiée telle quelle ----------
+def note(x, y, t, s, w=330):
+    return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;padding:18px 22px;border-radius:22px;background:#fff;box-shadow:{OMBRE};box-sizing:border-box">'
+            f'<div style="display:flex;gap:12px;align-items:center">{croix(34, 10, C["corc"], C["cort"])}<b style="font-size:23px;line-height:1.15">{t}</b></div>'
+            f'<div style="margin:8px 0 0 46px;font-weight:550;font-size:19px;line-height:1.32;color:{GRIS}">{s}</div></div>')
+
+
 def p2():
     b = fond('lavc') + hd(N, 1, 'lavc')
-    aw = 380
-    v = f'<div style="position:absolute;left:0;top:0">{affiche(aw)}</div>'
-    # cadre carré : ce que garde un post carré
+    pw, ph = 400, 680
+    aw = pw - 24
     ah = round(aw * 1.414)
-    y0 = round((ah - aw) / 2)
-    v += f'<div style="position:absolute;left:-6px;top:{y0 - 6}px;width:{aw + 12}px;height:{aw + 12}px;border-radius:14px;box-shadow:inset 0 0 0 6px {C["lavf"]}"></div>'
-    pts = [('Coupée en carré', 'Le haut et le bas<br>sont coupés.'), ('Trop petite sur téléphone', 'Les infos pratiques<br>deviennent illisibles.'),
-           ('Le texte reste dans l’image', 'Invisible pour la recherche<br>et les lecteurs d’écran.')]
-    rows = ''.join(f'<div style="display:flex;gap:16px;align-items:flex-start;padding:22px 0;border-top:{"none" if i == 0 else "2px solid rgba(26,26,26,.07)"}">'
-                   f'<span class="D" style="flex:none;width:46px;height:46px;border-radius:50%;background:{C["lavc"]};color:{C["lavt"]};display:grid;place-items:center;font-weight:760;font-size:24px">{i + 1}</span>'
-                   f'<div><b style="font-size:25px;line-height:1.2">{t}</b><div style="margin-top:4px;font-weight:550;font-size:21px;line-height:1.35;color:{GRIS}">{s}</div></div></div>'
-                   for i, (t, s) in enumerate(pts))
-    v += carte(aw + 34, 40, 904 - aw - 34, f'{ent("Publiée telle quelle")}<div style="margin-top:6px">{rows}</div>', pad='26px 28px 10px', rad=32)
-    b += mise2(tete('Une affiche A4', 'n’est pas faite pour un écran.',
-                    'Elle arrive souvent en PDF, pensée pour un panneau.<br>Posée telle quelle sur les réseaux, elle perd l’essentiel.', 84, C['encre'], C['lavt']), v, ah)
+    # l'affiche A4 rognée au carré dans le fil
+    crop = (f'<div style="position:relative;width:{aw}px;height:{aw}px;overflow:hidden"><div style="position:absolute;left:0;top:{-round((ah - aw) / 2)}px">{affiche(aw)}</div></div>')
+    ecran = (f'<div style="height:44px"></div><div style="padding:0 16px">{entete_post(NOM, "Il y a 2 h", s=38)}</div>{crop}'
+             f'<div style="padding:0 16px">{icones_post()}<div style="margin-top:8px;font-weight:550;font-size:18px;line-height:1.4"><b>{NOM}</b> À ne pas manquer !</div></div>')
+    tel = (f'<div style="position:absolute;left:0;top:0;width:{pw}px;height:{ph}px;border-radius:52px;background:{C["encre"]};padding:12px;box-sizing:border-box;box-shadow:{OMBRE}">'
+           f'<div style="position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:#fff">{ecran}'
+           f'<div style="position:absolute;left:50%;top:12px;transform:translateX(-50%);width:110px;height:26px;border-radius:13px;background:{C["encre"]}"></div></div></div>')
+    x = pw + 44
+    w = 904 - x
+    v = tel
+    v += note(x, 96, 'Le haut et le bas coupés', 'Le fil recadre l’A4 : la photo<br>et l’organisateur disparaissent.', w)
+    v += note(x, 286, 'Trop petit sur un téléphone', 'La date et le lieu<br>deviennent illisibles.', w)
+    v += note(x, 462, 'Rien dans la légende', 'Le texte reste dans l’image : introuvable,<br>et muet pour un lecteur d’écran.', w)
+    b += mise2(tete('Publiée telle quelle,', 'elle perd l’essentiel.',
+                    'Une affiche est pensée pour un panneau,<br>pas pour l’écran d’un téléphone.', 84, C['encre'], C['lavt']), v, ph)
     return b
+
+
+# ---------- 3 · la transition : Fill s'en occupe, en trois formats ----------
+def p3b():
+    b = fond('lavf') + hd(N, 2, 'lavf')
+    v = f'<div style="position:absolute;left:0;top:40px;transform:rotate(-3deg)">{affiche(250)}</div>'
+    v += f'<div style="position:absolute;left:278px;top:186px;width:64px;height:64px;border-radius:50%;background:{C["cor"]};display:grid;place-items:center">{arrow(C["encre"], 30)}</div>'
+    fmts = [('Un post carré', 'Pour Facebook et Instagram'), ('Une story', 'Pour le rappel de la veille'), ('Une fiche agenda', 'Pour votre site internet')]
+    x = 372
+    for i, (t, s) in enumerate(fmts):
+        v += (f'<div style="position:absolute;left:{x}px;top:{i * 148}px;width:{904 - x}px;height:132px;box-sizing:border-box;padding:0 28px;border-radius:30px;background:#fff;'
+              f'box-shadow:{OMBRE};display:flex;align-items:center;gap:22px">'
+              f'<span class="D" style="flex:none;width:68px;height:68px;border-radius:50%;background:{C["lavc"]};color:{C["lavt"]};display:grid;place-items:center;font-weight:780;font-size:34px">{i + 1}</span>'
+              f'<div><div class="D" style="font-weight:730;font-size:33px;letter-spacing:-.025em">{t}</div>'
+              f'<div style="margin-top:3px;font-weight:550;font-size:22px;color:{GRIS}">{s}</div></div></div>')
+    b += mise2(tete('Fill s’en occupe,', 'en trois formats.',
+                    'Vous nous transmettez le fichier. Nous le recomposons<br>pour chaque support, et vous validez avant publication.',
+                    88, C['sable'], C['lavc'], 'rgba(248,245,242,.88)'), v, 428)
+    return b
+
+
+def etape(t, sombre=False):
+    return f'<div style="margin-bottom:22px">{pill(t, C["encre"], C["sable"], 52, 22)}</div>'
 
 
 # ---------- 3 · la demande ----------
@@ -69,7 +113,7 @@ SUP = [('Publication', 'Facebook et Instagram', '1'), ('Story', 'Rappel la veill
 
 
 def p3():
-    b = fond('lav') + hd(N, 2, 'lav')
+    b = fond('lav') + hd(N, 3, 'lav')
     pj = (f'<div style="display:flex;align-items:center;gap:16px;margin-top:12px;padding:16px 20px;border-radius:20px;background:rgba(26,26,26,.04)">'
           f'<span style="flex:none;width:54px;height:66px;border-radius:8px;background:{C["cor"]};display:grid;place-items:center;font-weight:800;font-size:15px;color:{C["encre"]}">PDF</span>'
           f'<div><b style="font-size:23px">affiche-concert.pdf</b><div style="font-weight:550;font-size:19px;color:{GRIS}">Reçue de la chorale, format A4</div></div></div>')
@@ -82,14 +126,14 @@ def p3():
            f'<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-radius:20px;background:{C["lavc"]}">'
            f'<b style="font-size:24px">Total, affiché avant l’envoi</b><span class="D" style="font-weight:760;font-size:34px;color:{C["lavt"]}">3 unités</span></div>')
     v = carte(0, 0, 904, sujet + sup, pad='30px 38px 32px', rad=40)
-    b += mise2(tete('Vous l’envoyez', 'telle quelle.',
-                    'Le fichier reçu et une phrase de contexte suffisent.<br>Vous cochez les formats voulus.', 88, C['encre'], C['encre'], C['encre']), v, 700)
+    b += mise2(tete('Vous transmettez', 'le fichier, c’est tout.',
+                    'L’affiche reçue et une phrase de contexte suffisent.<br>Vous cochez les formats voulus.', 84, C['encre'], C['encre'], C['encre'], pre=etape('Votre part')), v, 700)
     return b
 
 
 # ---------- 4 · le post carré ----------
 def p4():
-    b = fond('lavc') + hd(N, 3, 'lavc')
+    b = fond('lavc') + hd(N, 4, 'lavc')
     img = (f'<div style="position:relative;height:422px;border-radius:18px;overflow:hidden;background:{C["lavf"]}">'
            f'<div style="position:absolute;left:0;right:0;top:0;height:228px"><img src="{HD}af-chorale.jpg" style="width:100%;height:100%;object-fit:cover;object-position:center 40%"></div>'
            f'<div style="position:absolute;left:0;right:0;top:228px;bottom:0;padding:20px 22px;color:{C["sable"]}">'
@@ -105,14 +149,14 @@ def p4():
            f'Entrée libre, au profit de l’épicerie solidaire.</div>'
            f'<div style="margin-top:18px;padding-top:12px;border-top:2px solid rgba(26,26,26,.07)">{ment}</div>')
     v += carte(494, 80, 410, leg, pad='26px 28px 20px', rad=30)
-    b += mise2(tete('Un post carré,', 'recomposé pour le fil.',
-                    'La photo, le titre et la date en grand ;<br>le reste de l’affiche passe dans la légende.', 88, C['encre'], C['lavt']), v, 640)
+    b += mise2(tete('Un post carré,', 'lisible dans le fil.',
+                    'La photo, le titre et la date en grand ;<br>le reste de l’affiche passe dans la légende.', 84, C['encre'], C['lavt'], pre=etape('Format 1 sur 3')), v, 640)
     return b
 
 
 # ---------- 5 · la story ----------
 def p5():
-    b = fond('lav') + hd(N, 4, 'lav')
+    b = fond('lav') + hd(N, 5, 'lav')
     pw, ph = 330, 640
     bars = ''.join(f'<span style="flex:1;height:4px;border-radius:2px;background:{"#fff" if i == 0 else "rgba(255,255,255,.4)"}"></span>' for i in range(3))
     story = (f'<div style="position:absolute;left:0;top:0;width:{pw}px;height:{ph}px;border-radius:44px;background:{C["encre"]};padding:12px;box-sizing:border-box;box-shadow:{OMBRE}">'
@@ -130,14 +174,14 @@ def p5():
     rows = ''.join(f'<div style="padding:20px 0;border-top:{"none" if i == 0 else "2px solid rgba(26,26,26,.07)"}"><div style="display:flex;gap:12px;align-items:center">{coche(32, 9)}'
                    f'<b style="font-size:24px">{t}</b></div><div style="margin:6px 0 0 44px;font-weight:550;font-size:20px;color:{GRIS}">{s}</div></div>' for i, (t, s) in enumerate(why))
     v = story + carte(pw + 40, 110, 904 - pw - 40, rows, pad='16px 30px 12px', rad=32)
-    b += mise2(tete('Une story,', 'pour le rappel.',
-                    'Publiée la veille, à la date que vous choisissez.', 88, C['encre'], C['encre'], C['encre']), v, ph)
+    b += mise2(tete('Une story,', 'pour le rappel de la veille.',
+                    'Elle part à la date et à l’heure que vous choisissez.', 84, C['encre'], C['encre'], C['encre'], pre=etape('Format 2 sur 3')), v, ph)
     return b
 
 
 # ---------- 6 · la fiche agenda du site ----------
 def p6():
-    b = fond('lavc') + hd(N, 5, 'lavc')
+    b = fond('lavc') + hd(N, 6, 'lavc')
     menu = (f'<div style="display:flex;align-items:center;gap:26px;padding-bottom:18px;border-bottom:2px solid rgba(26,26,26,.06)">'
             f'<b class="D" style="font-size:24px;letter-spacing:-.02em">{NOM}</b>'
             + ''.join(f'<span style="font-weight:{700 if m == "Agenda" else 550};font-size:19px;color:{C["lavt"] if m == "Agenda" else GRIS}">{m}</span>' for m in ('Actualités', 'Agenda', 'Contact'))
@@ -155,14 +199,14 @@ def p6():
            f'<span style="display:flex;align-items:center;gap:10px;height:56px;padding:0 24px;border-radius:16px;background:{C["lavf"]};color:{C["sable"]};font-weight:700;font-size:20px">Ajouter à mon agenda</span>'
            f'<span style="display:flex;align-items:center;height:56px;padding:0 24px;border-radius:16px;box-shadow:inset 0 0 0 3px {C["lavf"]};color:{C["lavf"]};font-weight:700;font-size:20px">Affiche en PDF</span></div>')
     v = carte(0, 0, 904, barre_nav(f'{NOM} · Agenda') + menu + fiche + txt, pad='26px 34px 32px', rad=38)
-    b += mise2(tete('Une fiche agenda', 'sur le site.',
-                    'Tout le texte de l’affiche, cette fois en vrai texte :<br>on le trouve en cherchant « concert » ou « 23 janvier ».', 88, C['encre'], C['lavt']), v, 700)
+    b += mise2(tete('Une fiche agenda,', 'sur votre site.',
+                    'Tout le texte de l’affiche, cette fois en vrai texte :<br>on le trouve en cherchant « concert » ou « 23 janvier ».', 84, C['encre'], C['lavt'], pre=etape('Format 3 sur 3')), v, 700)
     return b
 
 
 # ---------- 7 · le décompte ----------
 def p7():
-    b = fond('lavf') + hd(N, 6, 'lavf')
+    b = fond('lavf') + hd(N, 7, 'lavf')
     fmts = [('Post carré', 'Facebook et Instagram'), ('Story', 'La veille'), ('Fiche agenda', 'Site internet')]
     tiles = ''.join(f'<div style="flex:1;padding:26px 24px;border-radius:28px;background:{C["lavc"]}">'
                     f'<span class="D" style="display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:{C["lavf"]};color:{C["sable"]};font-weight:760;font-size:28px">1</span>'
@@ -175,26 +219,26 @@ def p7():
              f'<div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px">{cases}</div>'
              f'<div style="margin-top:14px;font-weight:600;font-size:22px;color:{GRIS}">Il en reste 12 pour le reste du mois.</div></div>')
     v = carte(0, 0, 904, inner, pad='32px 38px 34px', rad=40)
-    b += mise2(tete('Vous relisez,', 'tout part à la date prévue.',
+    b += mise2(tete('Vous validez,', 'tout part à la date prévue.',
                     'Un lien pour valider les trois formats d’un coup.<br>Le coût est connu avant l’envoi.', 84, C['sable'], C['lavc'], 'rgba(248,245,242,.88)'), v, 640)
     return b
 
 
 def p8():
-    return fin(N, 7, MOTIF['lavf'], 'Une affiche reçue,<br>trois formats.', 'Écrivez-nous, on regarde ça ensemble.', C['lavc'])
+    return fin(N, 8, MOTIF['lavf'], 'Une affiche reçue,<br>trois formats publiés.', 'Parlons de votre communication.', C['lavc'])
 
 
-PAGES = [(p1, C['lav']), (p2, C['lavc']), (p3, C['lav']), (p4, C['lavc']), (p5, C['lav']), (p6, C['lavc']), (p7, C['lavf']), (p8, C['lavf'])]
+PAGES = [(p1, C['lav']), (p2, C['lavc']), (p3b, C['lavf']), (p3, C['lav']), (p4, C['lavc']), (p5, C['lav']), (p6, C['lavc']), (p7, C['lavf']), (p8, C['lavf'])]
 
-TEXTE = """Une association, un club ou un partenaire vous envoie son affiche. Elle est en A4, pensée pour un panneau.
+TEXTE = """Une association, un club ou un partenaire vous envoie son affiche et vous demande de la relayer. Elle est en A4, pensée pour un panneau.
 
-Posée telle quelle sur les réseaux, elle est coupée en carré, trop petite sur téléphone, et son texte reste prisonnier de l'image.
+Publiée telle quelle, elle est coupée par le fil, trop petite sur un téléphone, et son texte reste prisonnier de l'image.
 
-Avec Fill, vous transmettez le fichier tel quel et vous cochez les formats. Il en ressort un post carré recomposé, avec le texte de l'affiche en légende ; une story de rappel la veille ; une fiche agenda complète sur votre site.
+Fill s'en occupe : vous transmettez le fichier et vous cochez les formats. Il en ressort un post carré recomposé, avec le texte de l'affiche en légende ; une story de rappel la veille ; une fiche agenda complète sur votre site.
 
 Trois formats, trois unités, et une seule validation par lien. Pour une commune comme pour une entreprise.
 
-Écrivez-nous, on regarde ça ensemble."""
+Parlons de votre communication."""
 TAGS = "\n\n#communication #collectivites #entreprises #associations #reseauxsociaux"
 
 if __name__ == '__main__':

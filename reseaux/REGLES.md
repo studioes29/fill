@@ -54,3 +54,13 @@ Ce fichier complète la charte du prompt de production. En cas de doute, il fait
 - Demande : « pas besoin de texte rédigé » ; la photo est facultative (si le client en a une, sinon Fill propose un visuel).
 - Couverture d'un guide de saison : photo vivante de la saison (hiver, fêtes) avec un élément graphique fort.
 - Série « La com de <mois> » (modèle guide2.py) : format jugé très intéressant par Ewen, à tenir chaque mois, publié juste avant le mois concerné (dernier mardi ou jeudi du mois précédent, ou le 1er). La com de janvier : mardi 29 déc. 2026 (remplace « Les vœux 2027 en quatre formats », intégré comme page).
+
+## 4 déc. (retours sur les posts du 15 au 31 déc.)
+- Fin de description et dernière page : « Parlons de votre communication. » (remplace « Écrivez-nous, on regarde ça ensemble. », jugée maladroite). Les guides du mois gardent « Parlons de votre mois de … ».
+- Pas de pastille de cible en couverture (« Mairies et entreprises ») : inutile.
+- Calendrier (cal27.py) : un mois par bande avec son vrai calendrier et les jours repérés, frise des douze mois en tête ; pas de colonnes de texte.
+- Démo : une page dit clairement que Fill s'en occupe et annonce les étapes qui suivent (affiche.py, p3b), pages suivantes numérotées (« Format 1 sur 3 »). Titre de couverture = la situation vécue (« On vous envoie une affiche. Et maintenant ? »).
+- Post de vœux (bonnes_fetes.py) : carte de vœux hors charte, sans appel à l'action ni détail de jours ouvrés ou fériés ; les deux « l » de « Belles » sont ceux du logo.
+- « La com de <mois> » : toujours le modèle de guide2.py (couverture calendrier du mois, sommaire daté, semaine en tête, deux exemples, décompte, « Parlons de votre mois de … »), publié au plus près du 1er.
+- Couverture d'un outil : visuel qui dit le sujet (douze interrupteurs pour douze réglages), pas une photo d'ambiance.
+- Photos écartées : cj-bonnets et cj-flutes2 (marques lisibles).
