@@ -75,3 +75,6 @@ Décision d'Ewen : à partir des prochains posts proposés, le format est le ré
 - Images : motion design et captures d'écran mises en scène (sites, fiches Google, publications), dans la continuité des visuels actuels. Pas de plans filmés.
 - Les règles existantes restent valables : pas de dégradés, texte sur aplat, alignements, exemples universels (collectivité et entreprise), pas de tiret long.
 - Pilote en cours : sujet de janvier à choisir par Ewen, voix à valider sur un essai.
+- Voix retenue par Ewen le 4 déc. : ElevenLabs, voix « Manon » (voice_id m5U7XCsc8v988k2RJAqN), modèle eleven_v4. La même pour tous les réels.
+- Son : bruitages calés sur ce qui se passe à l'écran et musique, jamais un habillage de publicité générique.
+- Pilote : « Votre dernier post date de quand ? », script validé à l'écoute (prise de 14,6 s).
