@@ -161,7 +161,7 @@ PAGES = [(p1, C['corc']), (p2, C['corc']), (p3, C['cor']), (p4, C['corc']), (p5,
 
 TEXTE = """Entre le 21 décembre et le 3 janvier, tout change : jours fériés, horaires réduits, fermetures. C'est le moment où l'on vous cherche le plus, et où l'équipe est en congé.
 
-Sous le dernier post, les questions sur les horaires restent sans réponse. Le site affiche les horaires habituels un jour férié. Le compte se tait deux semaines, puis les vœux arrivent après ceux des autres.
+Sous le dernier post, les questions sur les horaires restent sans réponse. Le site affiche les horaires habituels un jour férié. Le compte se tait trois semaines, puis les vœux arrivent après ceux des autres.
 
 Une com tenue règle ça avant le départ : horaires des fêtes publiés, site mis à jour, publications programmées, vœux prêts pour la reprise.
 
