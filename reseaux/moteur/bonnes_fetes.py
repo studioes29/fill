@@ -139,11 +139,10 @@ def signature(h=64):
 
 
 def p1():
-    b = neige(7, 120, 30, 900, evite=lambda x, y: 96 < x < 984 and 150 < y < 770)
+    b = neige(7, 120, 30, 900, evite=lambda x, y: 96 < x < 984 and 180 < y < 790)
     b += village(920)
-    b += f'<div style="position:absolute;left:0;right:0;top:176px">{belles(300)}</div>'
-    b += (f'<div class="I" style="position:absolute;left:0;right:0;top:462px;text-align:center;font-size:232px;line-height:1;letter-spacing:-.03em;color:{C["lavc"]}">fêtes</div>'
-          f'<div style="position:absolute;left:0;right:0;top:716px;text-align:center;font-weight:600;font-size:32px;letter-spacing:.22em;text-transform:uppercase;color:{C["sable"]}">de fin d’année</div>')
+    b += f'<div style="position:absolute;left:0;right:0;top:214px">{belles(300)}</div>'
+    b += f'<div class="I" style="position:absolute;left:0;right:0;top:500px;text-align:center;font-size:232px;line-height:1;letter-spacing:-.03em;color:{C["lavc"]}">fêtes</div>'
     b += signature() + GRAIN
     return b
 

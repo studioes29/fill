@@ -33,24 +33,20 @@ def affiche(w, dense=True):
             f'<div style="position:absolute;left:0;right:0;bottom:0;height:{t(46)}px;background:{C["cort"]};color:#FFF7EC;display:flex;align-items:center;justify-content:space-between;padding:0 {t(18)}px;font-weight:700;font-size:{t(11)}px;letter-spacing:.08em;text-transform:uppercase"><span>Ensemble vocal</span><span>Entrée libre</span></div></div>')
 
 
-# ---------- 1 · couverture (fixe) : le mail reçu ----------
+# ---------- 1 · couverture (fixe) : l'affiche reçue, avec le mot qui l'accompagne ----------
 def p1():
     b = fond('lav')
     b += f'<div style="position:absolute;left:{M}px;top:{M}px">{logo(56, C["encre"], C["lavf"], C["cor"])}</div>'
     b += (f'<div style="position:absolute;left:{M}px;right:{M}px;top:190px">'
           f'<div class="D" style="font-weight:700;font-size:104px;line-height:.92;letter-spacing:-.05em">On vous envoie<br>une affiche.</div>'
           f'<div class="I" style="font-size:96px;line-height:1.06;letter-spacing:-.02em;color:{C["lavt"]};margin-top:8px">Et maintenant{NB}?</div></div>')
-    # l'affiche reçue, en grand
-    b += f'<div style="position:absolute;left:574px;top:566px;transform:rotate(4deg);box-shadow:0 40px 70px -34px rgba(26,10,60,.6);border-radius:10px">{affiche(392)}</div>'
-    # le mail
-    pj = (f'<div style="margin-top:18px;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:rgba(26,26,26,.05)">'
-          f'<span style="flex:none;width:46px;height:56px;border-radius:8px;background:{C["cor"]};display:grid;place-items:center;font-weight:800;font-size:14px">PDF</span>'
-          f'<div><b style="font-size:21px">affiche-concert.pdf</b><div style="font-weight:550;font-size:17px;color:{GRIS}">Format A4</div></div></div>')
-    mail = (f'<div style="display:flex;align-items:center;gap:14px">{av("CH", C["corc"], s=54)}<div style="flex:1"><b style="font-size:23px">La chorale</b>'
-            f'<div style="font-weight:550;font-size:18px;color:{GRIS}">à vous · 9:12</div></div>{ico("mail", 28, C["lavt"])}</div>'
-            f'<div class="D" style="margin-top:18px;font-weight:720;font-size:30px;letter-spacing:-.02em;line-height:1.08">Notre affiche pour le concert</div>'
-            f'<div style="margin-top:10px;font-weight:550;font-size:23px;line-height:1.38;color:rgba(26,26,26,.8)">Bonjour, pourriez-vous la relayer<br>sur vos réseaux et votre site ? Merci !</div>{pj}')
-    b += carte(M, 884, 474, mail, pad='24px 26px 24px', rad=34, rot=-2.5)
+    aw = 440
+    b += f'<div style="position:absolute;left:{M + 150}px;top:596px;transform:rotate(-3deg);box-shadow:0 44px 80px -36px rgba(26,10,60,.65);border-radius:10px">{affiche(aw)}</div>'
+    # le mot collé sur l'affiche
+    b += (f'<div style="position:absolute;left:{M + 150 + aw - 96}px;top:660px;width:292px;box-sizing:border-box;padding:26px 26px 28px;background:{C["corc"]};transform:rotate(5deg);'
+          f'box-shadow:0 26px 40px -22px rgba(26,10,60,.55)">'
+          f'<div class="I" style="font-weight:400;font-size:40px;line-height:1.12;color:{C["encre"]}">Vous pouvez<br>la relayer{NB}?<br>Merci{NB}!</div>'
+          f'<div style="margin-top:14px;font-weight:650;font-size:20px;color:{C["cort"]}">La chorale</div></div>')
     b += rond_fleche(1080 - M - 104, 1350 - M - 104, C['encre'], C['sable'])
     return b
 
@@ -81,26 +77,48 @@ def p2():
     v += note(x, 286, 'Trop petit sur un téléphone', 'La date et le lieu<br>deviennent illisibles.', w)
     v += note(x, 462, 'Rien dans la légende', 'Le texte reste dans l’image : introuvable,<br>et muet pour un lecteur d’écran.', w)
     b += mise2(tete('Publiée telle quelle,', 'elle perd l’essentiel.',
-                    'Une affiche est pensée pour un panneau,<br>pas pour l’écran d’un téléphone.', 84, C['encre'], C['lavt']), v, ph)
+                    'Une affiche est pensée pour être imprimée,<br>pas pour l’écran d’un téléphone.', 84, C['encre'], C['lavt']), v, ph)
     return b
 
 
 # ---------- 3 · la transition : Fill s'en occupe, en trois formats ----------
 def p3b():
     b = fond('lavf') + hd(N, 2, 'lavf')
-    v = f'<div style="position:absolute;left:0;top:40px;transform:rotate(-3deg)">{affiche(250)}</div>'
-    v += f'<div style="position:absolute;left:278px;top:186px;width:64px;height:64px;border-radius:50%;background:{C["cor"]};display:grid;place-items:center">{arrow(C["encre"], 30)}</div>'
-    fmts = [('Un post carré', 'Pour Facebook et Instagram'), ('Une story', 'Pour le rappel de la veille'), ('Une fiche agenda', 'Pour votre site internet')]
-    x = 372
-    for i, (t, s) in enumerate(fmts):
-        v += (f'<div style="position:absolute;left:{x}px;top:{i * 148}px;width:{904 - x}px;height:132px;box-sizing:border-box;padding:0 28px;border-radius:30px;background:#fff;'
-              f'box-shadow:{OMBRE};display:flex;align-items:center;gap:22px">'
-              f'<span class="D" style="flex:none;width:68px;height:68px;border-radius:50%;background:{C["lavc"]};color:{C["lavt"]};display:grid;place-items:center;font-weight:780;font-size:34px">{i + 1}</span>'
-              f'<div><div class="D" style="font-weight:730;font-size:33px;letter-spacing:-.025em">{t}</div>'
-              f'<div style="margin-top:3px;font-weight:550;font-size:22px;color:{GRIS}">{s}</div></div></div>')
+    ph = f'<img src="{HD}af-chorale.jpg" style="width:100%;height:100%;object-fit:cover;object-position:center 40%">'
+    # 1 · post carré
+    post = (f'<div style="width:296px;border-radius:26px;background:#fff;box-shadow:{OMBRE};padding:16px;box-sizing:border-box">'
+            f'<div style="display:flex;align-items:center;gap:10px;padding-bottom:12px">{av("VS", C["lavc"], s=34)}<b style="font-size:17px">{NOM}</b></div>'
+            f'<div style="height:264px;border-radius:14px;overflow:hidden;background:{C["lavf"]}"><div style="height:142px">{ph}</div>'
+            f'<div style="padding:14px 16px;color:{C["sable"]}"><div class="D" style="font-weight:760;font-size:28px;letter-spacing:-.035em;line-height:.95">Concert solidaire</div>'
+            f'<div style="margin-top:8px;font-weight:650;font-size:15px;color:{C["lavc"]}">Sam. 23 janvier · 20{NB}h{NB}30</div></div></div>{icones_post()}</div>')
+    # 2 · story
+    bars = ''.join(f'<span style="flex:1;height:3px;border-radius:2px;background:{"#fff" if i == 0 else "rgba(255,255,255,.4)"}"></span>' for i in range(3))
+    story = (f'<div style="width:214px;height:414px;border-radius:34px;background:{C["encre"]};padding:9px;box-sizing:border-box;box-shadow:{OMBRE}">'
+             f'<div style="position:relative;width:100%;height:100%;border-radius:26px;overflow:hidden;background:{C["lavf"]}"><div style="height:190px">{ph}</div>'
+             f'<div style="position:absolute;left:10px;right:10px;top:10px;display:flex;gap:4px">{bars}</div>'
+             f'<div style="padding:14px 14px;color:{C["sable"]}">{pill("Demain soir", C["sable"], C["lavt"], 28, 13)}'
+             f'<div class="D" style="margin-top:10px;font-weight:780;font-size:27px;line-height:.95;letter-spacing:-.04em">Concert<br>solidaire</div>'
+             f'<div style="margin-top:12px;height:34px;border-radius:17px;background:#fff;color:{C["lavt"]};display:grid;place-items:center;font-weight:700;font-size:13px">Voir l’agenda</div></div></div></div>')
+    # 3 · fiche agenda
+    fiche = (f'<div style="width:314px;border-radius:26px;background:#fff;box-shadow:{OMBRE};padding:16px 18px 20px;box-sizing:border-box">'
+             f'<div style="display:flex;gap:6px;align-items:center;padding-bottom:12px">' + ''.join(f'<span style="width:10px;height:10px;border-radius:50%;background:{c}"></span>' for c in ('#E9E1FF', '#DDD2FF', '#CDBEFF'))
+             + f'<span style="flex:1;margin-left:8px;height:26px;border-radius:13px;background:rgba(26,26,26,.05);display:flex;align-items:center;padding:0 12px;font-weight:550;font-size:13px;color:{GRIS}">Agenda</span></div>'
+             f'<div style="height:112px;border-radius:14px;overflow:hidden">{ph}</div>'
+             f'<div class="D" style="margin-top:14px;font-weight:740;font-size:26px;line-height:1;letter-spacing:-.03em">Concert solidaire<br>de la chorale</div>'
+             + ''.join(f'<div style="margin-top:9px;display:flex;gap:9px;align-items:center;font-weight:600;font-size:16px">{ico(i, 18, C["lavt"])}{t}</div>'
+                       for i, t in (('clock', f'Samedi 23 janvier, 20{NB}h{NB}30'), ('pin', 'Salle des fêtes')))
+             + f'<div style="margin-top:14px;height:40px;border-radius:12px;background:{C["lavf"]};color:{C["sable"]};display:grid;place-items:center;font-weight:700;font-size:15px">Ajouter à mon agenda</div></div>')
+    cols = [(0, 296, post, 'Un post carré', 'Facebook et Instagram'), (336, 214, story, 'Une story', 'Le rappel de la veille'), (590, 314, fiche, 'Une fiche agenda', 'Votre site internet')]
+    v = ''
+    for i, (x, w, m, t, st) in enumerate(cols):
+        v += f'<div style="position:absolute;left:{x}px;top:0;width:{w}px;height:414px;display:flex;align-items:center;justify-content:center">{m}</div>'
+        v += (f'<div style="position:absolute;left:{x}px;top:446px;width:{w}px;display:flex;flex-direction:column;align-items:center;text-align:center">'
+              f'<span class="D" style="width:56px;height:56px;border-radius:50%;background:{C["cor"]};color:{C["encre"]};display:grid;place-items:center;font-weight:780;font-size:28px">{i + 1}</span>'
+              f'<div class="D" style="margin-top:14px;font-weight:730;font-size:31px;letter-spacing:-.025em;color:{C["sable"]};white-space:nowrap">{t}</div>'
+              f'<div style="margin-top:4px;font-weight:550;font-size:21px;color:rgba(248,245,242,.78);white-space:nowrap">{st}</div></div>')
     b += mise2(tete('Fill s’en occupe,', 'en trois formats.',
-                    'Vous nous transmettez le fichier. Nous le recomposons<br>pour chaque support, et vous validez avant publication.',
-                    88, C['sable'], C['lavc'], 'rgba(248,245,242,.88)'), v, 428)
+                    'À partir de votre affiche, nous préparons trois publications.<br>Vous les validez avant qu’elles partent.',
+                    88, C['sable'], C['lavc'], 'rgba(248,245,242,.88)'), v, 600)
     return b
 
 
@@ -126,7 +144,7 @@ def p3():
            f'<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-radius:20px;background:{C["lavc"]}">'
            f'<b style="font-size:24px">Total, affiché avant l’envoi</b><span class="D" style="font-weight:760;font-size:34px;color:{C["lavt"]}">3 unités</span></div>')
     v = carte(0, 0, 904, sujet + sup, pad='30px 38px 32px', rad=40)
-    b += mise2(tete('Vous transmettez', 'le fichier, c’est tout.',
+    b += mise2(tete('Il suffit de nous', 'transmettre le fichier.',
                     'L’affiche reçue et une phrase de contexte suffisent.<br>Vous cochez les formats voulus.', 84, C['encre'], C['encre'], C['encre'], pre=etape('Votre part')), v, 700)
     return b
 
@@ -209,7 +227,7 @@ def p7():
     b = fond('lavf') + hd(N, 7, 'lavf')
     fmts = [('Post carré', 'Facebook et Instagram'), ('Story', 'La veille'), ('Fiche agenda', 'Site internet')]
     tiles = ''.join(f'<div style="flex:1;padding:26px 24px;border-radius:28px;background:{C["lavc"]}">'
-                    f'<span class="D" style="display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:{C["lavf"]};color:{C["sable"]};font-weight:760;font-size:28px">1</span>'
+                    f'{pill("1 unité", C["lavf"], C["sable"], 46, 21)}'
                     f'<div class="D" style="margin-top:16px;font-weight:730;font-size:30px;letter-spacing:-.02em">{t}</div>'
                     f'<div style="margin-top:4px;font-weight:550;font-size:20px;color:{GRIS}">{s}</div></div>' for t, s in fmts)
     cases = ''.join(f'<span style="width:44px;height:44px;border-radius:12px;background:{C["lavf"] if i < 3 else "rgba(26,26,26,.07)"}"></span>' for i in range(15))
