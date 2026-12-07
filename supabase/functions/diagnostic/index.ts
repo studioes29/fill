@@ -1,14 +1,22 @@
-// Diagnostic express (page fill.studioes.fr/diagnostic-express/).
+// Diagnostic express (page fill.studioes.fr/diagnostic-express/, encarts de l'accueil, de Collectivités et d'Entreprises).
 //
 // Le visiteur donne l'adresse de son site et son profil (commune, collectivité, structure publique, entreprise, association).
 // La fonction lit la page d'accueil puis la page des actualités, avec la même analyse que les relevés de prospection
-// (fonction SQL vivier_constat_faits), en tire cinq constats et une formule, et enregistre le tout dans la table « diagnostic ».
+// (fonction SQL vivier_constat_faits), y cherche la lettre d'information et le bulletin, puis tire des constats par canal
+// de communication courante (le périmètre de Fill : actualités, agenda, réseaux, lettre, bulletin, recrutement).
+// Les réseaux ne se lisent pas automatiquement : le visiteur répond à deux questions pendant la lecture (réponses « déclarées »).
 //
-// POST {action:"lire", site, profil, habitants?, objectif?, vacant?}   lecture d'un site (8 par heure et par connexion)
+// POST {action:"lire", site, profil, habitants?, objectif?, vacant?}   lecture du site (8 par heure et par connexion)
+// POST {action:"completer", id, reponses}                               réponses déclarées (réseaux, lettre), constats recalculés
+// POST {action:"envoyer", id, email}                                    bilan complet et proposition par mail, alerte à Fill,
+//                                                                       fiche « à contacter » dans Hors-champ (diagnostic_a_importer)
 // POST {action:"voir", id}                                              relecture d'un diagnostic (lien partagé, 60 jours)
 //
-// Aucun secret propre : clés Supabase seulement (CLE_SECRETE ou variables fournies par Supabase).
+// Secrets : clés Supabase ; envoi par la boîte contact (CONTACT_SMTP_USER, CONTACT_SMTP_PASS, _partage/smtp.ts) ;
+// facultatifs ALERTE_EMAIL, EXPEDITEUR_EMAIL.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
+import { envoyerSmtp } from "../_partage/smtp.ts";
+import { gabarit } from "../_partage/courriel.ts";
 
 const lire = (nom: string) => {
   const v = Deno.env.get(nom);
@@ -18,8 +26,14 @@ const lire = (nom: string) => {
 };
 const CLE = lire("CLE_SECRETE") ?? lire("SUPABASE_SECRET_KEY") ?? lire("SUPABASE_SECRET_KEYS") ?? lire("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, CLE, { auth: { persistSession: false } });
+const EXPEDITEUR = Deno.env.get("EXPEDITEUR_EMAIL") ?? "contact@studioes.fr";
+const ALERTE = Deno.env.get("ALERTE_EMAIL") ?? "contact@studioes.fr";
 const ORIGINES = ["https://fill.studioes.fr", "https://www.fill.studioes.fr"];
+const PAGE = "https://fill.studioes.fr/diagnostic-express/";
+const RDV = "https://cal.com/studioes/30min";
+const OUVRIR = "https://fill.studioes.fr/espace/#ouverture";
 const PAR_HEURE = 8;
+const MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
 const UA = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36", "Accept-Language": "fr-FR,fr", "Accept": "text/html,application/xhtml+xml" };
 
 const cors = (req: Request) => {
@@ -34,8 +48,10 @@ const cors = (req: Request) => {
 const json = (req: Request, d: unknown, status = 200) =>
   new Response(JSON.stringify(d), { status, headers: { ...cors(req), "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const str = (v: unknown, n = 300) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+const esc = (t: string) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as Record<string, string>)[c]);
 const ident = () => { const a = "abcdefghijkmnpqrstuvwxyz23456789"; const b = crypto.getRandomValues(new Uint8Array(10)); return [...b].map((x) => a[x % a.length]).join(""); };
 const sansTiret = (t: string) => t.replace(/\s*[—–]\s*/g, " : ");
+const entites = (t: string) => t.replace(/&#8211;|&#8212;|&ndash;|&mdash;/g, "-").replace(/&#0?39;|&#8217;|&rsquo;/g, "’").replace(/&amp;/g, "&").replace(/&nbsp;|&#160;/g, " ").replace(/&eacute;/g, "é").replace(/&egrave;/g, "è").replace(/&agrave;/g, "à");
 
 const PROFILS = ["commune", "collectivite", "structure", "entreprise", "association"] as const;
 type Profil = typeof PROFILS[number];
@@ -123,68 +139,138 @@ async function faits(html: string, url: string) {
   return (data ?? {}) as Record<string, any>;
 }
 
-/* ---------- constats ---------- */
-type Constat = { cle: string; titre: string; etat: "ok" | "moyen" | "alerte" | "neutre"; texte: string; source?: string; date?: string; jours?: number; liste?: string[]; mobile?: boolean; https?: boolean; annee?: number };
+/* lettre d'information : une mention, et un formulaire d'inscription ou un outil d'envoi connu */
+function lettre(pages: string[]) {
+  const h = pages.join(" ");
+  const mention = /(newsletter|lettre d['’]information|lettre d['’]info|infolettre|news ?letter|lettre num[ée]rique)/i.test(h);
+  const outil = h.match(/(list-manage\.com|mailchimp|sendinblue|brevo|mailjet|sarbacane|mailerlite|sendy|cmail|mlsend|substack|kessel|campaign-archive)/i)?.[1] ?? null;
+  const champ = /<input[^>]+type=["']?email/i.test(h);
+  return { mention, outil, formulaire: Boolean(mention && (champ || outil)) };
+}
 
-function constats(p: Profil, f: Record<string, any>, a: Record<string, any> | null, pageActus: string | null, objectif: string): Constat[] {
-  const max = (x?: Date | null, y?: Date | null) => (x && y ? (x > y ? x : y) : x ?? y ?? null);
-  const min = (x?: Date | null, y?: Date | null) => (x && y ? (x < y ? x : y) : x ?? y ?? null);
+/* bulletin ou magazine : liens dont le texte ou l'adresse en parle, avec l'année (et la saison ou le mois) la plus récente */
+const MOIS = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
+const SAISONS: Record<string, number> = { printemps: 4, ete: 7, automne: 10, hiver: 1 };
+function bulletin(pages: { html: string; url: string }[]) {
+  const an = auj().getUTCFullYear();
+  let best: { annee: number; mois: number; libelle: string; lien: string } | null = null;
+  let vu = false;
+  for (const p of pages) {
+    for (const m of p.html.matchAll(/<a\b[^>]*href=["']([^"'#]{1,300})["'][^>]*>([\s\S]{0,300}?)<\/a>/gi)) {
+      const texte = entites(m[2].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+      const tout = (m[1] + " " + texte).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+      if (!/(bulletin|magazine|journal municipal|le mag\b|mag municipal|lettre municipale|infos? municipales?|l.echo de|reflets?|trait d.union|gazette)/.test(tout)) continue;
+      vu = true;
+      const annees = [...tout.matchAll(/(?:^|[^0-9])(20[12]\d)(?![0-9])/g)].map((x) => +x[1]).filter((x) => x <= an);
+      if (!annees.length) continue;
+      const annee = Math.max(...annees);
+      let mois = 0;
+      MOIS.forEach((n, i) => { if (tout.includes(n)) mois = Math.max(mois, i + 1); });
+      for (const [s, v] of Object.entries(SAISONS)) if (tout.includes(s)) mois = Math.max(mois, v);
+      if (!best || annee > best.annee || (annee === best.annee && mois > best.mois)) {
+        let lien = m[1];
+        try { lien = new URL(m[1].replace(/&amp;/g, "&"), p.url).href; } catch { /* garde tel quel */ }
+        best = { annee, mois, libelle: str(texte || m[1].split("/").pop(), 90), lien };
+      }
+    }
+  }
+  return { vu, ...(best ?? {}) };
+}
+
+/* ---------- constats par canal ---------- */
+type Etat = "ok" | "moyen" | "alerte" | "neutre";
+type Constat = { cle: string; titre: string; etat: Etat; texte: string; declare?: boolean; source?: string; date?: string; jours?: number; liste?: string[]; annee?: number; mois?: number };
+type Rep = { rs_derniere?: string; rs_rythme?: string; lettre?: string };
+const RS_DER: Record<string, string> = { semaine: "il y a moins d’une semaine", mois: "dans le mois", trimestre: "il y a un à trois mois", plus: "il y a plus de trois mois" };
+const RS_RYT: Record<string, string> = { "0": "moins d’une publication par mois", "1-3": "1 à 3 publications par mois", "4-8": "4 à 8 publications par mois", "9+": "plus de 8 publications par mois" };
+
+function constats(p: Profil, f: Record<string, any>, a: Record<string, any> | null, pageActus: string | null, objectif: string, x: { lettre: any; bulletin: any }, r: Rep): Constat[] {
+  const max = (u?: Date | null, v?: Date | null) => (u && v ? (u > v ? u : v) : u ?? v ?? null);
+  const min = (u?: Date | null, v?: Date | null) => (u && v ? (u < v ? u : v) : u ?? v ?? null);
   const der = max(dt(f.derniere_date), dt(a?.derniere_date));
   const pro = min(dt(f.prochaine_date), dt(a?.prochaine_date));
   const source = der && a?.derniere_date && dt(a.derniere_date)?.getTime() === der.getTime() ? pageActus ?? undefined : undefined;
   const c: Constat[] = [];
   const pub = public_(p);
 
-  // 1. dernière actualité
+  // 1. actualités du site
   if (der) {
     const j = Math.round((auj().getTime() - der.getTime()) / JOUR);
-    const etat = j <= 31 ? "ok" : j <= 90 ? "moyen" : "alerte";
+    const etat: Etat = j <= 31 ? "ok" : j <= 90 ? "moyen" : "alerte";
     const suite = etat === "ok" ? "Le site est tenu à jour."
       : etat === "moyen" ? "Un rythme plus régulier rassure les visiteurs."
       : pub ? "Un habitant qui consulte le site ne voit pas la vie actuelle de la commune ou de la structure."
       : "Un client qui consulte le site peut douter que les informations soient encore valables.";
-    c.push({ cle: "actu", titre: "Dernière actualité", etat, texte: `Publication la plus récente datée du ${dateFr(der)}, ${depuis(der)}. ${suite}`, source, date: der.toISOString().slice(0, 10), jours: j });
+    c.push({ cle: "actu", titre: "Actualités du site", etat, texte: `Publication la plus récente datée du ${dateFr(der)}, ${depuis(der)}. ${suite}`, source, date: der.toISOString().slice(0, 10), jours: j });
   } else {
-    c.push({ cle: "actu", titre: "Dernière actualité", etat: pub ? "alerte" : "moyen",
+    c.push({ cle: "actu", titre: "Actualités du site", etat: pub ? "alerte" : "moyen",
       texte: pageActus ? "Une page d’actualités existe, mais aucune date de publication n’y a été trouvée." : "Aucune actualité datée trouvée sur la page d’accueil, ni de page d’actualités.",
       source: pageActus ?? undefined });
   }
 
   // 2. agenda
   const rub: string[] = [...(f.rubriques ?? []), ...(a?.rubriques ?? [])];
-  if (pro) c.push({ cle: "agenda", titre: pub ? "Agenda" : "Agenda et événements", etat: "ok", texte: `Prochain rendez-vous annoncé : ${dateFr(pro)}.`, date: pro.toISOString().slice(0, 10) });
-  else if (rub.includes("agenda")) c.push({ cle: "agenda", titre: pub ? "Agenda" : "Agenda et événements", etat: "moyen", texte: "Une rubrique agenda existe, mais aucun événement à venir n’y a été trouvé." });
-  else c.push({ cle: "agenda", titre: pub ? "Agenda" : "Agenda et événements", etat: pub ? "moyen" : "neutre",
-    texte: pub ? "Aucun agenda repéré sur la page d’accueil." : "Aucun événement à venir annoncé sur la page d’accueil. Utile si vous organisez des portes ouvertes, salons ou ateliers." });
+  const tA = pub ? "Agenda" : "Agenda et événements";
+  if (pro) c.push({ cle: "agenda", titre: tA, etat: "ok", texte: `Prochain rendez-vous annoncé : ${dateFr(pro)}.`, date: pro.toISOString().slice(0, 10) });
+  else if (rub.includes("agenda")) c.push({ cle: "agenda", titre: tA, etat: "moyen", texte: "Une rubrique agenda existe, mais aucun événement à venir n’y a été trouvé." });
+  else c.push({ cle: "agenda", titre: tA, etat: pub ? "moyen" : "neutre",
+    texte: pub ? "Aucun agenda repéré sur le site." : "Aucun événement à venir annoncé. Utile si vous organisez des portes ouvertes, salons ou ateliers." });
 
-  // 3. réseaux
+  // 3. réseaux : liens lus sur le site, activité déclarée
   const rs = [["Facebook", f.facebook], ["Instagram", f.instagram], ["LinkedIn", f.linkedin]].filter(([, v]) => v).map(([n]) => n as string);
-  c.push(rs.length
-    ? { cle: "reseaux", titre: "Réseaux sociaux", etat: "ok", liste: rs, texte: `Liens vers ${rs.join(", ").replace(/, ([^,]+)$/, " et $1")} présents sur le site. L’activité des pages elles-mêmes ne peut pas être lue ici : elle se vérifie lors d’un échange.` }
-    : { cle: "reseaux", titre: "Réseaux sociaux", etat: pub ? "moyen" : "alerte", liste: [], texte: "Aucun lien vers un réseau social sur la page d’accueil. Si des pages existent, un lien depuis le site aide les visiteurs à les trouver." });
+  const liens = rs.length ? `Liens vers ${rs.join(", ").replace(/, ([^,]+)$/, " et $1")} sur le site.` : "Aucun lien vers un réseau social sur la page d’accueil.";
+  if (r.rs_derniere && r.rs_derniere !== "aucun" && RS_DER[r.rs_derniere]) {
+    const ryt = r.rs_rythme && RS_RYT[r.rs_rythme] ? `, ${RS_RYT[r.rs_rythme]}` : "";
+    const etat: Etat = r.rs_derniere === "plus" || r.rs_rythme === "0" ? "alerte" : r.rs_derniere === "trimestre" || r.rs_rythme === "1-3" ? "moyen" : "ok";
+    c.push({ cle: "reseaux", titre: "Réseaux sociaux", etat, declare: true, liste: rs, texte: `${liens} Dernière publication ${RS_DER[r.rs_derniere]}${ryt} (selon vos réponses).` });
+  } else if (r.rs_derniere === "aucun") {
+    c.push({ cle: "reseaux", titre: "Réseaux sociaux", etat: pub ? "moyen" : "alerte", declare: true, liste: rs, texte: `${liens} Vous indiquez ne pas publier sur les réseaux.` });
+  } else {
+    c.push({ cle: "reseaux", titre: "Réseaux sociaux", etat: rs.length ? "neutre" : pub ? "moyen" : "alerte", liste: rs,
+      texte: rs.length ? `${liens} Leur activité ne se lit pas automatiquement : elle se précise avec vos réponses ou lors d’un échange.` : `${liens} Si des pages existent, un lien depuis le site aide les visiteurs à les trouver.` });
+  }
 
-  // 4. téléphone et sécurité
-  const mobile = Boolean(f.mobile), https = Boolean(f.https);
-  c.push({ cle: "mobile", titre: "Lecture sur téléphone", etat: mobile && https ? "ok" : "alerte", mobile, https,
-    texte: mobile && https ? "Le site est prévu pour les téléphones et utilise une connexion sécurisée (https)."
-      : [!mobile ? "Le site ne semble pas prévu pour la lecture sur téléphone." : "", !https ? "Le site n’utilise pas de connexion sécurisée (https) : certains navigateurs l’affichent comme « non sécurisé »." : ""].filter(Boolean).join(" ") });
+  // 4. lettre d'information
+  const L = x.lettre ?? {};
+  const vu = L.formulaire ? "Un formulaire d’inscription à une lettre d’information est présent sur le site." : L.mention ? "Le site mentionne une lettre d’information." : "Aucune lettre d’information repérée sur le site.";
+  if (r.lettre === "mois") c.push({ cle: "lettre", titre: "Lettre d’information", etat: "ok", declare: true, texte: `${vu} Vous indiquez un envoi chaque mois.` });
+  else if (r.lettre === "parfois") c.push({ cle: "lettre", titre: "Lettre d’information", etat: "moyen", declare: true, texte: `${vu} Vous indiquez des envois irréguliers : un rendez-vous mensuel fidélise les abonnés.` });
+  else if (r.lettre === "non") c.push({ cle: "lettre", titre: "Lettre d’information", etat: "moyen", declare: true, texte: `${vu} Une lettre mensuelle reprend les actualités déjà publiées et touche ceux qui ne vont ni sur le site ni sur les réseaux.` });
+  else c.push({ cle: "lettre", titre: "Lettre d’information", etat: L.formulaire || L.mention ? "neutre" : "moyen", texte: L.formulaire || L.mention ? `${vu} Son rythme d’envoi ne se lit pas sur le site.` : `${vu} Une lettre mensuelle reprend les actualités déjà publiées et touche ceux qui ne vont ni sur le site ni sur les réseaux.` });
 
-  // 5. entretien général
-  const an = auj().getUTCFullYear();
-  if (f.copyright) c.push({ cle: "entretien", titre: "Mise à jour générale", etat: f.copyright <= an - 3 ? "moyen" : "ok", annee: f.copyright,
-    texte: f.copyright <= an - 3 ? `Le pied de page affiche ${f.copyright} : signe possible d’un site peu entretenu.` : `Le pied de page affiche ${f.copyright}.` });
-  else c.push({ cle: "entretien", titre: "Mise à jour générale", etat: "neutre", texte: "Aucune année affichée en pied de page : rien à en conclure." });
-
-  // entreprise qui recrute : page carrière
-  if (!pub && objectif === "developper") {
+  // 5. bulletin (public) ou recrutement (entreprise qui se développe)
+  if (pub) {
+    const B = x.bulletin ?? {};
+    const tB = p === "structure" ? "Magazine ou brochure" : "Bulletin ou magazine";
+    const an = auj().getUTCFullYear();
+    if (B.annee) {
+      const etat: Etat = B.annee >= an ? "ok" : B.annee === an - 1 ? "moyen" : "alerte";
+      c.push({ cle: "bulletin", titre: tB, etat, annee: B.annee, mois: B.mois || undefined, source: B.lien,
+        texte: `Numéro le plus récent repéré : « ${B.libelle} ».` + (etat === "ok" ? "" : etat === "moyen" ? " Pas encore de numéro daté de cette année." : " Aucun numéro récent en ligne.") });
+    } else c.push({ cle: "bulletin", titre: tB, etat: B.vu ? "neutre" : "moyen", texte: B.vu ? "Le site parle d’un bulletin ou d’un magazine, sans date lisible." : "Aucun bulletin ni magazine repéré sur la page d’accueil ou des actualités." });
+  } else if (objectif === "developper") {
     const rec = rub.includes("recrut") || rub.includes("carri");
     c.push({ cle: "recrutement", titre: "Recrutement", etat: rec ? "ok" : "moyen",
-      texte: rec ? "Le site mentionne le recrutement ou les carrières." : "Le site ne mentionne pas le recrutement : une page dédiée aide les candidats à se projeter." });
+      texte: rec ? "Le site mentionne le recrutement ou les carrières." : "Le site ne mentionne pas le recrutement : une page et des publications dédiées aident les candidats à se projeter." });
   }
-  return c.map((x) => ({ ...x, texte: sansTiret(x.texte) }));
+  return c.map((k) => ({ ...k, texte: sansTiret(k.texte) }));
 }
 
-/* ---------- formule ---------- */
+/* ---------- priorités, formule, mois type ---------- */
+const PRIO: Record<string, [string, string]> = {
+  actu: ["Reprendre les actualités du site", "Une actualité par semaine, rédigée, illustrée et mise en ligne à partir de vos informations."],
+  agenda: ["Annoncer les prochains rendez-vous", "Chaque événement mis à l’agenda du site et relayé sur les réseaux."],
+  reseaux: ["Publier chaque semaine sur vos réseaux", "Texte et visuel adaptés à chaque compte, programmés après votre validation."],
+  lettre: ["Envoyer une lettre d’information chaque mois", "Rédigée et mise en page à partir des actualités déjà publiées."],
+  bulletin: ["Préparer le prochain numéro", "Mise en page à partir de vos textes et de vos photos, page par page."],
+  recrutement: ["Faire connaître vos offres d’emploi", "Une publication et une actualité par offre, avec un visuel."],
+};
+function priorites(cs: Constat[]) {
+  const poids = { alerte: 0, moyen: 1, neutre: 3, ok: 4 } as Record<Etat, number>;
+  const l = cs.filter((c) => c.etat === "alerte" || c.etat === "moyen").sort((a, b) => poids[a.etat] - poids[b.etat]).slice(0, 3);
+  if (!l.length) return [{ cle: "rythme", titre: "Garder le rythme", texte: "Tout ce qui se lit est à jour : l’enjeu est de tenir ce rythme toute l’année, y compris pendant les congés." }];
+  return l.map((c) => ({ cle: c.cle, titre: PRIO[c.cle]?.[0] ?? c.titre, texte: PRIO[c.cle]?.[1] ?? "" }));
+}
 function formule(p: Profil, habitants: number | null, objectif: string, vacant: boolean) {
   if (vacant) return { id: "relais", raison: "Le poste de communication est vacant ou la personne absente : Relais tient la communication pendant l’absence, sans abonnement." };
   if (p === "commune") {
@@ -199,6 +285,85 @@ function formule(p: Profil, habitants: number | null, objectif: string, vacant: 
   if (objectif === "semaine") return { id: "regulier", raison: "Vous voulez publier chaque semaine : la formule Régulier." };
   return { id: "essentiel", raison: "Vous voulez une présence tenue à jour, sans plus : la formule Essentiel." };
 }
+// prix et mois types publiés sur fill.studioes.fr/formules/
+const OFFRE: Record<string, { nom: string; prix: string; mois: string }> = {
+  essentiel: { nom: "Essentiel", prix: "490 € par mois", mois: "9 publications, 3 actualités et 1 lettre d’information" },
+  regulier: { nom: "Régulier", prix: "990 € par mois", mois: "14 publications, 8 actualités ou événements, 2 lettres d’information, 1 affiche et 3 déclinaisons" },
+  soutenu: { nom: "Soutenu", prix: "1 890 € par mois", mois: "20 publications, 16 actualités ou événements, 2 lettres d’information, 2 affiches, 1 reportage photo et 6 pages de bulletin" },
+  relais: { nom: "Relais", prix: "690 € par semaine (deux semaines au moins) ou 2 490 € par mois", mois: "la communication courante telle que le poste la tenait : actualités, agenda, réseaux, lettre, affiches, urgences sans majoration" },
+};
+
+function resultat(row: Record<string, any>) {
+  const f = (row.faits ?? {}) as Record<string, any>;
+  return { id: row.id, le: row.cree, site: row.site, url: row.url_lue, profil: row.profil, habitants: row.habitants, objectif: row.objectif, vacant: row.vacant,
+    titre: row.titre, nom: f._nom ?? null, constats: row.constats, priorites: row.priorites ?? [], formule: { id: row.formule, raison: f._raison ?? "" },
+    rattrapage: Boolean(f._rattrapage), reponses: row.reponses ?? {}, envoye: Boolean(row.email) };
+}
+
+function calculer(row: Record<string, any>, rep: Rep) {
+  const f = (row.faits ?? {}) as Record<string, any>;
+  const cs = constats(row.profil, f, f.actus ?? null, f.actus?.page ?? null, row.objectif ?? "", { lettre: f._lettre, bulletin: f._bulletin }, rep);
+  const fo = formule(row.profil, row.habitants, row.objectif ?? "", row.vacant);
+  const rattrapage = !row.vacant && cs.find((c) => c.cle === "actu")?.etat === "alerte";
+  return { constats: cs, priorites: priorites(cs), formule: fo.id, faits: { ...f, _raison: fo.raison, _rattrapage: rattrapage } };
+}
+
+/* ---------- mail du bilan ---------- */
+const ETATS: Record<Etat, string> = { ok: "À jour", moyen: "À surveiller", alerte: "À reprendre", neutre: "Pour information" };
+const PUCE: Record<Etat, string> = { ok: "#2F8F5B", moyen: "#D99A12", alerte: "#D2452F", neutre: "#A3A09B" };
+function mailBilan(row: Record<string, any>) {
+  const r = resultat(row);
+  const o = OFFRE[r.formule.id] ?? OFFRE.regulier;
+  const nom = r.nom || r.titre || r.site;
+  const lien = PAGE + "?d=" + r.id;
+  const cs = (r.constats ?? []) as Constat[];
+  const aJour = cs.filter((c) => c.etat === "ok").length;
+  const P = "margin:0 0 6px;font:400 15px/1.55 Arial,Helvetica,sans-serif;color:#2E2A27";
+  const canaux = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px">${cs.map((c) => `<tr><td style="padding:12px 0;border-top:1px solid #EFEAE4">
+      <p style="margin:0 0 4px;font:700 16px/1.4 Arial,Helvetica,sans-serif;color:#1A1A1A"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${PUCE[c.etat]};margin-right:8px"></span>${esc(c.titre)} <span style="font-weight:400;color:#6B6560">· ${ETATS[c.etat]}</span></p>
+      <p style="${P}">${esc(c.texte)}</p></td></tr>`).join("")}</table>`;
+  const html = gabarit({
+    titre: `Le bilan de communication de ${esc(nom)}`,
+    aperçu: `${aJour} canaux sur ${cs.length} à jour. Vos priorités et la formule proposée.`,
+    texte: [
+      `Voici le bilan de votre diagnostic express sur fill.studioes.fr. Il porte sur ce que voient vos visiteurs : le site (${esc(String(r.url ?? r.site).replace(/^https?:\/\//, "").replace(/\/$/, ""))}) et vos réponses sur les réseaux et la lettre d’information.`,
+      `<b>${aJour} canal${aJour > 1 ? "aux" : ""} sur ${cs.length} à jour.</b>`,
+    ],
+    etapes: [],
+    encart: null,
+    bouton: null,
+    apres: [],
+  });
+  // corps détaillé : canaux, priorités, proposition
+  const prio = (r.priorites ?? []) as { titre: string; texte: string }[];
+  const corps = `
+      ${canaux}
+      <h2 style="margin:6px 0 12px;font:700 21px/1.25 'Bricolage Grotesque',Arial,Helvetica,sans-serif;color:#1A1A1A">Vos ${prio.length > 1 ? prio.length + " priorités" : "priorité"}</h2>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px">${prio.map((x, i) => `<tr>
+        <td width="40" valign="top" style="padding:0 0 16px"><div style="width:30px;height:30px;border-radius:15px;background:${i % 2 ? "#FFE1D8" : "#E6DDFF"};color:#1A1A1A;font:700 15px/30px Arial,Helvetica,sans-serif;text-align:center">${i + 1}</div></td>
+        <td valign="top" style="padding:3px 0 16px"><p style="margin:0;font:700 16px/1.45 Arial,Helvetica,sans-serif;color:#1A1A1A">${esc(x.titre)}</p><p style="margin:4px 0 0;font:400 15px/1.6 Arial,Helvetica,sans-serif;color:#4A4540">${esc(x.texte)}</p></td></tr>`).join("")}</table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 22px"><tr><td style="background:#1A1A1A;border-radius:18px;padding:22px 22px 20px">
+        <p style="margin:0 0 4px;font:400 14px/1.4 Arial,Helvetica,sans-serif;color:#CFC9C2">Notre proposition</p>
+        <p style="margin:0 0 4px;font:700 26px/1.15 'Bricolage Grotesque',Arial,Helvetica,sans-serif;color:#F8F5F2">${o.nom}</p>
+        <p style="margin:0 0 14px;font:700 16px/1.4 Arial,Helvetica,sans-serif;color:#F8F5F2">${o.prix}</p>
+        <p style="margin:0 0 10px;font:400 15px/1.6 Arial,Helvetica,sans-serif;color:#E9E4DE">${esc(r.formule.raison)}</p>
+        <p style="margin:0 0 10px;font:400 15px/1.6 Arial,Helvetica,sans-serif;color:#E9E4DE">Par exemple, un mois avec Fill : ${o.mois}.${r.rattrapage ? " Le premier mois peut être consacré au rattrapage du site : actualités, agenda, page d’accueil." : ""}</p>
+        <p style="margin:0;font:400 14px/1.6 Arial,Helvetica,sans-serif;color:#CFC9C2">${r.formule.id === "relais" ? "Sans abonnement, démarrage sous 24 h après l’accord." : "Premier mois sans engagement, puis 6 mois."} TVA non applicable, art. 293 B du CGI.</p>
+      </td></tr></table>
+      <p style="margin:0 0 16px;font:400 16px/1.6 Arial,Helvetica,sans-serif;color:#2E2A27">Pour démarrer, il suffit de répondre à ce mail ou de choisir un créneau de 30 minutes : nous regardons ensemble ce que vous publiez déjà, puis Fill prend le relais dès la semaine suivante.</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 12px"><tr><td style="border-radius:999px;background:#1A1A1A"><a href="${RDV}" style="display:inline-block;padding:16px 30px;font:700 16px Arial,Helvetica,sans-serif;color:#F8F5F2;text-decoration:none;border-radius:999px">Choisir un créneau&nbsp;&nbsp;&rarr;</a></td></tr></table>
+      <p style="margin:0 0 6px;font:400 15px/1.6 Arial,Helvetica,sans-serif;color:#4A4540">Ou <a href="${OUVRIR}">ouvrir votre espace Fill</a> directement. Le bilan reste consultable en ligne pendant 60 jours : <a href="${lien}">voir le bilan</a>.</p>
+      <p style="margin:14px 0 0;font:400 13px/1.6 Arial,Helvetica,sans-serif;color:#7A746D">Vous recevez ce message parce que ce bilan a été demandé sur fill.studioes.fr avec cette adresse. Aucun autre envoi automatique ne suivra.</p>`;
+  // insertion du corps juste avant la signature du gabarit
+  const sig = '<p style="margin:24px 0 0;padding-top:18px';
+  const i = html.indexOf(sig);
+  const final = i > 0 ? html.slice(0, i) + corps + html.slice(i) : html;
+  const texte = [`Le bilan de communication de ${nom}`, `${aJour} canaux sur ${cs.length} à jour.`, "",
+    ...cs.map((c) => `${c.titre} (${ETATS[c.etat]}) : ${c.texte}`), "", "Vos priorités :", ...prio.map((x, k) => `${k + 1}. ${x.titre} : ${x.texte}`), "",
+    `Notre proposition : ${o.nom}, ${o.prix}. ${r.formule.raison}`, `Par exemple, un mois avec Fill : ${o.mois}.`, "",
+    `Choisir un créneau : ${RDV}`, `Ouvrir votre espace : ${OUVRIR}`, `Le bilan en ligne : ${lien}`].join("\n");
+  return { html: final, texte, sujet: `Le bilan de communication de ${nom}` };
+}
 
 /* ---------- service ---------- */
 Deno.serve(async (req) => {
@@ -210,17 +375,58 @@ Deno.serve(async (req) => {
   const pilote = Boolean(CLE) && jeton.length >= 32 && (jeton === CLE || (await sb.rpc("verifier_jeton_pilote", { p: jeton })).data === true);
   if (!pilote && !ORIGINES.includes(req.headers.get("Origin") ?? "")) return json(req, { erreur: "origine non autorisée" }, 403);
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "?";
+  const idDe = (v: unknown) => str(v, 16).replace(/[^a-z0-9]/g, "");
 
   try {
     if (action === "voir") {
-      const id = str(corps.id, 16).replace(/[^a-z0-9]/g, "");
-      const { data } = await sb.from("diagnostic").select("id, cree, site, url_lue, profil, habitants, objectif, vacant, titre, constats, formule, faits, vues").eq("id", id).maybeSingle();
+      const { data } = await sb.from("diagnostic").select("*").eq("id", idDe(corps.id)).maybeSingle();
       if (!data || !data.constats) return json(req, { erreur: "Ce diagnostic est introuvable." }, 404);
       if (Date.now() - new Date(data.cree).getTime() > 60 * JOUR) return json(req, { erreur: "Ce diagnostic date de plus de 60 jours : relancez-le pour un relevé à jour." }, 410);
-      sb.from("diagnostic").update({ vues: (data.vues ?? 0) + 1, vu_le: new Date().toISOString() }).eq("id", id).then(() => {});
-      const f = (data.faits ?? {}) as Record<string, any>;
-      return json(req, { id: data.id, le: data.cree, site: data.site, url: data.url_lue, profil: data.profil, habitants: data.habitants, objectif: data.objectif, vacant: data.vacant,
-        titre: data.titre, constats: data.constats, formule: { id: data.formule, raison: f._raison ?? "" }, nom: f._nom ?? null, rattrapage: Boolean(f._rattrapage) });
+      sb.from("diagnostic").update({ vues: (data.vues ?? 0) + 1, vu_le: new Date().toISOString() }).eq("id", data.id).then(() => {});
+      return json(req, resultat(data));
+    }
+
+    if (action === "completer") {
+      const { data: row } = await sb.from("diagnostic").select("*").eq("id", idDe(corps.id)).maybeSingle();
+      if (!row || !row.constats) return json(req, { erreur: "Ce diagnostic est introuvable." }, 404);
+      if (Date.now() - new Date(row.cree).getTime() > 3 * 36e5) return json(req, resultat(row));
+      const q = corps.reponses ?? {};
+      const rep: Rep = {
+        rs_derniere: ["semaine", "mois", "trimestre", "plus", "aucun"].includes(q.rs_derniere) ? q.rs_derniere : undefined,
+        rs_rythme: ["0", "1-3", "4-8", "9+"].includes(q.rs_rythme) ? q.rs_rythme : undefined,
+        lettre: ["mois", "parfois", "non"].includes(q.lettre) ? q.lettre : undefined,
+      };
+      const k = calculer(row, rep);
+      const maj = { reponses: rep, constats: k.constats, priorites: k.priorites, formule: k.formule, faits: k.faits };
+      await sb.from("diagnostic").update(maj).eq("id", row.id);
+      return json(req, resultat({ ...row, ...maj }));
+    }
+
+    if (action === "envoyer") {
+      const email = str(corps.email, 160).toLowerCase();
+      if (!MAIL.test(email)) return json(req, { erreur: "Cette adresse e-mail ne semble pas valide." }, 400);
+      const { data: row } = await sb.from("diagnostic").select("*").eq("id", idDe(corps.id)).maybeSingle();
+      if (!row || !row.constats) return json(req, { erreur: "Ce diagnostic est introuvable : relancez-le." }, 404);
+      if (row.email) return json(req, { ok: true, deja: true });
+      if (!pilote) {
+        const { count } = await sb.from("diagnostic").select("id", { count: "exact", head: true }).eq("ip", ip).not("email", "is", null).gte("envoye_le", new Date(Date.now() - 864e5).toISOString());
+        if ((count ?? 0) >= 3) return json(req, { erreur: "Trois bilans ont déjà été envoyés depuis cette connexion aujourd’hui : écrivez-nous à contact@studioes.fr." }, 429);
+      }
+      const { error } = await sb.from("diagnostic").update({ email, envoye_le: new Date().toISOString() }).eq("id", row.id).is("email", null);
+      if (error) throw error;
+      row.email = email;
+      const m = mailBilan(row);
+      let envoye = false;
+      try {
+        const r = await envoyerSmtp({ sender: { name: "Fill", email: EXPEDITEUR }, to: [{ email }], replyTo: { email: EXPEDITEUR, name: "Fill" }, subject: m.sujet, htmlContent: m.html, textContent: m.texte });
+        envoye = r.ok;
+      } catch (e) { console.error(e); }
+      await sb.from("diagnostic").update({ mail_envoye: envoye }).eq("id", row.id);
+      const r0 = resultat(row);
+      const o = OFFRE[r0.formule.id] ?? OFFRE.regulier;
+      envoyerSmtp({ sender: { name: "Fill", email: EXPEDITEUR }, to: [{ email: ALERTE }], replyTo: { email }, subject: `Diagnostic express : ${r0.nom || r0.titre || row.site}`,
+        textContent: `${r0.nom || r0.titre} (${row.profil}${row.habitants ? ", " + row.habitants + " habitants" : ""})\n${row.site}\n${email}\nFormule proposée : ${o.nom}\n\n${(r0.constats as Constat[]).map((c) => `${c.titre} : ${ETATS[c.etat]}`).join("\n")}\n\n${PAGE}?d=${row.id}\n\nMail du bilan ${envoye ? "envoyé" : "NON envoyé (erreur d'envoi)"}. La fiche arrive dans Hors-champ, Clients, à contacter.` }).catch(() => {});
+      return json(req, { ok: true, envoye });
     }
 
     if (action !== "lire") return json(req, { erreur: "action inconnue" }, 400);
@@ -242,7 +448,6 @@ Deno.serve(async (req) => {
     const id = ident();
     const base = { id, ip, site: u.href, profil, habitants, objectif: objectif || null, vacant };
 
-    // page d'accueil (https d'abord, http ensuite)
     let page = await charger(u);
     if ("erreur" in page && u.protocol === "https:") {
       const h = new URL(u.href); h.protocol = "http:";
@@ -260,29 +465,28 @@ Deno.serve(async (req) => {
       return json(req, { erreur: "Le site renvoie une page d’erreur ou de contrôle anti-robots : il ne peut pas être lu automatiquement." }, 422);
     }
 
-    // page des actualités
     const lien = lienActus(page.html, page.url);
     let a: Record<string, any> | null = null;
+    const pages = [{ html: page.html, url: page.url }];
     if (lien) {
       const p2 = await charger(new URL(lien));
-      if (!("erreur" in p2) && p2.html.length > 300) a = await faits(p2.html, p2.url);
+      if (!("erreur" in p2) && p2.html.length > 300) { a = await faits(p2.html, p2.url); pages.push(p2); }
     }
 
-    // commune déjà connue du fichier de prospection : population et nom
     const hote = new URL(page.url).hostname.replace(/^www\./, "");
     const { data: v } = await sb.from("vivier").select("id, nom, type, habitants").ilike("site", `%${hote}%`).limit(1).maybeSingle();
     if (!habitants && profil === "commune" && v?.type === "commune" && v.habitants) habitants = v.habitants;
 
-    const cs = constats(profil, f, a, a ? lien : null, objectif);
-    const fo = formule(profil, habitants, objectif, vacant);
-    const rattrapage = !vacant && cs.find((c) => c.cle === "actu")?.etat === "alerte";
-    const titre = str((f.titre ?? "").replace(/&#8211;|&#8212;|&ndash;|&mdash;/g, "-").replace(/&#0?39;|&#8217;|&rsquo;/g, "’").replace(/&amp;/g, "&"), 160) || hote;
-    const nom = v?.nom && profil === "commune" && v.type === "commune" ? v.nom : null;
     delete f.extrait;
     if (a) delete a.extrait;
-    await sb.from("diagnostic").insert({ ...base, habitants, url_lue: page.url, titre, constats: cs, formule: fo.id, vid: v?.id ?? null,
-      faits: { ...f, actus: a ? { page: lien, ...a } : undefined, _raison: fo.raison, _nom: nom, _rattrapage: rattrapage } });
-    return json(req, { id, le: new Date().toISOString(), site: u.href, url: page.url, profil, habitants, objectif, vacant, titre, nom, constats: cs, formule: fo, rattrapage });
+    const titre = str(entites(f.titre ?? ""), 160) || hote;
+    const nom = v?.nom && profil === "commune" && v.type === "commune" ? v.nom : null;
+    const row: Record<string, any> = { ...base, habitants, url_lue: page.url, titre, vid: v?.id ?? null, cree: new Date().toISOString(),
+      faits: { ...f, actus: a ? { page: lien, ...a } : undefined, _nom: nom, _lettre: lettre(pages.map((x) => x.html)), _bulletin: bulletin(pages) } };
+    const k = calculer(row, {});
+    Object.assign(row, { constats: k.constats, priorites: k.priorites, formule: k.formule, faits: k.faits, reponses: {} });
+    await sb.from("diagnostic").insert(row);
+    return json(req, resultat(row));
   } catch (e) {
     console.error(e);
     return json(req, { erreur: "Le diagnostic n’a pas abouti. Réessayez dans quelques minutes." }, 500);
