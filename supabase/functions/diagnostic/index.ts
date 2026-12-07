@@ -124,7 +124,7 @@ async function faits(html: string, url: string) {
 }
 
 /* ---------- constats ---------- */
-type Constat = { cle: string; titre: string; etat: "ok" | "moyen" | "alerte" | "neutre"; texte: string; source?: string };
+type Constat = { cle: string; titre: string; etat: "ok" | "moyen" | "alerte" | "neutre"; texte: string; source?: string; date?: string; jours?: number; liste?: string[]; mobile?: boolean; https?: boolean; annee?: number };
 
 function constats(p: Profil, f: Record<string, any>, a: Record<string, any> | null, pageActus: string | null, objectif: string): Constat[] {
   const max = (x?: Date | null, y?: Date | null) => (x && y ? (x > y ? x : y) : x ?? y ?? null);
@@ -143,7 +143,7 @@ function constats(p: Profil, f: Record<string, any>, a: Record<string, any> | nu
       : etat === "moyen" ? "Un rythme plus régulier rassure les visiteurs."
       : pub ? "Un habitant qui consulte le site ne voit pas la vie actuelle de la commune ou de la structure."
       : "Un client qui consulte le site peut douter que les informations soient encore valables.";
-    c.push({ cle: "actu", titre: "Dernière actualité", etat, texte: `Publication la plus récente datée du ${dateFr(der)}, ${depuis(der)}. ${suite}`, source });
+    c.push({ cle: "actu", titre: "Dernière actualité", etat, texte: `Publication la plus récente datée du ${dateFr(der)}, ${depuis(der)}. ${suite}`, source, date: der.toISOString().slice(0, 10), jours: j });
   } else {
     c.push({ cle: "actu", titre: "Dernière actualité", etat: pub ? "alerte" : "moyen",
       texte: pageActus ? "Une page d’actualités existe, mais aucune date de publication n’y a été trouvée." : "Aucune actualité datée trouvée sur la page d’accueil, ni de page d’actualités.",
@@ -152,7 +152,7 @@ function constats(p: Profil, f: Record<string, any>, a: Record<string, any> | nu
 
   // 2. agenda
   const rub: string[] = [...(f.rubriques ?? []), ...(a?.rubriques ?? [])];
-  if (pro) c.push({ cle: "agenda", titre: pub ? "Agenda" : "Agenda et événements", etat: "ok", texte: `Prochain rendez-vous annoncé : ${dateFr(pro)}.` });
+  if (pro) c.push({ cle: "agenda", titre: pub ? "Agenda" : "Agenda et événements", etat: "ok", texte: `Prochain rendez-vous annoncé : ${dateFr(pro)}.`, date: pro.toISOString().slice(0, 10) });
   else if (rub.includes("agenda")) c.push({ cle: "agenda", titre: pub ? "Agenda" : "Agenda et événements", etat: "moyen", texte: "Une rubrique agenda existe, mais aucun événement à venir n’y a été trouvé." });
   else c.push({ cle: "agenda", titre: pub ? "Agenda" : "Agenda et événements", etat: pub ? "moyen" : "neutre",
     texte: pub ? "Aucun agenda repéré sur la page d’accueil." : "Aucun événement à venir annoncé sur la page d’accueil. Utile si vous organisez des portes ouvertes, salons ou ateliers." });
@@ -160,18 +160,18 @@ function constats(p: Profil, f: Record<string, any>, a: Record<string, any> | nu
   // 3. réseaux
   const rs = [["Facebook", f.facebook], ["Instagram", f.instagram], ["LinkedIn", f.linkedin]].filter(([, v]) => v).map(([n]) => n as string);
   c.push(rs.length
-    ? { cle: "reseaux", titre: "Réseaux sociaux", etat: "ok", texte: `Liens vers ${rs.join(", ").replace(/, ([^,]+)$/, " et $1")} présents sur le site. L’activité des pages elles-mêmes ne peut pas être lue ici : elle se vérifie lors d’un échange.` }
-    : { cle: "reseaux", titre: "Réseaux sociaux", etat: pub ? "moyen" : "alerte", texte: "Aucun lien vers un réseau social sur la page d’accueil. Si des pages existent, un lien depuis le site aide les visiteurs à les trouver." });
+    ? { cle: "reseaux", titre: "Réseaux sociaux", etat: "ok", liste: rs, texte: `Liens vers ${rs.join(", ").replace(/, ([^,]+)$/, " et $1")} présents sur le site. L’activité des pages elles-mêmes ne peut pas être lue ici : elle se vérifie lors d’un échange.` }
+    : { cle: "reseaux", titre: "Réseaux sociaux", etat: pub ? "moyen" : "alerte", liste: [], texte: "Aucun lien vers un réseau social sur la page d’accueil. Si des pages existent, un lien depuis le site aide les visiteurs à les trouver." });
 
   // 4. téléphone et sécurité
   const mobile = Boolean(f.mobile), https = Boolean(f.https);
-  c.push({ cle: "mobile", titre: "Lecture sur téléphone", etat: mobile && https ? "ok" : "alerte",
+  c.push({ cle: "mobile", titre: "Lecture sur téléphone", etat: mobile && https ? "ok" : "alerte", mobile, https,
     texte: mobile && https ? "Le site est prévu pour les téléphones et utilise une connexion sécurisée (https)."
       : [!mobile ? "Le site ne semble pas prévu pour la lecture sur téléphone." : "", !https ? "Le site n’utilise pas de connexion sécurisée (https) : certains navigateurs l’affichent comme « non sécurisé »." : ""].filter(Boolean).join(" ") });
 
   // 5. entretien général
   const an = auj().getUTCFullYear();
-  if (f.copyright) c.push({ cle: "entretien", titre: "Mise à jour générale", etat: f.copyright <= an - 3 ? "moyen" : "ok",
+  if (f.copyright) c.push({ cle: "entretien", titre: "Mise à jour générale", etat: f.copyright <= an - 3 ? "moyen" : "ok", annee: f.copyright,
     texte: f.copyright <= an - 3 ? `Le pied de page affiche ${f.copyright} : signe possible d’un site peu entretenu.` : `Le pied de page affiche ${f.copyright}.` });
   else c.push({ cle: "entretien", titre: "Mise à jour générale", etat: "neutre", texte: "Aucune année affichée en pied de page : rien à en conclure." });
 

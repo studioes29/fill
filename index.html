@@ -32,7 +32,7 @@
 <link rel="preload" href="./assets/f/br.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/f/it.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/t.css?v=39">
-<link rel="stylesheet" href="./assets/dx.css?v=1">
+<link rel="stylesheet" href="./assets/dx.css?v=2">
 <link rel="stylesheet" href="./assets/banniere.css?v=2">
 <script>(function(h){try{var e=JSON.parse(localStorage.getItem("fil.v1")||"{}");if(e.public==="e")h.dataset.cible="e"}catch(_){}try{var t=+sessionStorage.getItem("fil.nav");if(t&&Date.now()-t<1500)h.classList.add("entre");sessionStorage.removeItem("fil.nav")}catch(_){}})(document.documentElement)</script>
 <noscript><style>.js-only{display:none!important}</style></noscript>
@@ -123,8 +123,14 @@
 <section class="sec serre" aria-labelledby="t-dx">
   <div class="w">
     <div class="dxb">
-      <div><p class="n">Diagnostic express</p><h2 class="d" id="t-dx">Votre site est-il <span class="it">à jour ?</span></h2><p>Saisissez son adresse : Fill relève la date de la dernière actualité, l’agenda et les liens vers vos réseaux, puis propose une formule. Trente secondes, sans inscription.</p></div>
-      <form action="./diagnostic-express/" method="get"><label class="sr" for="dxb-s">Adresse du site</label><input class="in" id="dxb-s" name="site" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="www.votre-site.fr" required><button class="bt" type="submit">Lancer le diagnostic <span class="ar"><svg class="i"><use href="#ar"/></svg></span></button><p class="mu">Commune, collectivité, entreprise ou association.</p></form>
+      <div class="dxb-t"><p class="n">Diagnostic express</p><h2 class="d" id="t-dx">Votre site est-il <span class="it">à jour ?</span></h2><p>Donnez son adresse : Fill relève la date de la dernière actualité, l’agenda et les liens vers vos réseaux, puis propose une formule. Trente secondes, sans inscription.</p><p class="mu">Commune, collectivité, entreprise ou association.</p></div>
+      <form action="./diagnostic-express/" method="get">
+        <div class="dx-nav">
+          <div class="dx-nav-b"><i></i><i></i><i></i><label class="dx-url"><span class="sr">Adresse du site</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><input name="site" type="text" inputmode="url" autocomplete="url" spellcheck="false" autocapitalize="off" placeholder="www.votre-site.fr" required></label></div>
+          <div class="dx-page" aria-hidden="true"><div class="sk sk-hero"><span></span><span></span></div><div class="sk sk-c"><b>Actualités</b><span></span><span class="c"></span></div><div class="sk sk-c"><b>Agenda</b><em><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></em></div><span class="dx-pin" data-p="actu">1</span><span class="dx-pin" data-p="agenda">2</span><span class="dx-pin" data-p="reseaux">3</span></div>
+        </div>
+        <button class="bt" type="submit">Lancer le diagnostic <span class="ar"><svg class="i"><use href="#ar"/></svg></span></button>
+      </form>
     </div>
   </div>
 </section>
