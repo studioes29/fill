@@ -428,6 +428,7 @@ def page_article(a, tous, csp, tete_js, debut, fin):
         <p class="ra-cta-t d">{esc(cta[0])}</p>
         <p>{esc(cta[1])}</p>
         <p class="ra-cta-b"><a class="bt" href="{cta[2]}">{esc(cta[3])} <span class="ar"><svg class="i"><use href="#ar"/></svg></span></a><a class="bt cl" href="../../contact/" data-cal>Prendre rendez-vous <span class="ar"><svg class="i"><use href="#ar"/></svg></span></a></p>
+        <p class="ra-cta-d">Votre site est-il à jour ? <a class="lien" href="../../diagnostic-express/">Diagnostic express, en 30 secondes <svg class="i"><use href="#ar"/></svg></a></p>
       </aside>
       <p class="ra-retour"><a href="../">Toutes les ressources</a></p>
     </article>

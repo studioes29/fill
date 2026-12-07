@@ -6,8 +6,17 @@
     <atom:link href="https://fill.studioes.fr/ressources/flux.xml" rel="self" type="application/rss+xml"/>
     <description>Guides, constats et études pour tenir la communication d’une commune ou d’une entreprise.</description>
     <language>fr-FR</language>
-    <lastBuildDate>Tue, 01 Dec 2026 09:00:00 +0100</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 09:00:00 +0100</lastBuildDate>
     <image><url>https://fill.studioes.fr/assets/icon-512.png</url><title>Ressources de Fill</title><link>https://fill.studioes.fr/ressources/</link></image>
+    <item>
+      <title>Calendrier de communication 2027 : les dates à préparer, trimestre par trimestre</title>
+      <link>https://fill.studioes.fr/ressources/calendrier-communication-2027/</link>
+      <guid isPermaLink="true">https://fill.studioes.fr/ressources/calendrier-communication-2027/</guid>
+      <pubDate>Mon, 07 Dec 2026 09:00:00 +0100</pubDate>
+      <category>Guides</category>
+      <description>La plupart des rendez-vous de communication d’une année sont connus dès le 1er janvier. Les vœux, les soldes, les ponts de mai, la fête de la musique, la rentrée et les fêtes de fin d’année reviennent à date fixe ou presque. Voici le calendrier 2027, trimestre par trimestre, avec ce qui concerne tout le monde, ce qui concerne plutôt les communes et ce qui concerne plutôt les commerces.</description>
+      <enclosure url="https://fill.studioes.fr/ressources/calendrier-communication-2027/img/couverture.jpg" type="image/jpeg" length="98144"/>
+    </item>
     <item>
       <title>La com de décembre en huit rendez-vous</title>
       <link>https://fill.studioes.fr/ressources/la-com-de-decembre/</link>

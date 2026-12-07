@@ -1,0 +1,54 @@
+/* Diagnostic express : page /diagnostic-express/ et encart « Votre site est-il à jour ? » des autres pages */
+.dx{max-width:860px}
+.dx form{display:grid;gap:22px;padding:clamp(22px,4vw,36px);border-radius:var(--r,22px);background:var(--blanc);box-shadow:inset 0 0 0 1px var(--ln)}
+.dx .champ{display:grid;gap:8px}
+.dx .champ>label,.dx .lb{font-weight:600;font-size:15px}
+.dx .champ small{font-weight:400;color:var(--mu)}
+.dx .in{width:100%}
+.dx-cc{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45;cursor:pointer}
+.dx-cc input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--encre)}
+.dx-err{margin:0;padding:12px 16px;border-radius:12px;background:#FDECEA;color:#8A1C12;font-size:15px}
+.dx-go{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.dx-go .mu{font-size:14px;margin:0}
+.dx.lit [type=submit]{cursor:progress;opacity:.8}
+.dx-r{display:grid;gap:26px}
+.dx-r[hidden],.dx form[hidden]{display:none}
+.dx-t h2{margin:4px 0 6px;font-size:clamp(28px,4vw,40px);line-height:1.1;outline:none}
+.dx-t .lien{margin-left:0}
+.dx-c{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.dx-k{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:18px 20px;border-radius:16px;background:var(--blanc);box-shadow:inset 0 0 0 1px var(--ln)}
+.dx-k h3{margin:0 0 4px;font-size:17px}
+.dx-k p{margin:0;font-size:15px;line-height:1.55}
+.dx-k .lien{margin-left:4px;font-size:14px}
+.dx-e{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.01em;align-self:start;padding-top:2px}
+.dx-e i{width:12px;height:12px;border-radius:50%;flex:none;background:#9A9A9A}
+.dx-k.ok .dx-e i{background:#2F8F5B}
+.dx-k.moyen .dx-e i{background:#E0A11B}
+.dx-k.alerte .dx-e i{background:#D2452F}
+.dx-f{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;padding:clamp(22px,4vw,32px);border-radius:var(--r,22px);background:var(--encre);color:#F8F5F2}
+.dx-f p{margin:0 0 10px;line-height:1.55}
+.dx-f .n,.dx-f .mu{color:rgba(248,245,242,.72)}
+.dx-fn{font-size:clamp(30px,4vw,42px);line-height:1.1;margin:4px 0 12px!important}
+.dx-fn span{display:block;font-size:.5em;margin-top:6px;opacity:.85}
+.dx-a{display:flex;flex-direction:column;gap:12px;align-items:flex-start;justify-content:center}
+.dx-a .lien{color:#F8F5F2;margin:0;background:none;border:0;padding:0 0 4px;font:inherit;font-weight:550;cursor:pointer}
+.dx-a .bt:not(.cl){background:#F8F5F2;color:#1A1A1A}
+.dx-a .bt.cl{background:transparent;color:#F8F5F2;box-shadow:inset 0 0 0 1.5px rgba(248,245,242,.5)}
+.dx-r .note .lien,.dx .note button.lien{background:none;border:0;font:inherit;font-weight:550;cursor:pointer;padding:0 0 4px;color:inherit}
+.dx-rep{margin-top:clamp(40px,6vw,64px);padding:22px 24px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--ln)}
+.dx-rep p{margin:0 0 8px;line-height:1.6}
+.dx-rep p:last-child{margin:0}
+@media (max-width:700px){
+  .dx-k{grid-template-columns:1fr;gap:8px;padding:16px}
+  .dx-f{grid-template-columns:1fr}
+}
+
+/* encart des autres pages */
+.dxb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(18px,4vw,48px);align-items:center;padding:clamp(22px,4vw,40px);border-radius:var(--r,22px);background:var(--blanc);box-shadow:inset 0 0 0 1px var(--ln)}
+.dxb h2{margin:6px 0 10px;font-size:clamp(26px,3.4vw,38px);line-height:1.1}
+.dxb p{margin:0;line-height:1.55}
+.dxb form{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.dxb .in{flex:1 1 240px;min-width:0}
+.dxb .bt{flex:none}
+.dxb form .mu{flex-basis:100%;font-size:14px;margin:2px 0 0}
+@media (max-width:820px){.dxb{grid-template-columns:1fr}}

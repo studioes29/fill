@@ -45,7 +45,7 @@ const public_ = (p: Profil) => p === "commune" || p === "collectivite" || p === 
 const JOUR = 864e5;
 const auj = () => { const s = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Paris" }); return new Date(s + "T00:00:00Z"); };
 const dt = (s?: string | null) => (s && /^\d{4}-\d{2}-\d{2}/.test(s) ? new Date(s.slice(0, 10) + "T00:00:00Z") : null);
-const dateFr = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const dateFr = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(/^1 /, "1er ");
 const depuis = (d: Date) => {
   const j = Math.round((auj().getTime() - d.getTime()) / JOUR);
   if (j <= 0) return "aujourd’hui";
