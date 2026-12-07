@@ -249,8 +249,9 @@ function constats(p: Profil, f: Record<string, any>, a: Record<string, any> | nu
       : "Un client qui consulte le site peut douter que les informations soient encore valables.";
     c.push({ cle: "actu", titre: "Actualités du site", etat, texte: `Publication la plus récente datée du ${dateFr(der)}, ${depuis(der)}. ${suite}`, source, date: der.toISOString().slice(0, 10), jours: j });
   } else {
-    c.push({ cle: "actu", titre: "Actualités du site", etat: pub ? "alerte" : "moyen",
-      texte: pageActus ? "Une page d’actualités existe, mais aucune date de publication n’y a été trouvée." : "Aucune actualité datée trouvée sur la page d’accueil, ni de page d’actualités.",
+    const rubA = [...(f.rubriques ?? []), ...(a?.rubriques ?? [])].some((x: string) => x === "actualit" || x === "blog");
+    c.push({ cle: "actu", titre: "Actualités du site", etat: pageActus || rubA ? "neutre" : "moyen",
+      texte: pageActus || rubA ? "Le site a des actualités, mais leur date de publication ne se lit pas automatiquement : impossible de dire de quand date la dernière." : "Aucune rubrique d’actualités repérée sur la page d’accueil.",
       source: pageActus ?? undefined });
   }
 
