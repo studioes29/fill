@@ -205,12 +205,14 @@ function bulletin(pages: { html: string; url: string }[]) {
       let lien = m[2];
       try { lien = new URL(m[2].replace(/&amp;/g, "&"), p.url).href; } catch { continue; }
       const annees = [...tout.matchAll(/(?:^|[^0-9])(20[12]\d)(?![0-9])/g)].map((x) => +x[1]).filter((x) => x <= an);
-      const pdfDate = lien.match(/\/uploads\/(20\d{2})\/(\d{2})\//);
+      const pdfDate = lien.match(/\/uploads\/(?:[^?]*?\/)?(20\d{2})\/(\d{2})\//);
       let annee = annees.length ? Math.max(...annees) : 0, mois = 0;
       MOIS.forEach((n, k) => { if (tout.includes(n)) mois = Math.max(mois, k + 1); });
       for (const [sn, v] of Object.entries(SAISONS)) if (tout.includes(sn)) mois = Math.max(mois, v);
       if (pdfDate && (!annee || +pdfDate[1] >= annee)) { annee = +pdfDate[1]; mois = +pdfDate[2]; }
-      cands.push({ annee, mois, libelle: str(texte || decodeURIComponent(lien.split("/").filter(Boolean).pop() ?? ""), 90), lien, ordre, pdf: /\.pdf(\?|$)/i.test(lien), numero: /(#\s?\d|n[°o]\s?\d|numero)/.test(tout) });
+      const fichier = (() => { try { return decodeURIComponent(lien.split("?")[0].split("/").filter(Boolean).pop() ?? ""); } catch { return ""; } })().replace(/\.[a-z0-9]{2,4}$/i, "").replace(/[-_]+/g, " ").trim();
+      const generique = !texte || /^(t[ée]l[ée]charger|lire|voir|consulter|ouvrir|feuilleter|pdf|en savoir plus|d[ée]couvrir)\b|^\(?\d+([.,]\d+)?\s?[km]o\)?$/i.test(texte) || texte.length < 4;
+      cands.push({ annee, mois, libelle: str(generique ? fichier || texte : texte, 90), lien, ordre, pdf: /\.pdf(\?|$)/i.test(lien), numero: /(#\s?\d|n[°o]\s?\d|numero)/.test(tout) });
     }
   }
   if (!cands.length) return { vu: false };
@@ -293,8 +295,8 @@ function constats(p: Profil, f: Record<string, any>, a: Record<string, any> | nu
       const etat: Etat = B.mois ? (mois <= 5 ? "ok" : mois <= 9 ? "moyen" : "alerte") : (B.annee >= an ? "ok" : B.annee === an - 1 ? "moyen" : "alerte");
       const quand = B.mois ? `${["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"][B.mois - 1]} ${B.annee}` : String(B.annee);
       c.push({ cle: "bulletin", titre: tB, etat, annee: B.annee, mois: B.mois || undefined, source: B.lien,
-        texte: `Numéro le plus récent repéré : « ${B.libelle} », publié en ${quand}.` + (etat === "ok" ? "" : etat === "moyen" ? " Le prochain numéro se prépare." : " Aucun numéro récent en ligne.") });
-    } else c.push({ cle: "bulletin", titre: tB, etat: B.vu ? "neutre" : "moyen", source: B.lien, texte: B.vu ? `Le site présente un bulletin ou un magazine${B.libelle ? ` (« ${B.libelle} »)` : ""}, sans date lisible.` : "Aucun bulletin ni magazine repéré sur la page d’accueil ou des actualités." });
+        texte: `Numéro le plus récent repéré : « ${B.libelle} », publié en ${quand}.` + (etat === "ok" ? "" : etat === "moyen" ? " Le prochain numéro se prépare." : " Le dernier numéro en ligne date de plus de neuf mois.") });
+    } else c.push({ cle: "bulletin", titre: tB, etat: "neutre", source: B.lien, texte: B.vu ? `Le site présente un bulletin ou un magazine${B.libelle ? ` (« ${B.libelle} »)` : ""}, sans date lisible.` : "Pas de bulletin ni de magazine repéré depuis la page d’accueil ou les actualités. S’il existe, le mettre en avant aide les habitants à le trouver." });
   } else if (objectif === "developper") {
     const rec = rub.includes("recrut") || rub.includes("carri");
     c.push({ cle: "recrutement", titre: "Recrutement", etat: rec ? "ok" : "moyen",
