@@ -148,33 +148,76 @@ function lettre(pages: string[]) {
   return { mention, outil, formulaire: Boolean(mention && (champ || outil)) };
 }
 
-/* bulletin ou magazine : liens dont le texte ou l'adresse en parle, avec l'année (et la saison ou le mois) la plus récente */
+/* date de publication d'une page d'article : métadonnées d'abord (Yoast, JSON-LD, microdonnées), puis <time> */
+function datePage(html: string): string | null {
+  const h = html.slice(0, 400_000);
+  const m = h.match(/article:published_time["']\s+content=["'](20\d{2}-\d{2}-\d{2})/i)
+    ?? h.match(/"datePublished"\s*:\s*"(20\d{2}-\d{2}-\d{2})/i)
+    ?? h.match(/itemprop=["']datePublished["'][^>]*(?:content|datetime)=["'](20\d{2}-\d{2}-\d{2})/i)
+    ?? h.match(/(?:name|property)=["'](?:date|dc\.date|publish[-_]date|pubdate)["']\s+content=["'](20\d{2}-\d{2}-\d{2})/i)
+    ?? h.match(/<time[^>]+datetime=["'](20\d{2}-\d{2}-\d{2})/i);
+  const d = m?.[1] ?? null;
+  return d && dt(d)! <= new Date(auj().getTime() + JOUR) ? d : null;
+}
+
+/* liens vers les articles d'une page de liste : premier lien de chaque <article>, puis adresses du type /actualites/<titre>/ */
+function liensArticles(html: string, base: string, liste: string | null): string[] {
+  const o = new URL(base).origin, vus = new Set<string>(), res: string[] = [];
+  const ajoute = (href: string) => {
+    let u: URL; try { u = new URL(href.replace(/&amp;/g, "&"), base); } catch { return; }
+    if (u.origin !== o || /\.(pdf|jpe?g|png|webp|gif|docx?|xlsx?|zip)(\?|$)/i.test(u.pathname)) return;
+    if (/\/(page|categor[a-z]*|tag|tags|theme|themes|auteur|author|feed|recherche|search)\//i.test(u.pathname) || u.search.length > 1) return;
+    u.hash = "";
+    const k = u.href.replace(/\/$/, "");
+    if (k === base.replace(/\/$/, "") || (liste && k === liste.replace(/\/$/, "")) || vus.has(k)) return;
+    vus.add(k); res.push(u.href);
+  };
+  for (const m of html.matchAll(/<article\b[^>]*>([\s\S]{0,3000}?)<\/article>/gi)) {
+    const h = m[1].match(/href=["']([^"'#]{2,300})["']/i); if (h) ajoute(h[1]);
+    if (res.length >= 3) return res;
+  }
+  const racine = liste ? new URL(liste).pathname.replace(/\/$/, "") : "";
+  for (const m of html.matchAll(/href=["']([^"'#]{2,300})["']/gi)) {
+    let p = ""; try { p = new URL(m[1].replace(/&amp;/g, "&"), base).pathname; } catch { continue; }
+    const seg = p.split("/").filter(Boolean);
+    const sous = racine && p.startsWith(racine + "/") && p.length > racine.length + 3;
+    const motif = seg.length >= 2 && seg.slice(0, -1).some((x) => /^(actualites?|actus?|news|blog|articles?|breves?|a-la-une|infos?)$/i.test(x));
+    if (sous || motif) ajoute(m[1]);
+    if (res.length >= 3) break;
+  }
+  return res;
+}
+
+/* bulletin ou magazine : liens dont le texte, l'adresse ou la classe en parlent (bulletin, magazine, « …Mag », journal) */
 const MOIS = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
 const SAISONS: Record<string, number> = { printemps: 4, ete: 7, automne: 10, hiver: 1 };
+const BULL = /(bulletin|magazine|[a-z]mag\b|\bmag\b|mag[-_ #]?\d|journal (municipal|communal|de la ville|d.information)|lettre municipale|infos? municipales?|l.echo d|reflets? d|trait d.union|gazette|le petit journal)/;
 function bulletin(pages: { html: string; url: string }[]) {
   const an = auj().getUTCFullYear();
-  let best: { annee: number; mois: number; libelle: string; lien: string } | null = null;
-  let vu = false;
+  const cands: { annee: number; mois: number; libelle: string; lien: string; ordre: number; pdf: boolean; numero: boolean }[] = [];
+  let ordre = 0;
   for (const p of pages) {
-    for (const m of p.html.matchAll(/<a\b[^>]*href=["']([^"'#]{1,300})["'][^>]*>([\s\S]{0,300}?)<\/a>/gi)) {
-      const texte = entites(m[2].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
-      const tout = (m[1] + " " + texte).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-      if (!/(bulletin|magazine|journal municipal|le mag\b|mag municipal|lettre municipale|infos? municipales?|l.echo de|reflets?|trait d.union|gazette)/.test(tout)) continue;
-      vu = true;
+    for (const m of p.html.matchAll(/<a\b([^>]*)href=["']([^"'#]{1,300})["']([^>]*)>([\s\S]{0,400}?)<\/a>/gi)) {
+      ordre++;
+      const texte = entites(m[4].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+      const tout = (m[2] + " " + texte + " " + m[1] + " " + m[3]).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+      if (!BULL.test(tout) || /(abonn|inscri|newsletter|lettre d.info)/.test(tout)) continue;
+      let lien = m[2];
+      try { lien = new URL(m[2].replace(/&amp;/g, "&"), p.url).href; } catch { continue; }
       const annees = [...tout.matchAll(/(?:^|[^0-9])(20[12]\d)(?![0-9])/g)].map((x) => +x[1]).filter((x) => x <= an);
-      if (!annees.length) continue;
-      const annee = Math.max(...annees);
-      let mois = 0;
-      MOIS.forEach((n, i) => { if (tout.includes(n)) mois = Math.max(mois, i + 1); });
-      for (const [s, v] of Object.entries(SAISONS)) if (tout.includes(s)) mois = Math.max(mois, v);
-      if (!best || annee > best.annee || (annee === best.annee && mois > best.mois)) {
-        let lien = m[1];
-        try { lien = new URL(m[1].replace(/&amp;/g, "&"), p.url).href; } catch { /* garde tel quel */ }
-        best = { annee, mois, libelle: str(texte || m[1].split("/").pop(), 90), lien };
-      }
+      const pdfDate = lien.match(/\/uploads\/(20\d{2})\/(\d{2})\//);
+      let annee = annees.length ? Math.max(...annees) : 0, mois = 0;
+      MOIS.forEach((n, k) => { if (tout.includes(n)) mois = Math.max(mois, k + 1); });
+      for (const [sn, v] of Object.entries(SAISONS)) if (tout.includes(sn)) mois = Math.max(mois, v);
+      if (pdfDate && (!annee || +pdfDate[1] >= annee)) { annee = +pdfDate[1]; mois = +pdfDate[2]; }
+      cands.push({ annee, mois, libelle: str(texte || decodeURIComponent(lien.split("/").filter(Boolean).pop() ?? ""), 90), lien, ordre, pdf: /\.pdf(\?|$)/i.test(lien), numero: /(#\s?\d|n[°o]\s?\d|numero)/.test(tout) });
     }
   }
-  return { vu, ...(best ?? {}) };
+  if (!cands.length) return { vu: false };
+  // le plus récent daté ; à défaut, le premier numéro présenté sur la page
+  const dates = cands.filter((c) => c.annee).sort((a, b) => b.annee - a.annee || b.mois - a.mois);
+  const choisi = dates[0] ?? cands.filter((c) => c.numero)[0] ?? cands[0];
+  return { vu: true, annee: choisi.annee || undefined, mois: choisi.mois || undefined, libelle: choisi.libelle, lien: choisi.lien, pdf: choisi.pdf, aDater: !choisi.annee };
 }
 
 /* ---------- constats par canal ---------- */
@@ -187,9 +230,10 @@ const RS_RYT: Record<string, string> = { "0": "moins d’une publication par moi
 function constats(p: Profil, f: Record<string, any>, a: Record<string, any> | null, pageActus: string | null, objectif: string, x: { lettre: any; bulletin: any }, r: Rep): Constat[] {
   const max = (u?: Date | null, v?: Date | null) => (u && v ? (u > v ? u : v) : u ?? v ?? null);
   const min = (u?: Date | null, v?: Date | null) => (u && v ? (u < v ? u : v) : u ?? v ?? null);
-  const der = max(dt(f.derniere_date), dt(a?.derniere_date));
+  const art = dt(f._articles?.date);
+  const der = max(max(dt(f.derniere_date), dt(a?.derniere_date)), art);
   const pro = min(dt(f.prochaine_date), dt(a?.prochaine_date));
-  const source = der && a?.derniere_date && dt(a.derniere_date)?.getTime() === der.getTime() ? pageActus ?? undefined : undefined;
+  const source = der && art && art.getTime() === der.getTime() ? f._articles.lien : der && a?.derniere_date && dt(a.derniere_date)?.getTime() === der.getTime() ? pageActus ?? undefined : undefined;
   const c: Constat[] = [];
   const pub = public_(p);
 
@@ -244,10 +288,13 @@ function constats(p: Profil, f: Record<string, any>, a: Record<string, any> | nu
     const tB = p === "structure" ? "Magazine ou brochure" : "Bulletin ou magazine";
     const an = auj().getUTCFullYear();
     if (B.annee) {
-      const etat: Etat = B.annee >= an ? "ok" : B.annee === an - 1 ? "moyen" : "alerte";
+      const d = new Date(Date.UTC(B.annee, (B.mois || 1) - 1, B.jour || 1));
+      const mois = Math.max(0, Math.round((auj().getTime() - d.getTime()) / (30.4 * JOUR)));
+      const etat: Etat = B.mois ? (mois <= 5 ? "ok" : mois <= 9 ? "moyen" : "alerte") : (B.annee >= an ? "ok" : B.annee === an - 1 ? "moyen" : "alerte");
+      const quand = B.mois ? `${["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"][B.mois - 1]} ${B.annee}` : String(B.annee);
       c.push({ cle: "bulletin", titre: tB, etat, annee: B.annee, mois: B.mois || undefined, source: B.lien,
-        texte: `Numéro le plus récent repéré : « ${B.libelle} ».` + (etat === "ok" ? "" : etat === "moyen" ? " Pas encore de numéro daté de cette année." : " Aucun numéro récent en ligne.") });
-    } else c.push({ cle: "bulletin", titre: tB, etat: B.vu ? "neutre" : "moyen", texte: B.vu ? "Le site parle d’un bulletin ou d’un magazine, sans date lisible." : "Aucun bulletin ni magazine repéré sur la page d’accueil ou des actualités." });
+        texte: `Numéro le plus récent repéré : « ${B.libelle} », publié en ${quand}.` + (etat === "ok" ? "" : etat === "moyen" ? " Le prochain numéro se prépare." : " Aucun numéro récent en ligne.") });
+    } else c.push({ cle: "bulletin", titre: tB, etat: B.vu ? "neutre" : "moyen", source: B.lien, texte: B.vu ? `Le site présente un bulletin ou un magazine${B.libelle ? ` (« ${B.libelle} »)` : ""}, sans date lisible.` : "Aucun bulletin ni magazine repéré sur la page d’accueil ou des actualités." });
   } else if (objectif === "developper") {
     const rec = rub.includes("recrut") || rub.includes("carri");
     c.push({ cle: "recrutement", titre: "Recrutement", etat: rec ? "ok" : "moyen",
@@ -473,6 +520,21 @@ Deno.serve(async (req) => {
       if (!("erreur" in p2) && p2.html.length > 300) { a = await faits(p2.html, p2.url); pages.push(p2); }
     }
 
+    // articles récents (date de publication de chaque article) et page du dernier bulletin, en parallèle
+    const source = pages[pages.length - 1];
+    const arts = liensArticles(source.html, source.url, lien).slice(0, 3);
+    const B = bulletin(pages) as Record<string, any>;
+    const [dates, pageB] = await Promise.all([
+      Promise.all(arts.map(async (l) => { const r = await charger(new URL(l)); return "erreur" in r ? null : { lien: r.url, date: datePage(r.html) }; })),
+      B.aDater && !B.pdf && B.lien ? charger(new URL(B.lien)) : Promise.resolve(null),
+    ]);
+    const lus = dates.filter((x): x is { lien: string; date: string } => Boolean(x?.date)).sort((x, y) => y.date.localeCompare(x.date));
+    if (pageB && !("erreur" in pageB)) {
+      const d = datePage(pageB.html);
+      if (d) { B.annee = +d.slice(0, 4); B.mois = +d.slice(5, 7); B.jour = +d.slice(8, 10); }
+    }
+    delete B.aDater;
+
     const hote = new URL(page.url).hostname.replace(/^www\./, "");
     const { data: v } = await sb.from("vivier").select("id, nom, type, habitants").ilike("site", `%${hote}%`).limit(1).maybeSingle();
     if (!habitants && profil === "commune" && v?.type === "commune" && v.habitants) habitants = v.habitants;
@@ -482,7 +544,7 @@ Deno.serve(async (req) => {
     const titre = str(entites(f.titre ?? ""), 160) || hote;
     const nom = v?.nom && profil === "commune" && v.type === "commune" ? v.nom : null;
     const row: Record<string, any> = { ...base, habitants, url_lue: page.url, titre, vid: v?.id ?? null, cree: new Date().toISOString(),
-      faits: { ...f, actus: a ? { page: lien, ...a } : undefined, _nom: nom, _lettre: lettre(pages.map((x) => x.html)), _bulletin: bulletin(pages) } };
+      faits: { ...f, actus: a ? { page: lien, ...a } : undefined, _nom: nom, _lettre: lettre(pages.map((x) => x.html)), _bulletin: B, _articles: lus[0] ?? (arts.length ? { lus: arts.length } : undefined) } };
     const k = calculer(row, {});
     Object.assign(row, { constats: k.constats, priorites: k.priorites, formule: k.formule, faits: k.faits, reponses: {} });
     await sb.from("diagnostic").insert(row);
