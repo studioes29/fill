@@ -6,8 +6,17 @@
     <atom:link href="https://fill.studioes.fr/ressources/flux.xml" rel="self" type="application/rss+xml"/>
     <description>Guides, constats et études pour tenir la communication d’une commune ou d’une entreprise.</description>
     <language>fr-FR</language>
-    <lastBuildDate>Mon, 07 Dec 2026 09:00:00 +0100</lastBuildDate>
+    <lastBuildDate>Tue, 08 Dec 2026 09:00:00 +0100</lastBuildDate>
     <image><url>https://fill.studioes.fr/assets/icon-512.png</url><title>Ressources de Fill</title><link>https://fill.studioes.fr/ressources/</link></image>
+    <item>
+      <title>Préparer janvier avant les congés</title>
+      <link>https://fill.studioes.fr/ressources/preparer-janvier-avant-les-conges/</link>
+      <guid isPermaLink="true">https://fill.studioes.fr/ressources/preparer-janvier-avant-les-conges/</guid>
+      <pubDate>Tue, 08 Dec 2026 09:00:00 +0100</pubDate>
+      <category>Guides</category>
+      <description>Fin décembre, les bureaux ferment ou tournent au ralenti pendant deux semaines. Début janvier, tout repart en même temps : horaires de reprise, vœux, recensement, soldes, premiers rendez-vous de l’année. Ce qui doit paraître la première semaine se prépare donc avant de partir. Quatre gestes suffisent pour éviter la page blanche du 4 janvier.</description>
+      <enclosure url="https://fill.studioes.fr/ressources/preparer-janvier-avant-les-conges/img/couverture.jpg" type="image/jpeg" length="227388"/>
+    </item>
     <item>
       <title>Calendrier de communication 2027 : les dates à préparer, trimestre par trimestre</title>
       <link>https://fill.studioes.fr/ressources/calendrier-communication-2027/</link>
