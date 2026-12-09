@@ -2410,3 +2410,15 @@ html[data-cible=e] #passage .passage-t .lead{color:#fff}
 .exd-h{grid-template-columns:minmax(0,1fr)!important;gap:14px!important;max-width:820px}
 .exd-d p{font-size:16.5px}
 .ex-f{overflow:hidden;position:relative}
+
+/* ---------- menus : une seule arborescence. Niveau 1 identique dans la barre, le menu et le pied ; niveau 2 identique dans le menu et le pied ---------- */
+.mn .mn-2{grid-template-columns:1fr 1fr;gap:4px 24px;margin-top:clamp(22px,4vh,36px);padding-top:clamp(18px,3vh,28px);border-top:1.5px solid currentColor}
+.mn .mn-2 a{font-family:var(--f);font-weight:600;font-size:17px;letter-spacing:0;line-height:1.3;padding:7px 0}
+@media (min-width:700px){.mn .mn-2{grid-template-columns:repeat(4,max-content);gap:4px 44px}}
+@media (min-width:980px){
+  .mn{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n b" "s s";align-content:end;align-items:end;gap:0 48px}
+  .mn nav:not(.mn-2){grid-area:n}
+  .mn .mn-b{grid-area:b}
+  .mn .mn-2{grid-area:s;gap:4px 36px}
+}
+@media (min-width:1320px){.mn .mn-2{grid-template-columns:repeat(8,max-content)}}
