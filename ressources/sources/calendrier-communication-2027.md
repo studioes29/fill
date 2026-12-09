@@ -42,6 +42,8 @@ Le premier trimestre est chargé dès la reprise. Les vœux et la rétrospective
 
 ![Les trois premiers mois de 2027, avec le début des soldes le 6 janvier, le recensement le 21 et le lundi de Pâques le 29 mars.](p03.jpg "Un mois par bande : les jours repérés à gauche, les rendez-vous à droite.")
 
+::: reserve Le calendrier d’avril à décembre, ce qui dépend de vous et la méthode en cinq points.
+
 ## Avril à juin : les ponts et les beaux jours
 
 Le deuxième trimestre est celui où les horaires bougent le plus. Pour les communes, le budget doit être voté au plus tard le jeudi 15 avril.

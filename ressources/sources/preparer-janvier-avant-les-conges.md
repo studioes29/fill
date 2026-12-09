@@ -94,6 +94,8 @@ Avant de partir, un dossier « Janvier » partagé, avec quatre sous-dossiers :
 
 ![Un dossier « Janvier » avec les photos, les dates, les textes et les horaires rassemblés.](p07.jpg "En janvier, plus rien à chercher.")
 
+::: reserve La liste de contrôle à cocher avant les congés.
+
 ## La liste de contrôle avant de partir
 
 - La publication de reprise est écrite et programmée.

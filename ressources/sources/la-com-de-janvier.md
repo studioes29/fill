@@ -76,6 +76,8 @@ Mis bout à bout, ces sept rendez-vous représentent une quinzaine de contenus :
 
 La solution est la même qu'en décembre : préparer avant. Tout ce qui est connu (les dates, les horaires, l'invitation aux vœux) peut être écrit et programmé avant les congés. Il ne reste alors en janvier que ce qui dépend de l'actualité.
 
+::: reserve La liste du mois, date par date, à garder sous la main.
+
 ## La liste à garder sous la main
 
 - Le message de reprise, avec les horaires de janvier vérifiés partout.

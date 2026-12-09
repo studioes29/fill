@@ -6,8 +6,17 @@
     <atom:link href="https://fill.studioes.fr/ressources/flux.xml" rel="self" type="application/rss+xml"/>
     <description>Guides, constats et études pour tenir la communication d’une commune ou d’une entreprise.</description>
     <language>fr-FR</language>
-    <lastBuildDate>Tue, 08 Dec 2026 09:00:00 +0100</lastBuildDate>
+    <lastBuildDate>Wed, 09 Dec 2026 09:00:00 +0100</lastBuildDate>
     <image><url>https://fill.studioes.fr/assets/icon-512.png</url><title>Ressources de Fill</title><link>https://fill.studioes.fr/ressources/</link></image>
+    <item>
+      <title>Vœux 2027 : modèles de carte, d’invitation et de publications pour une mairie ou une entreprise</title>
+      <link>https://fill.studioes.fr/ressources/kit-voeux-2027/</link>
+      <guid isPermaLink="true">https://fill.studioes.fr/ressources/kit-voeux-2027/</guid>
+      <pubDate>Wed, 09 Dec 2026 09:00:00 +0100</pubDate>
+      <category>Guides</category>
+      <description>Les vœux reviennent chaque année, et chaque année ils s’écrivent dans l’urgence, entre deux dossiers de décembre. Ce kit rassemble les cinq textes dont une mairie ou une entreprise a besoin, dans l’ordre où ils servent. Il reste à y mettre votre nom, votre date et votre lieu.</description>
+      <enclosure url="https://fill.studioes.fr/ressources/kit-voeux-2027/img/couverture.jpg" type="image/jpeg" length="73910"/>
+    </item>
     <item>
       <title>Préparer janvier avant les congés</title>
       <link>https://fill.studioes.fr/ressources/preparer-janvier-avant-les-conges/</link>

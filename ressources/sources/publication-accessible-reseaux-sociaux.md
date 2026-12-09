@@ -108,6 +108,8 @@ Avant chaque publication, un test simple permet de vérifier l'essentiel : relir
 
 ![La même publication avec un texte alternatif et une légende complète : le lecteur d'écran lit la date, l'heure et le lieu.](p09.jpg "La même publication, lue en entier. Et plus claire pour tout le monde.")
 
+::: reserve Les sept gestes en une liste, à garder près de votre écran.
+
 ## Les sept gestes en résumé
 
 1. Un texte alternatif sur chaque image.

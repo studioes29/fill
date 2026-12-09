@@ -34,7 +34,7 @@ RACINE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SRC = os.path.join(RACINE, "ressources", "sources")
 SORTIE = os.path.join(RACINE, "ressources")
 SITE = "https://fill.studioes.fr"
-V_CSS = "2"
+V_CSS = "3"
 CATEGORIES = {"Guide": "Guides", "Constat": "Constats", "Récit": "Récits", "Étude": "Études"}
 CIBLES = {"collectivites": "Collectivités", "entreprises": "Entreprises", "tous": "Collectivités et entreprises"}
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
@@ -192,6 +192,9 @@ def rendre_corps(art):
                 groupe.append((m.group(1), m.group(2), m.group(3) or ""))
                 i += 1
             out.append(fig(groupe))
+        elif l.startswith("::: reserve"):
+            out.append("<!--RESERVE:%s-->" % l[len("::: reserve"):].strip())
+            i += 1
         elif l.startswith("::: encadre"):
             titre = l[len("::: encadre"):].strip()
             i += 1
@@ -246,7 +249,25 @@ def rendre_corps(art):
                 bloc.append(lignes[i].strip())
                 i += 1
             out.append("<p>%s</p>" % inline(" ".join(bloc)))
-    return "\n".join(out), som
+    html = "\n".join(out)
+    m = re.search(r"<!--RESERVE:(.*?)-->", html)
+    art["reserve"] = bool(m)
+    if m:
+        # la suite reste dans la page (référencement, lecture sans script) mais floutée tant que l'adresse n'est pas saisie
+        avant, apres = html[:m.start()], html[m.end():]
+        quoi = inline(m.group(1)) if m.group(1) else "La suite de cette ressource"
+        html = avant + f"""<div class="ra-res" data-res="{art['slug']}">
+<div class="ra-porte" data-porte>
+  <p class="ra-porte-s">Ressource réservée, gratuite</p>
+  <p class="ra-porte-t d">La suite se lit avec votre adresse e-mail.</p>
+  <p class="ra-porte-q">{quoi}</p>
+  <form novalidate data-porte-f><label class="sr" for="ra-porte-m">Adresse e-mail</label><input id="ra-porte-m" type="email" name="email" autocomplete="email" placeholder="votre@adresse.fr" required><button class="bt" type="submit"><span>Lire la suite</span> <span class="ar"><svg class="i"><use href="#ar"/></svg></span></button></form>
+  <p class="ra-porte-e" role="alert" hidden></p>
+  <p class="ra-porte-m">Une seule fois pour toutes les ressources. Votre adresse sert à vous envoyer les nouvelles ressources de Fill, deux fois par mois au plus. Désinscription en un clic.</p>
+</div>
+<div class="ra-res-c" data-res-c>
+""" + apres + "\n</div>\n</div>"
+    return html, som
 
 
 # ---------------------------------------------------------------- gabarit commun (repris de la page Guide)
@@ -343,7 +364,7 @@ def carte(a, rel, h="h3", grande=False):
   <a class="ra-carte-l" href="{rel}{a['slug']}/">
     <span class="ra-carte-i"><img src="{rel}{a['slug']}/img/{os.path.splitext(a['couverture'])[0]}-720.webp" width="720" height="900" alt="" loading="lazy" decoding="async"></span>
     <span class="ra-carte-c">
-      <span class="ra-meta"><span class="ra-cat c-{slugifier(a['categorie'])}">{esc(a['categorie'])}</span><span>{esc(date_fr(a['d']))}</span><span>{a['lecture']}{NBSP}min</span></span>
+      <span class="ra-meta"><span class="ra-cat c-{slugifier(a['categorie'])}">{esc(a['categorie'])}</span><span>{esc(date_fr(a['d']))}</span><span>{a['lecture']}{NBSP}min</span>{'<span class="ra-resv">Suite réservée</span>' if a.get('reserve') else ''}</span>
       <{h} class="ra-carte-t">{esc(typo(a['titre']))} <span class="it">{esc(typo(a['relance']))}</span></{h}>
       <span class="ra-carte-d">{esc(typo(a['description']))}</span>
       <span class="ra-carte-a">Lire l’article <svg class="i" aria-hidden="true"><use href="#ar"/></svg></span>

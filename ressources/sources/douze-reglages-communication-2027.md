@@ -69,6 +69,8 @@ Les douze réglages n'ont pas tous la même urgence. Si le temps manque, trois d
 
 Les autres peuvent s'étaler sur le premier trimestre, à raison d'un ou deux par semaine.
 
+::: reserve La liste complète des douze réglages, à cocher.
+
 ## La liste complète
 
 - Une adresse unique pour les demandes.

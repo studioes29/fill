@@ -177,3 +177,22 @@
   .hd,.ft,.ra-som,.ra-aussi,.ra-cta,.ra-h-i{display:none!important}
   .ra-c{max-width:none;font-size:12pt}
 }
+
+/* ---------- ressource réservée : la suite est floutée jusqu'à la saisie d'une adresse e-mail ---------- */
+.ra-res{position:relative;margin-top:1.6em;min-height:540px}
+.ra-res.ouvert{min-height:0}
+.ra-res-c{filter:blur(9px);user-select:none;pointer-events:none;max-height:640px;overflow:hidden;opacity:.75}
+.ra-res.ouvert .ra-res-c{filter:none;user-select:auto;pointer-events:auto;max-height:none;overflow:visible;opacity:1}
+.ra-res.ouvert .ra-porte{display:none}
+.ra-porte{position:absolute;z-index:2;left:0;right:0;top:118px;margin:0 auto;max-width:30em;padding:28px 28px 24px;border-radius:var(--r2);background:var(--lav-c);color:var(--encre);display:grid;gap:10px;font-size:16px;line-height:1.5}
+.ra-porte p{margin:0}
+.ra-porte-s{font-weight:600;font-size:13px;color:var(--lav-f)}
+.ra-porte-t{font-family:var(--d);font-weight:700;font-size:clamp(22px,2.4vw,27px);line-height:1.15;letter-spacing:-.02em}
+.ra-porte form{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ra-porte input{flex:1 1 220px;min-height:52px;padding:0 18px;border-radius:999px;border:0;background:#fff;color:var(--encre);font:inherit;font-size:16px}
+.ra-porte input:focus-visible{outline:3px solid var(--lav-f);outline-offset:2px}
+.ra-porte-e{font-weight:600;color:var(--cor-f)}
+.ra-porte-m{font-size:13px;line-height:1.45;color:var(--mu);margin-top:4px!important}
+.ra-resv{color:var(--lav-f);font-weight:600}
+@media (max-width:640px){.ra-porte{top:104px;padding:22px 20px 20px}.ra-res{min-height:600px}.ra-res-c{max-height:720px}}
+@media print{.ra-res-c{filter:none;max-height:none;opacity:1}.ra-porte{display:none}}
