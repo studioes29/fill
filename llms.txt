@@ -21,6 +21,7 @@ Ce que Fill réalise : actualités et agenda du site, publications sur les rése
 - [Entreprises](https://fill.studioes.fr/entreprises/): PME sans personne dédiée à la communication
 - [Relais](https://fill.studioes.fr/relais/): remplacement pendant une absence ou une vacance de poste
 - [Fonctionnement](https://fill.studioes.fr/fonctionnement/): demandes, délais, validations, espace client
+- [Outils en libre accès](https://fill.studioes.fr/outils-en-ligne/): les cinq outils gratuits et sans inscription, sur une page
 - [Estimer son besoin](https://fill.studioes.fr/diagnostic/): cinq questions pour une formule recommandée
 - [Diagnostic express](https://fill.studioes.fr/diagnostic-express/): l’adresse d’un site suffit (commune, collectivité, entreprise, association) : date de la dernière actualité, agenda, liens vers les réseaux, lecture sur téléphone, et la formule proposée
 - [Simulateur de prix](https://fill.studioes.fr/simulateur/): composer son mois et voir le prix mensuel et le coût de la première année

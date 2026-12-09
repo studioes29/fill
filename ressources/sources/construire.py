@@ -328,7 +328,7 @@ def tete(art_ou_page, csp, tete_js, n, jsonld):
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="{rel}assets/f/br.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{rel}assets/f/it.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{rel}assets/t.css?v=38">
+<link rel="stylesheet" href="{rel}assets/t.css?v=40">
 <link rel="stylesheet" href="{rel}assets/ressources.css?v={V_CSS}">
 {tete_js}
 <noscript><style>.js-only{{display:none!important}}</style></noscript>

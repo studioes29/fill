@@ -2421,4 +2421,6 @@ html[data-cible=e] #passage .passage-t .lead{color:#fff}
   .mn .mn-b{grid-area:b}
   .mn .mn-2{grid-area:s;gap:4px 36px}
 }
-@media (min-width:1320px){.mn .mn-2{grid-template-columns:repeat(8,max-content)}}
+@media (min-width:980px){.mn .mn-2{grid-template-columns:repeat(5,max-content)}}
+@media (min-width:900px){.fin.outils{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fin.outils{margin-top:0}
