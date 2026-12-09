@@ -28,6 +28,22 @@ chapo: …                                          (le chapeau, 3 à 4 phrases)
 ---
 ```
 
+## Suite réservée (décision d'Ewen du 9 décembre 2026)
+
+Une ligne `::: reserve <ce que contient la suite, en une phrase>` dans le corps floute tout ce qui suit jusqu'à la fin de
+l'article : la suite s'ouvre contre une adresse e-mail (fonction `ressource`, table `public.ressource_acces`), une fois pour
+toutes les ressources. Le texte reste dans la page pour le référencement.
+
+- Guides et outils : TOUJOURS un repère, placé juste avant la section qu'on a envie de garder (liste de contrôle, liste
+  complète, modèles, calendrier détaillé, résumé à cocher). Tout ce qui explique reste ouvert : au moins les deux tiers de
+  l'article se lisent sans adresse.
+- Constats, récits et études : jamais de repère (ils amènent les lecteurs).
+- Un kit (modèles prêts à adapter) est réservé d'office : la partie ouverte dit quoi écrire et pour quand, la partie
+  réservée donne les textes.
+- La phrase du repère dit ce qu'on obtient, sans promesse : « La liste de contrôle à cocher avant les congés. »
+- Un article sans post (kit) : sa couverture `p01.jpg` (1080 × 1350, charte des posts, sans mention de cible) se range dans
+  `ressources/sources/img/<slug>/`.
+
 ## Règles d'écriture (Ewen)
 
 - Article complet et autonome, pas le carrousel recopié : 800 à 1 400 mots, une idée par section, des intertitres qui
