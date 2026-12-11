@@ -6,8 +6,17 @@
     <atom:link href="https://fill.studioes.fr/ressources/flux.xml" rel="self" type="application/rss+xml"/>
     <description>Guides, constats et études pour tenir la communication d’une commune ou d’une entreprise.</description>
     <language>fr-FR</language>
-    <lastBuildDate>Wed, 09 Dec 2026 09:00:00 +0100</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 09:00:00 +0100</lastBuildDate>
     <image><url>https://fill.studioes.fr/assets/icon-512.png</url><title>Ressources de Fill</title><link>https://fill.studioes.fr/ressources/</link></image>
+    <item>
+      <title>Communication pendant les fêtes : qui publie quand l’équipe est en congés ?</title>
+      <link>https://fill.studioes.fr/ressources/communication-pendant-les-fetes/</link>
+      <guid isPermaLink="true">https://fill.studioes.fr/ressources/communication-pendant-les-fetes/</guid>
+      <pubDate>Fri, 11 Dec 2026 09:00:00 +0100</pubDate>
+      <category>Constats</category>
+      <description>Entre le 21 décembre et le 3 janvier, tout change : jours fériés, horaires réduits, fermetures exceptionnelles. C’est le moment de l’année où l’on cherche le plus une information pratique, et celui où la personne qui publie est en congés. Le résultat se voit sur le site, sur la fiche Google et sous les dernières publications. Presque tout peut pourtant se régler avant le départ.</description>
+      <enclosure url="https://fill.studioes.fr/ressources/communication-pendant-les-fetes/img/couverture.jpg" type="image/jpeg" length="180352"/>
+    </item>
     <item>
       <title>Vœux 2027 : modèles de carte, d’invitation et de publications pour une mairie ou une entreprise</title>
       <link>https://fill.studioes.fr/ressources/kit-voeux-2027/</link>
