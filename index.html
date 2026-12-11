@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at https://app.cal.com 'sha256-UxC0S3TD/KJW7yIKyFZHp6B+QjGa7DP1/Azcbod8NPM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://studioes.goatcounter.com; font-src 'self'; connect-src 'self' https://nfnbseonwgmtouxsaajd.supabase.co https://studioes.goatcounter.com https://app.cal.com https://cal.com; frame-src https://cal.com https://app.cal.com; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at https://app.cal.com 'sha256-hwuD8Hf1jrQAHjHLEpO1W8zPfPKM0RiaJFdPS4HrWCE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://studioes.goatcounter.com; font-src 'self'; connect-src 'self' https://nfnbseonwgmtouxsaajd.supabase.co https://studioes.goatcounter.com https://app.cal.com https://cal.com; frame-src https://cal.com https://app.cal.com; form-action 'self'; base-uri 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -33,8 +33,8 @@
 <link rel="preload" href="./assets/f/it.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/t.css?v=40">
 <link rel="stylesheet" href="./assets/dx.css?v=4">
-<link rel="stylesheet" href="./assets/banniere.css?v=2">
-<script>(function(h){try{var e=JSON.parse(localStorage.getItem("fil.v1")||"{}");if(e.public==="e")h.dataset.cible="e"}catch(_){}try{var t=+sessionStorage.getItem("fil.nav");if(t&&Date.now()-t<1500)h.classList.add("entre");sessionStorage.removeItem("fil.nav")}catch(_){}})(document.documentElement)</script>
+<link rel="stylesheet" href="./assets/banniere.css?v=3">
+<script>(function(h){try{var e=JSON.parse(localStorage.getItem("fil.v1")||"{}");if(e.public==="e")h.dataset.cible="e"}catch(_){}try{var t=+sessionStorage.getItem("fil.nav");if(t&&Date.now()-t<1500)h.classList.add("entre");sessionStorage.removeItem("fil.nav")}catch(_){}var v=false;try{v=!!localStorage.getItem("fil.pendule")}catch(_){}if(!v&&!matchMedia("(prefers-reduced-motion: reduce)").matches)h.classList.add("pd-anim")})(document.documentElement)</script>
 <noscript><style>.js-only{display:none!important}</style></noscript>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ProfessionalService","@id":"https://fill.studioes.fr/#fill","name":"Fill","description":"Service de communication externalisé pour les communes, collectivités et PME : site, réseaux sociaux, bulletin, visuels, presse, à prix fixe.","url":"https://fill.studioes.fr/","email":"contact@studioes.fr","telephone":"+33651222107","areaServed":[{"@type":"Country","name":"France"}],"parentOrganization":{"@type":"Organization","name":"Studio ES","url":"https://studioes.fr/"},"makesOffer":[{"@type":"Offer","name":"Essentiel","priceCurrency":"EUR","price":"490","priceSpecification":{"@type":"UnitPriceSpecification","price":490,"priceCurrency":"EUR","unitText":"mois"},"url":"https://fill.studioes.fr/formules/"},{"@type":"Offer","name":"Régulier","priceCurrency":"EUR","price":"990","priceSpecification":{"@type":"UnitPriceSpecification","price":990,"priceCurrency":"EUR","unitText":"mois"},"url":"https://fill.studioes.fr/formules/"},{"@type":"Offer","name":"Soutenu","priceCurrency":"EUR","price":"1890","priceSpecification":{"@type":"UnitPriceSpecification","price":1890,"priceCurrency":"EUR","unitText":"mois"},"url":"https://fill.studioes.fr/formules/"},{"@type":"Offer","name":"Relais","priceCurrency":"EUR","price":"690","priceSpecification":{"@type":"UnitPriceSpecification","price":690,"priceCurrency":"EUR","unitText":"semaine"},"url":"https://fill.studioes.fr/relais/"}],"logo":"https://fill.studioes.fr/assets/icon-512.png","image":"https://fill.studioes.fr/assets/og.png","contactPoint":{"@type":"ContactPoint","contactType":"customer service","email":"contact@studioes.fr","telephone":"+33651222107","availableLanguage":"fr"},"founder":{"@type":"Person","name":"Ewen Soupault","jobTitle":"Fondateur","worksFor":{"@type":"Organization","name":"Studio ES","url":"https://studioes.fr/"}},"sameAs":["https://studioes.fr/"],"knowsLanguage":"fr"},{"@type":"WebPage","url":"https://fill.studioes.fr/","inLanguage":"fr-FR","isPartOf":{"@type":"WebSite","@id":"https://fill.studioes.fr/#site","url":"https://fill.studioes.fr/","name":"Fill"},"@id":"https://fill.studioes.fr/#page","name":"Fill · Communication externalisée pour collectivités et PME","description":"Fill tient la communication courante des communes, collectivités et PME : site, réseaux sociaux, bulletin, affiches. Prix fixe, dès 490 € par mois.","about":{"@id":"https://fill.studioes.fr/#fill"}}]}</script>
 </head>
@@ -78,30 +78,38 @@
 </div>
 
 <main id="contenu">
-<section class="hero" aria-labelledby="t-h">
-  <span class="motif hero-m" aria-hidden="true"></span>
-  <div class="w hero-g">
-    <div class="hero-a">
-      <h1 class="hero-t" id="t-h"><span class="l"><span>Votre communication,</span></span><span class="l l2"><span>sans perdre le <span class="trait v3 mf" id="mot-fil">fil</span>.</span></span></h1>
-      <p class="hero-s" style="--k:0">Service de communication externalisé pour les communes, collectivités et PME : site, réseaux sociaux, bulletin, affiches et presse, tenus chaque mois à prix fixe.</p>
-      <div class="cible" style="--k:1"><span class="cible-l" id="cible-l">Vous êtes</span><span class="tg sw" data-cible-bt role="group" aria-labelledby="cible-l"><i class="ind" aria-hidden="true"></i><button type="button" data-v="c" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#ic-c"/></svg>Une collectivité</button><button type="button" data-v="e" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#ic-e"/></svg>Une entreprise</button></span></div>
-      <div class="hero-act" style="--k:2"><a class="bt lg2" href="#fonctionnement">Voir comment ça marche <span class="ar"><svg class="i"><use href="#ar"/></svg></span></a><a class="bt lg2 cl" href="./diagnostic/">Estimer mon besoin</a></div>
+<section class="pd" id="pd" aria-labelledby="t-h">
+  <div class="w pd-b">
+    <div class="pd-sc" id="pd-sc">
+      <h1 class="pd-t" id="t-h"><span class="l">Votre communication,</span><span class="l l2">sans perdre le <span class="mf">fil</span>.</span></h1>
+      <div class="pd-t pd-cal" id="pd-a" aria-hidden="true"><div class="pour-c"><span class="l">Qui publie</span><span class="l l2">pendant les congés&#8239;?</span></div><div class="pour-e"><span class="l">Votre dernier post</span><span class="l l2">date de quand&#8239;?</span></div></div>
+      <div class="pd-t pd-cal" id="pd-b" aria-hidden="true"></div>
     </div>
-    <div class="hero-v bn-v" data-banniere></div>
+    <div class="pd-ap">
+      <p class="pd-s" style="--k:0">Service de communication externalisé pour les communes, collectivités et PME : site, réseaux sociaux, bulletin, affiches et presse, tenus chaque mois à prix fixe.</p>
+      <div class="cible" style="--k:1"><span class="cible-l" id="cible-l">Vous êtes</span><span class="tg sw" data-cible-bt role="group" aria-labelledby="cible-l"><i class="ind" aria-hidden="true"></i><button type="button" data-v="c" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#ic-c"/></svg>Une collectivité</button><button type="button" data-v="e" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#ic-e"/></svg>Une entreprise</button></span></div>
+      <div class="pd-act" style="--k:2"><a class="bt lg2" href="#fonctionnement">Voir comment ça marche <span class="ar"><svg class="i"><use href="#ar"/></svg></span></a><a class="bt lg2 cl" href="./diagnostic/">Estimer mon besoin</a></div>
+    </div>
+  </div>
+  <div class="pd-rig" id="pd-rig"><i></i><button type="button" id="pd-pas" tabindex="-1" aria-label="Rejouer l’animation du titre"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#1A1A1A"/><g transform="translate(-22.5 7.4) scale(.068)" fill="none" stroke-width="104" stroke-linecap="round" stroke-linejoin="round"><path stroke="#B8A4FF" d="M560 655C590 540 672 260 732 144C762 74 854 59 860 120C866 234 800 400 660 570C630 620 640 668 710 664C750 662 763 640 788 600"/><path stroke="#FF8A6B" d="M788 600C818 540 900 260 960 144C990 74 1082 59 1088 120C1094 234 1028 400 888 570C858 620 868 668 938 664C990 662 1030 640 1052 600"/></g></svg></button></div>
+</section>
+
+<section class="sec feuille sable" id="fonctionnement" aria-labelledby="t-fn">
+  <div class="w">
+    <div class="sec-t"><h2 id="t-fn">Vous demandez,<br><span class="it">Fill s’occupe du <span class="lie"><span class="trait v2">reste</span>.</span></span></h2></div>
+    <div class="bn-v" data-banniere></div>
+    <div class="fn-bas">
+      <p class="et4-eq">Toute l’équipe peut déposer ses demandes avec son propre accès. Le référent garde la main sur le budget et les validations. Jusqu’à 25 personnes, sans surcoût.</p>
+      <p><a class="lien" href="./fonctionnement/">Le fonctionnement en détail <svg class="i"><use href="#ar"/></svg></a></p>
+    </div>
+    <div class="mm-b"><a class="ec-cta" href="/espace/?demo"><span class="ec-tx"><small>L’espace client</small><b>Essayer sans compte</b><span class="t">Une commune fictive, des demandes en cours : déposez, suivez et validez comme un client.</span></span><span class="ec-go">Ouvrir la démonstration <span class="f" aria-hidden="true"><svg class="i"><use href="#ar"/></svg></span></span></a></div>
   </div>
 </section>
 
-<div class="passage" id="passage" data-sens="g" style="--de:var(--cible2);--trait:var(--cible3);--vers:var(--cible)">
-  <div class="passage-s">
-    <span class="motif pa-m" aria-hidden="true"></span>
-    <svg class="js-only" aria-hidden="true"><g><path/></g></svg>
-    <div class="w passage-t"><h2 id="t-cst">Une communication <span class="it">qui ne <span class="lie"><span class="trait">s’arrête</span> pas.</span></span></h2><p class="lead">Fill prend en charge la communication courante, chaque mois, à prix fixe : quand le temps manque, quand un poste ne se justifie pas, ou pendant une absence. <a href="./formules/" style="text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px">Dès 490 € par mois</a>, premier mois sans engagement.</p></div>
-  </div>
-</div>
 
 <section class="sec ton-f cas-f" id="constat" aria-labelledby="t-cst">
   <div class="w cas-h">
-    <h3>Vous vous reconnaissez&nbsp;?</h3>
+    <h2 id="t-cst">Vous vous reconnaissez&nbsp;?</h2>
     <button type="button" class="cas-pp js-only" aria-pressed="false" aria-label="Mettre le défilement en pause"><svg class="i cas-pa" aria-hidden="true"><use href="#pa"/></svg><svg class="i cas-pv" aria-hidden="true"><use href="#pv"/></svg></button>
   </div>
   <div class="cas-g" data-pour="c">
@@ -146,29 +154,6 @@
   <div class="w ex-fin"><a class="bt bl" href="./exemples/">Six exemples en détail <span class="ar"><svg class="i"><use href="#ar"/></svg></span></a></div>
 </section>
 
-<section class="sec feuille lav-c" id="fonctionnement" aria-labelledby="t-fn">
-  <div class="w">
-    <div class="sec-t"><h2 id="t-fn">Vous demandez,<br><span class="it">Fill s’occupe du <span class="lie"><span class="trait v2">reste</span>.</span></span></h2></div>
-    <div class="mm">
-      <div>
-        <div class="et4" id="etats" role="tablist" aria-orientation="vertical" aria-label="Les étapes d’une demande">
-          <button type="button" class="et4-b" role="tab" id="et-1" aria-controls="demo" aria-selected="true"><span class="n2">Étape 1</span><b>Vous demandez</b><span class="info"><span><p>Quelques lignes et une photo, depuis votre espace client. Pas de brief à rédiger.</p><em>Confirmation sous 24 h ouvrées</em></span></span><i class="et4-t" aria-hidden="true"></i></button>
-          <button type="button" class="et4-b" role="tab" id="et-2" aria-controls="demo" aria-selected="false" tabindex="-1"><span class="n2">Étape 2</span><b>Fill produit</b><span class="info"><span><p>La même annonce, mise en forme pour chaque canal.</p><em>Courant : 1 à 2 jours ouvrés · création : 5 jours</em></span></span><i class="et4-t" aria-hidden="true"></i></button>
-          <button type="button" class="et4-b" role="tab" id="et-3" aria-controls="demo" aria-selected="false" tabindex="-1"><span class="n2">Étape 3</span><b>Vous validez</b><span class="info"><span><p>Une épreuve à relire sur votre téléphone, sans vous connecter : rien ne part sans votre accord.</p><em>Deux allers-retours compris</em></span></span><i class="et4-t" aria-hidden="true"></i></button>
-          <button type="button" class="et4-b" role="tab" id="et-4" aria-controls="demo" aria-selected="false" tabindex="-1"><span class="n2">Étape 4</span><b>C’est publié</b><span class="info"><span><p>Fill publie sur vos comptes, à la date et à l’heure prévues. L’imprimé vous est remis prêt à imprimer.</p><em>Les fichiers sources vous restent</em></span></span><i class="et4-t" aria-hidden="true"></i></button>
-        </div>
-        <p class="et4-eq">Toute l’équipe peut déposer ses demandes avec son propre accès. Le référent garde la main sur le budget et les validations. Jusqu’à 25 personnes, sans surcoût.</p>
-        <p class="et4-fin"><a class="lien" href="./fonctionnement/">Le fonctionnement en détail <svg class="i"><use href="#ar"/></svg></a></p>
-      </div>
-      <div class="mm-v" id="demo" role="tabpanel" aria-label="Exemple d’une demande, de l’envoi à la publication">
-        <p class="fe-w" aria-hidden="true"><span class="fe-o">Dans votre espace client</span><span class="fe attente" id="fe"><svg viewBox="0 0 46 16"><path class="fond" pathLength="1" d="M2 8 C 7 2, 11 14, 16 8 S 25 2, 30 8 S 39 14, 44 8"/><path class="tendu" pathLength="1" d="M2 8 C 7 2, 11 14, 16 8 S 25 2, 30 8 S 39 14, 44 8"/><circle class="perle" r="3.6" cx="2" cy="8"/></svg><span class="lib">Confirmation sous 24 h</span></span></p>
-        <div class="scene4"><div class="piece-w"><div class="piece" data-f="brut" aria-hidden="true"></div><div class="epreuve" aria-hidden="true"></div></div></div>
-        <div class="dests" aria-hidden="true" hidden></div>
-      </div>
-      <div class="mm-b"><a class="ec-cta" href="/espace/?demo"><span class="ec-tx"><small>L’espace client</small><b>Essayer sans compte</b><span class="t">Une commune fictive, des demandes en cours : déposez, suivez et validez comme un client.</span></span><span class="ec-go">Ouvrir la démonstration <span class="f" aria-hidden="true"><svg class="i"><use href="#ar"/></svg></span></span></a></div>
-    </div>
-  </div>
-</section>
 
 
 <section class="sec feuille blanc" id="formules" aria-labelledby="t-fo">
@@ -262,7 +247,8 @@
 </div>
 <script src="./assets/offre.js?v=19" defer></script>
 <script src="./assets/t.js?v=37" defer></script>
-<script src="./assets/banniere.js?v=5" defer></script>
+<script src="./assets/banniere.js?v=6" defer></script>
+<script src="./assets/pendule.js?v=1" defer></script>
 <script src="./assets/cas.js?v=3" defer></script>
 <script src="/assets/blackweek.js?v=7" defer></script>
 </body>
