@@ -23,7 +23,7 @@
   "serie": "Guide",
   "couverture": "lavc",
   "titre": "La com de décembre",
-  "statut": "programme",
+  "statut": "publie",
   "cover": "/_blob/b5b3f1a75d14e2a9626b05f1eae1e332"
  },
  {
@@ -32,7 +32,7 @@
   "serie": "Constat",
   "couverture": "corc",
   "titre": "Le budget 2027 se décide maintenant",
-  "statut": "programme",
+  "statut": "publie",
   "cover": "/_blob/a1fba6f1d3a431ab03db49cbf6af23a8"
  },
  {
@@ -41,7 +41,7 @@
   "serie": "Démo",
   "couverture": "lav",
   "titre": "Une demande en trois lignes",
-  "statut": "programme",
+  "statut": "publie",
   "cover": "/_blob/e1e74939263f11416a7a82e5031c7e4e"
  },
  {
@@ -50,7 +50,7 @@
   "serie": "Guide",
   "couverture": "lavc",
   "titre": "Préparer janvier avant les congés",
-  "statut": "programme",
+  "statut": "publie",
   "cover": "/_blob/6889cb561bbfd0c3cc9074143171aa26"
  },
  {
@@ -59,7 +59,7 @@
   "serie": "Outil",
   "couverture": "sable",
   "titre": "Le calendrier de la com 2027",
-  "statut": "a_valider",
+  "statut": "publie",
   "cover": "/_blob/1cdbff1a8d5cacf6ddba49b268657189"
  },
  {
@@ -68,7 +68,7 @@
   "serie": "Constat",
   "couverture": "corc",
   "titre": "Pendant les fêtes, qui publie à votre place ?",
-  "statut": "a_valider",
+  "statut": "programme",
   "cover": "/_blob/447390cbcfbb2c92907a1979ad3cc633"
  },
  {
@@ -77,7 +77,7 @@
   "serie": "Démo",
   "couverture": "lav",
   "titre": "Une affiche reçue, trois formats publiés",
-  "statut": "a_valider",
+  "statut": "programme",
   "cover": "/_blob/f0a7c2e78b3d447353604f4953e22d97"
  },
  {
@@ -86,7 +86,7 @@
   "serie": "Temps fort",
   "couverture": "encre",
   "titre": "Bonnes fêtes",
-  "statut": "a_valider",
+  "statut": "programme",
   "cover": "/_blob/5deb04f51ae7633731f17de2ac1e7d55"
  },
  {
@@ -95,7 +95,7 @@
   "serie": "Guide",
   "couverture": "lavc",
   "titre": "La com de janvier",
-  "statut": "a_valider",
+  "statut": "programme",
   "cover": "/_blob/6f7219cfb2c7ba2d1fbc62741af2152d"
  },
  {
@@ -104,7 +104,7 @@
   "serie": "Outil",
   "couverture": "sable",
   "titre": "Douze réglages pour démarrer 2027",
-  "statut": "a_valider",
+  "statut": "programme",
   "cover": "/_blob/7cacc76eaaa21ff0d407c445a2e0b142"
  },
  {
@@ -133,5 +133,14 @@
   "titre": "Une publication lisible par tous",
   "statut": "programme",
   "cover": "/_blob/55cf36dd4028b222b3be3a9eb190abbe"
+ },
+ {
+  "id": "2027-01-14-portes-ouvertes",
+  "date": "2027-01-14",
+  "serie": "Outil",
+  "couverture": "sable",
+  "titre": "Vos portes ouvertes en 6 semaines",
+  "statut": "a_valider",
+  "cover": "/_blob/e9f623979546a59c5534732ac4846f47"
  }
 ]
