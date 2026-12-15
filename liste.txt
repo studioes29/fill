@@ -66,3 +66,7 @@ cj-repas photo-1788660601189-861106e99899
 cj-ruelle photo-1790946066783-3d5d549b1dc8
 cj-flutes2 photo-1546567075-d7113bee3c4a
 cj-sonnette photo-1606723325592-e4ef7ed5a6ae
+po-verrier photo-1791297972880-53ca513beac6
+po-potier photo-1766499670904-edab815e8fe3
+po-cuir photo-1785482449272-b43450f4c5b2
+po-atelier photo-1759523146335-0069847ceb16
