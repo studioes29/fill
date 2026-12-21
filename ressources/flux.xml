@@ -6,8 +6,17 @@
     <atom:link href="https://fill.studioes.fr/ressources/flux.xml" rel="self" type="application/rss+xml"/>
     <description>Guides, constats et études pour tenir la communication d’une commune ou d’une entreprise.</description>
     <language>fr-FR</language>
-    <lastBuildDate>Fri, 11 Dec 2026 09:00:00 +0100</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 09:00:00 +0100</lastBuildDate>
     <image><url>https://fill.studioes.fr/assets/icon-512.png</url><title>Ressources de Fill</title><link>https://fill.studioes.fr/ressources/</link></image>
+    <item>
+      <title>Communication : douze réglages à faire en janvier pour une année tranquille</title>
+      <link>https://fill.studioes.fr/ressources/douze-reglages-communication-2027/</link>
+      <guid isPermaLink="true">https://fill.studioes.fr/ressources/douze-reglages-communication-2027/</guid>
+      <pubDate>Mon, 21 Dec 2026 09:00:00 +0100</pubDate>
+      <category>Guides</category>
+      <description>Une année de communication commence rarement de travers à cause d’un grand chantier. Ce sont de petits réglages oubliés qui coûtent du temps : un mot de passe parti avec un ancien collègue, un horaire qui n’est pas le même sur le site et sur la porte, une photo restée dans un téléphone. Voici douze réglages à vérifier en janvier, en trois séries de quatre : les accès, les informations pratiques, l’organisation.</description>
+      <enclosure url="https://fill.studioes.fr/ressources/douze-reglages-communication-2027/img/couverture.jpg" type="image/jpeg" length="96109"/>
+    </item>
     <item>
       <title>Communication pendant les fêtes : qui publie quand l’équipe est en congés ?</title>
       <link>https://fill.studioes.fr/ressources/communication-pendant-les-fetes/</link>
