@@ -102,6 +102,14 @@ const piecesJointes = (pj: unknown) => (Array.isArray(pj) ? pj : []).map((p: any
   } catch { return null; }
 }).filter(Boolean).slice(0, 2) as { url: string; name: string }[];
 
+// nom affiché du destinataire : un prénom et un nom, ou rien. Les fiches portent des notes (« maire », « selon le registre »,
+// « à confirmer ») qui partaient telles quelles dans l'en-tête « À » (21 déc 2026).
+const nomAffiche = (n: unknown) => {
+  const s = String(n ?? "").split(/[(,;:]/)[0].replace(/["<>]/g, "").replace(/\s+/g, " ").trim();
+  if (/^(m\.|mr|mme|monsieur|madame|service|secr[ée]tariat|direction|mairie|commune|accueil|le |la |les |l['’])/i.test(s)) return "";
+  return /^\p{Lu}[\p{L}'’.-]+( (de|du|des|le|la|Le|La|d['’])?\s?\p{Lu}[\p{L}'’.-]*){1,3}$/u.test(s) ? s.slice(0, 60) : "";
+};
+
 async function envoyer(d: any) {
   const stop = await lienStop(d.email);
   // liens de nos sites marqués pour GoatCounter : prospection ou suivi client, campagne = la marque et le rang du message
@@ -131,7 +139,7 @@ ${desinscription ? `<p style="margin:28px 0 0;font-size:12px;color:#8A8680">Vous
   const pj = piecesJointes(d.pj);
 
   if (smtp) {
-    const nomDest = d.nom ? String(d.nom).slice(0, 70).replace(/["<>]/g, "") : "";
+    const nomDest = nomAffiche(d.nom);
     const jointes: any[] = pj.map((p) => ({ filename: p.name, path: p.url }));
     if (images) for (const p of MORCEAUX) jointes.push({ filename: `signature-${p}.png`, content: images[p], contentType: "image/png", cid: cidImage(p), contentDisposition: "inline" });
     const info = await smtp.sendMail({
