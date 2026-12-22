@@ -57,3 +57,14 @@ main .lien,main .ariane a,main p a:not(.bt):not(.fl),main li>a:not([class]),.ra-
 #est .bloc{border-radius:clamp(28px,3vw,44px)!important;box-shadow:none!important}#est .bloc :is(p,li){font-size:17px!important;line-height:1.42}#est .bloc h2{font-size:clamp(46px,6vw,92px)!important;font-weight:800!important;letter-spacing:-.06em!important}#est .bloc h3{font-size:clamp(26px,2.6vw,38px)!important;font-weight:800!important;letter-spacing:-.045em!important}#est :is(.n,.note,label:not(.choix label)){font-size:16px!important}#est select{border:0!important;box-shadow:none!important;border-radius:18px!important;background-color:#E9E1FF!important;font-size:17px!important;min-height:54px}
 @media(max-width:700px){.dg-n{flex-wrap:wrap}.dg-n .bt{width:100%}}
 .dg-q .bt:not(.est-retour){background:#1A1A1A!important;color:#F8F5F2!important;border-color:#1A1A1A!important;min-height:52px!important;font-size:17px!important}
+
+/* dernier passage : plus de lignes ni de contours dans la composition et la demande */
+.ligne{border-top:0!important}
+.pas{box-shadow:none!important;background:#EFE9FF!important;border-radius:18px}
+.presets button{box-shadow:none!important;background:#fff}
+.pf-p span{white-space:nowrap}.pf-p{gap:14px 18px}
+.pf-e>legend{margin-bottom:16px}
+html[data-cible=e] .pas{background:#FFEAE2!important}
+.pf-r{background:#EFE9FF!important;border-radius:24px!important;padding:18px 20px!important;box-shadow:none!important}html[data-cible=e] .pf-r{background:#FFEAE2!important}
+.pf-r>div{display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:start;gap:2px;padding:0 0 10px!important;border:0!important}.pf-r b{text-align:left!important}
+.pf-r a{text-decoration:none!important;border:0!important;background:none!important;font-weight:650;box-shadow:none!important}

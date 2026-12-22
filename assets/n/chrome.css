@@ -102,4 +102,5 @@ html:has(.bl0):not([data-cible=e]) .nh .lg-l1,html[data-cible=e]:has(.bl0) .nh .
 
 /* jamais de contour : le bouton du menu s'inverse quand il passe sur un fond sombre */
 .nb.po{box-shadow:0 12px 24px -10px rgba(26,26,26,.55)}
-.nb.inv,.nb.po.inv{background:var(--sable);color:var(--encre)}
+@media(max-width:900px){.nb:not(.inv){color:var(--sable)!important}}
+.nb.po.inv{background:var(--sable)}@media(max-width:900px){.nb.inv{background:var(--sable)}}.nb.po.inv{color:var(--encre)!important}@media(max-width:900px){.nb.inv{color:var(--encre)!important}}
