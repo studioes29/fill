@@ -116,7 +116,7 @@ function pose(){const k=cible,af=$(`.af[data-pour=${k}]`),dc=$$(`.dc[data-pour=$
   const g=pt?10:16,ra=1/1.414,rs=.5625,rb=2.5,rc=.8;let h1=Math.min((A.h-g)/(1+(ra+rs)/(rb+rc)),(A.w-g)/(ra+rs));const W1=(ra+rs)*h1+g,h2=(W1-g)/(rb+rc),Ht=h1+g+h2,x0=A.x+(pt?(A.w-W1)/2:A.w-W1),y0=A.y+(A.h-Ht)*(pt?.25:.5);
   const pl=[{x:x0,y:y0,w:ra*h1},{x:x0+ra*h1+g,y:y0,w:rs*h1},{x:x0,y:y0+h1+g,w:rb*h2},{x:x0+rb*h2+g,y:y0+h1+g,w:rc*h2}];
   dc.forEach((im,i)=>im.style.width=pl[i+1].w+'px');
-  mls.style.transform='';const colY=mls.getBoundingClientRect().top-R.top+14;let cum=0;const mk=$$('mark',ml);vols.textContent='';
+  mls.style.transform='';const colY=Math.min(ml.getBoundingClientRect().bottom-R.top+16,R.height-230);let cum=0;const mk=$$('mark',ml);vols.textContent='';
   const fl=mk.map((m,i)=>{const r=m.getClientRects()[0],q=POSE[k][i],v=document.createElement('span');v.className='vl';v.textContent=m.textContent;vols.append(v);const o={m,v,w:v.offsetWidth,h:v.offsetHeight,x:r.left-R.left-3,y:r.top-R.top-1,q};if(pt){o.sx=A.x+(i%2?22:4);o.sy=colY+cum;cum+=o.h+11}return o});
   L={k,af,dc,bu,ml,A,aff,pl,fl,pt,z:{x:A.x,y:A.y},cc:$$('[data-an]',af).map(e=>({e,an:e.dataset.an,a:+e.dataset.a,b:+e.dataset.b})),hr:$('.hr',af),cn:$('.cn path',af),afs:$('.afs')};
   dessine()}
