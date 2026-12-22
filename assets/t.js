@@ -1651,6 +1651,7 @@
     const N = ecr.length; let n = 1;
     // la dernière sélection validée, relue à chaque affichage
     const Q = new URLSearchParams(location.search), qB = ({ abonnement: 'Un abonnement mensuel', relais: 'Un remplacement (Relais)', veille: 'Relais en veille' })[Q.get('besoin')] || '', bilan = (Q.get('bilan') || '').replace(/[^a-z0-9]/g, '').slice(0, 16);
+    { const sf = Q.get('formule') && selFormule(Q.get('formule')); if (sf) maj('selection', sf); } // lien direct vers une formule
     const selActuelle = () => { if (qB) return null; const e2 = relit(); return e2.selection ? reconstruit(e2.selection, false) : null; };
     const canauxL = () => { const e2 = relit(); let c = e2.canaux || []; if (!c.length && e2.est && e2.est.rep) c = e2.est.rep.canaux || []; if (c.includes('conseil')) return 'à conseiller'; const L = { site: 'site', facebook: 'Facebook', instagram: 'Instagram', linkedin: 'LinkedIn', news: 'newsletter', presse: 'presse', bulletin: 'bulletin', appli: 'application ou panneau', print: 'affiches et flyers' }; return c.map(x => L[x]).filter(Boolean).join(', '); };
     // reprise des réponses déjà saisies
