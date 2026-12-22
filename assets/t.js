@@ -779,7 +779,7 @@
       <div class="fo-a"><h3>${esc(f.nom)}</h3><p class="fo-c">${esc(f.court)}</p></div>
       <p class="fo-p"><b>${eur(f.prix)}<small>&nbsp;€</small></b><span>par mois</span></p>${CONCRET[f.id] ? `<p class="fo-cc">${CONCRET[f.id]}</p>` : ''}
       <ul class="fo-at">${(f.atouts || []).map((t, k) => `<li style="--k:${k}"><svg class="i" aria-hidden="true"><use href="#ok"/></svg><span>${t}</span></li>`).join('')}</ul>
-      <div class="fo-det" id="det-${f.id}"><div><dl class="fo-d"><div><dt>Par exemple</dt><dd>${esc((f.exemples[0] || []).slice(0, 3).join(', '))}</dd></div><div><dt>Urgences</dt><dd>${esc(f.urgences)}</dd></div><div><dt>Suivi</dt><dd>${esc(f.suivi)}</dd></div><div><dt>Engagement</dt><dd>1<sup>er</sup> mois libre, puis ${O.engagement_mois} mois</dd></div><div><dt>Créations</dt><dd>${f.creation_j} jours ouvrés</dd></div></dl><p class="fo-ex"><b>Pour qui :</b> ${esc(f.pour)}</p></div></div>
+      <div class="fo-det" id="det-${f.id}"><div><dl class="fo-d"><div><dt>Un autre mois</dt><dd>${esc((f.exemples[1] || []).join(', '))}</dd></div><div><dt>Urgences</dt><dd>${esc(f.urgences)}</dd></div><div><dt>Suivi</dt><dd>${esc(f.suivi)}</dd></div><div><dt>Engagement</dt><dd>1<sup>er</sup> mois libre, puis ${O.engagement_mois} mois</dd></div><div><dt>Créations</dt><dd>${f.creation_j} jours ouvrés</dd></div></dl><p class="fo-ex"><b>Pour qui :</b> ${esc(f.pour)}</p></div></div>
       <div class="fo-act"><a class="bt" href="${U('demande/')}" data-choisit="${f.id}">Choisir ${esc(f.nom)} <span class="ar"><svg class="i"><use href="#ar"/></svg></span></a><button type="button" class="fo-plus" aria-expanded="false" aria-controls="det-${f.id}"><i aria-hidden="true">+</i>Détails</button></div>
     </article>`;
     fos.innerHTML = FORM.map(carte).join('');
@@ -1232,6 +1232,18 @@
     const mob = $('.recap-mob'), mobT = mob && $('.rm-t b', mob), mobS = mob && $('.rm-t span', mob);
     const go = $('[data-demande]', sim), noteB = $('[data-note]', sim), lienB = $('[data-lien]', sim);
     let premiere = true;
+    // familles repliables : les deux premières ouvertes, les autres se déplient au clic ou dès qu'elles servent
+    $$('.cat', liste).forEach((c, i) => {
+      const h = $('h3', c), b = document.createElement('button'); b.type = 'button'; b.className = 'cat-b'; b.setAttribute('aria-expanded', String(i < 2));
+      while (h.firstChild) b.appendChild(h.firstChild);
+      b.insertAdjacentHTML('beforeend', '<em class="cat-n" hidden></em><i aria-hidden="true"></i>'); h.appendChild(b); c.classList.toggle('plie', i > 1);
+      b.addEventListener('click', () => { const p = c.classList.toggle('plie'); b.setAttribute('aria-expanded', String(!p)); });
+    });
+    let connus = '';
+    const familles = () => {
+      const cle = Object.keys(panier).sort().join(), neuf = cle !== connus; connus = cle;
+      $$('.cat', liste).forEach(c => { const k = $$('.ligne.on', c).length, n = $('.cat-n', c); n.hidden = !k; n.textContent = k ? String(k) : ''; if (k) n.setAttribute('aria-label', k + ' choisi' + (k > 1 ? 's' : '')); if (k && neuf && c.classList.contains('plie')) { c.classList.remove('plie'); $('.cat-b', c).setAttribute('aria-expanded', 'true'); } });
+    };
     const rend = (anime = true) => {
       $$('.ligne', liste).forEach(l => {
         const id = l.dataset.id; const n = id === 'urg' ? urg : (panier[id] || 0);
@@ -1241,6 +1253,7 @@
         const mx = id === 'urg' ? 10 : (CAT[id] && CAT[id].max) || 30;
         $$('.pas button', l).forEach(b => { b.disabled = (+b.dataset.d < 0 && n <= 0) || (+b.dataset.d > 0 && n >= mx); });
       });
+      familles();
       const total = unitesPanier(panier); const r = recommande(total, urg, panier);
       uTot.textContent = r ? r.u : total;
       const cap = r ? r.f.unites : 10;
@@ -1358,6 +1371,7 @@
       pans.forEach((p, i) => { p.hidden = i !== n; if (i === n) { p.classList.remove('entre', 'entre-g'); void p.offsetWidth; p.classList.add(sens >= 0 ? 'entre' : 'entre-g'); } });
       est.querySelector('.est-p').style.setProperty('--p', Math.max(0, (n - 1) / 3).toFixed(3));
       pas.forEach((b, i) => { const k = i + 1; b.classList.toggle('fait', k < n || (st.vus.includes(k) && k < n)); if (k === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.disabled = !st.vus.includes(k) && k !== n; });
+      est.classList.toggle('est-direct', n >= 3 && !st.vus.includes(1));
       if (n === 1) questions();
       if (n === 2) recommandation();
       if (n === 3 && simCharge && st.charge) { simCharge(st.charge.panier, st.charge.urg); delete st.charge; garde2(); }
@@ -1491,7 +1505,7 @@
 
     // départ : le diagnostic commence aux questions ; Estimer propose les deux entrées
     const h = +(location.hash.match(/etape-(\d)/) || [])[1];
-    const depart = !isNaN(h) && h ? h : (rub === 'diagnostic' ? 1 : (fromHash && fromHash.panier ? 3 : 0));
+    const depart = !isNaN(h) && h ? h : (rub === 'diagnostic' ? 1 : 3);
     if (fromHash && fromHash.panier) st.charge = { panier: fromHash.panier, urg: fromHash.urg || 0 };
     history.replaceState({ etape: depart }, '', depart ? '#etape-' + depart : location.pathname + location.search);
     const rep0 = $('[data-reprendre]', est);
@@ -1525,7 +1539,7 @@
     const sit = $$('input[name=sit]', rl), dur = $('#r-d', rl), durO = $('#r-do', rl), deb = $('#r-deb', rl), app = $('#r-app', rl);
     const tot = $('[data-tot]', rl), det = $('[data-det]', rl), pistes = null, ech = $('.dates-r', rl), jal = $('.jalons', rl), go = $('[data-demande]', rl), lienB = $('[data-lien]', rl);
     dur.max = DUREES.length - 1;
-    const min = ajouteJoursOuvres(new Date(), 10);
+    const min = ajouteJoursOuvres(new Date(), 2); // opérationnel sous 24 h après l'accord
     deb.min = isoJour(min);
     const ini = etat.relais || {};
     deb.value = ini.deb && ini.deb >= deb.min ? ini.deb : isoJour(min);
@@ -1548,13 +1562,12 @@
       const fin2 = new Date(fin); if (appui) { fin2.setMonth(fin2.getMonth() + 3); while (!ouvre(fin2)) fin2.setDate(fin2.getDate() - 1); }
       // trois repères lisibles, le détail reste dans le calendrier plus bas
       if (ech) ech.innerHTML = [['Démarrage', fdate(d0)], [appui ? 'Fin du relais' : 'Fin et passation', fdate(fin)]].concat(appui ? [['Fin de l’appui', fdate(fin2)]] : []).map(([l, d]) => `<li><span>${esc(l)}</span><b>${esc(d)}</b></li>`).join('');
-      const acc = new Date(d0); acc.setDate(acc.getDate() - 14);
+      
       const j1 = new Date(d0); const pub = ajouteJoursOuvres(d0, 1);
       jal.innerHTML = [
-        cible === 'e' ? ['J-14', 'Accord et devis signé', `Au plus tard le ${fdate(acc)} : devis signé, désignation de la personne qui valide.`] : ['J-14', 'Accord et bon de commande', `Au plus tard le ${fdate(acc)} : bon de commande ou engagement signé, désignation de la personne qui valide.`],
-        ['J-5', 'Accès et passation entrante', 'Une heure en visio : accès aux outils, calendrier des événements, dossiers en cours, contacts presse.'],
-        ['J', 'Démarrage', `Le ${fdateL(j1)} : ${esc(SITE.nom)} prend le relais sur les canaux convenus.`],
-        ['J+1', 'Premières publications', `À partir du ${fdate(pub)}, les demandes courantes sont traitées en 1 jour ouvré, les urgences sous 24 h ouvrées.`],
+        cible === 'e' ? ['Avant', 'Accord et devis signé', 'La veille au plus tard : devis signé, désignation de la personne qui valide.'] : ['Avant', 'Accord et bon de commande', 'La veille au plus tard : bon de commande ou engagement signé, désignation de la personne qui valide.'],
+        ['Jour 1', 'Accès et démarrage', `Le ${fdateL(j1)}, une heure en visio : accès aux outils, événements à venir, dossiers en cours. ${esc(SITE.nom)} prend ensuite le relais sur les canaux convenus.`],
+        ['Jour 2', 'Premières publications', `À partir du ${fdate(pub)}, les demandes courantes sont traitées en 1 jour ouvré, les urgences sous 24 h ouvrées.`],
         ['Chaque semaine', 'Point de 30 minutes', 'Ce qui est sorti, ce qui arrive, ce qui attend une validation.'],
         ['Fin', 'Passation sortante', `${esc(SIT[s].r)} : un dossier complet (accès, fichiers sources, calendrier, gabarits, publications) et une heure de passation.`]
       ].concat(appui ? [['+3 mois', 'Appui Essentiel', 'Pour épauler la personne en poste sur les pics de charge, la photo et les supports.']] : [])
@@ -1626,7 +1639,7 @@
   const refusPiege = (form, zone) => { const er = $('[data-err]', zone); if (er) { er.hidden = false; const a = $('a', er); if (a) a.href = `mailto:${SITE.email}`; } };
 
   /* ================================================================
-     FORMULAIRE EN TROIS ÉCRANS (demande de proposition, message).
+     FORMULAIRE EN DEUX ÉCRANS (le besoin, puis les coordonnées).
      Le contexte du parcours est repris ; les réponses sont gardées ;
      la confirmation n'apparaît qu'après une transmission réelle.
      ================================================================ */
@@ -1649,28 +1662,33 @@
       if (s) ctx.innerHTML = `<span>Votre estimation : <b>${esc(s.titre)}</b>${s.prix ? ', ' + esc(s.prix) : ''}</span><a href="${U(({ relais: 'relais', calendrier: 'calendrier', formule: 'formules' })[s.src] || 'simulateur') + '/'}${s.src === 'simulateur' || s.src === 'diagnostic' ? '#etape-4' : ''}">Modifier</a>`;
     };
     const rendRecap = () => {
-      const fd = Object.fromEntries(new FormData(form).entries());
-      const s = mode === 'demande' ? selActuelle() : null;
-      let h = ligne('De', `${fd.nom || ''}${fd.structure ? ', ' + fd.structure : ''}`) + ligne('Réponse à', `${fd.email || ''}${fd.tel ? ' · ' + fd.tel : ''}`);
-      if (mode === 'demande') {
-        h += ligne('Préférence', fd.contact || 'Par courriel');
-        h += ligne('Estimation', s ? `${s.titre}${s.prix ? ' · ' + s.prix : ''}` : 'Aucune, à définir ensemble');
-        if (s && s.lignes && s.lignes.length) h += ligne('Contenu', s.lignes.slice(0, 4).join(', ') + (s.lignes.length > 4 ? '…' : ''));
-        const cl = canauxL(); if (cl) h += ligne('Canaux', cl);
-        const dm = $('[data-dem]', pf); if (dm) dm.hidden = !(s && s.relais);
-      }
-      h += `<button type="button" class="mod" data-mod>Modifier mes coordonnées</button>`;
+      if (!recap) return;
+      const s = selActuelle(), libre = $('[data-besoin-libre]', pf), dm = $('[data-dem]', pf);
+      recap.hidden = !s; if (libre) libre.hidden = !!s; if (dm) dm.hidden = !(s && s.relais);
+      if (ctx) ctx.hidden = true;
+      if (!s) return;
+      let h = ligne('Estimation', `${s.titre}${s.prix ? ' · ' + s.prix : ''}`);
+      if (s.lignes && s.lignes.length) h += ligne('Contenu', s.lignes.slice(0, 4).join(', ') + (s.lignes.length > 4 ? '…' : ''));
+      const cl = canauxL(); if (cl) h += ligne('Canaux', cl);
+      h += `<a class="mod" href="${U(({ relais: 'relais', calendrier: 'calendrier', formule: 'formules' })[s.src] || 'simulateur') + '/'}${s.src === 'simulateur' || s.src === 'diagnostic' ? '#etape-4' : ''}">Modifier</a>`;
       recap.innerHTML = h;
-      $('[data-mod]', recap).addEventListener('click', () => va(1, -1));
     };
+    // un appel demandé : le numéro devient nécessaire
+    const telReq = () => { const te = $('#f-te', form), a = $('input[name=contact]:checked', form); if (!te || !a) return; const o = a.value === 'Par téléphone'; te.required = o; const sm = $('label[for=f-te] small', form); if (sm) sm.hidden = o; };
+    form.addEventListener('change', telReq); telReq();
+    // l'erreur s'efface dès qu'on corrige ; la date n'apparaît que pour un remplacement
+    form.addEventListener('input', ev => { const c = ev.target.closest('.champ.err'); if (!c || !String(ev.target.value).trim()) return; c.classList.remove('err'); const m = $('.msg-err', c); if (m) m.remove(); ev.target.removeAttribute('aria-invalid'); ev.target.removeAttribute('aria-describedby'); });
+    const dateRelais = () => { const b = $('input[name=besoin]:checked', form), dm = $('[data-dem]', pf); if (b && dm && !selActuelle()) dm.hidden = !b.value.includes('Relais'); };
+    form.addEventListener('change', dateRelais);
     const va = (k, sens = 1) => {
       n = Math.max(1, Math.min(N, k));
       ecr.forEach((e, i) => { const on = i + 1 === n; e.hidden = !on; if (on) { e.classList.remove('entre', 'entre-g'); void e.offsetWidth; e.classList.add(sens >= 0 ? 'entre' : 'entre-g'); } });
       barre.forEach((b, i) => { b.classList.toggle('fait', i + 1 < n); b.classList.toggle('on', i + 1 === n); });
-      bPr.querySelector('span').textContent = n === 1 ? 'Retour' : 'Étape précédente';
+      bPr.hidden = n === 1; bPr.querySelector('span').textContent = 'Étape précédente';
       bSv.querySelector('span').textContent = n === N ? (mode === 'demande' ? 'Envoyer la demande' : 'Envoyer le message') : 'Continuer';
-      if (n === N) rendRecap();
+      if (n === 1) { rendRecap(); if (mode === 'demande') dateRelais(); }
       err.hidden = true;
+      if (sens !== 0) { const y = pf.getBoundingClientRect().top; if (y < 70 || y > innerHeight * .6) scrollTo({ top: scrollY + y - 90, behavior: RM ? 'auto' : 'smooth' }); }
       const lg = $('legend', ecr[n - 1]); if (lg && sens !== 0) { lg.setAttribute('tabindex', '-1'); lg.focus({ preventScroll: true }); }
       const champ = $('input:not([type=radio]),textarea', ecr[n - 1]); if (champ && sens !== 0 && !matchMedia('(hover:none)').matches) champ.focus({ preventScroll: true });
     };
@@ -1681,6 +1699,7 @@
       if (n < N) { va(n + 1, 1); return; }
       const s = mode === 'demande' ? selActuelle() : null;
       const fd = Object.fromEntries(new FormData(form).entries()); delete fd._honey;
+      if (s) delete fd.besoin;
       const type = (relit().est && relit().est.rep && relit().est.rep.type) || (cible === 'e' ? 'pme' : 'collectivité');
       const champs = mode === 'demande'
         ? Object.assign({ _subject: `${SITE.nom} · Demande de proposition · ${fd.structure || fd.nom}`, _replyto: fd.email, 'Type': type, 'Sélection': s ? s.titre : 'Aucune', 'Estimation': s ? (s.prix || '') : '', 'Détail': s ? (s.lignes || []).join(' ; ') : '', 'Canaux souhaités': canauxL() || 'non précisé', 'Synthèse': s && s.synthese ? s.synthese : '', 'Lien de la sélection': s ? lienPartage('demande/', s) : '' }, fd)

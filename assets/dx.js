@@ -286,7 +286,7 @@
     sum.hidden = false;
 
     /* canaux */
-    var html = '<h2 class="dx-h d" id="dx-rt">Canal par <span class="it">canal.</span></h2><ol class="dx-c">';
+    var html = '<h2 class="dx-h d" id="dx-rt">Canal par <span class="it">canal</span></h2><ol class="dx-c">';
     cs.forEach(function (c, i) {
       html += '<li class="dx-k ' + esc(c.etat) + (c.cle === 'actu' ? ' large' : '') + '" data-k="' + esc(c.cle === 'recrutement' ? 'bulletin' : c.cle) + '" style="--k:' + i + '">'
         + '<div class="dx-k-h"><span class="ic">' + ico(ICO[c.cle] || 'ok') + '</span><h3>' + esc(c.titre) + '</h3><span class="num" aria-hidden="true">' + (i + 1) + '</span></div>'
@@ -297,7 +297,7 @@
 
     /* priorités */
     var pr = d.priorites || [];
-    if (pr.length) html += '<h2 class="dx-h d">' + (pr.length > 1 ? 'Vos ' + pr.length + ' priorités' : 'Votre priorité') + ', <span class="it">prises en charge par Fill.</span></h2><ol class="dx-pri">'
+    if (pr.length) html += '<h2 class="dx-h d">' + (pr.length > 1 ? 'Vos ' + pr.length + ' priorités' : 'Votre priorité') + ' <span class="it">prises en charge par Fill</span></h2><ol class="dx-pri">'
       + pr.map(function (p, i) { return '<li style="--k:' + i + '"><h3>' + esc(p.titre) + '</h3><p>' + esc(p.texte) + '</p></li>'; }).join('') + '</ol>';
 
     /* formule */

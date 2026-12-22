@@ -328,7 +328,7 @@ def tete(art_ou_page, csp, tete_js, n, jsonld):
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="{rel}assets/f/br.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{rel}assets/f/it.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{rel}assets/t.css?v=40">
+<link rel="stylesheet" href="{rel}assets/t.css?v=41">
 <link rel="stylesheet" href="{rel}assets/ressources.css?v={V_CSS}">
 {tete_js}
 <noscript><style>.js-only{{display:none!important}}</style></noscript>
@@ -339,7 +339,7 @@ def tete(art_ou_page, csp, tete_js, n, jsonld):
 
 def pied_scripts(n):
     rel = "../" * n
-    return f'<script src="{rel}assets/offre.js?v=19" defer></script>\n<script src="{rel}assets/t.js?v=37" defer></script>\n<script src="{rel}assets/ressources.js?v={V_CSS}" defer></script>\n</body>\n</html>\n'
+    return f'<script src="{rel}assets/offre.js?v=20" defer></script>\n<script src="{rel}assets/t.js?v=38" defer></script>\n<script src="{rel}assets/ressources.js?v={V_CSS}" defer></script>\n</body>\n</html>\n'
 
 
 ORG = {"@type": "Organization", "@id": SITE + "/#fill", "name": "Fill", "url": SITE + "/",
@@ -365,7 +365,7 @@ def carte(a, rel, h="h3", grande=False):
     <span class="ra-carte-i"><img src="{rel}{a['slug']}/img/{os.path.splitext(a['couverture'])[0]}-720.webp" width="720" height="900" alt="" loading="lazy" decoding="async"></span>
     <span class="ra-carte-c">
       <span class="ra-meta"><span class="ra-cat c-{slugifier(a['categorie'])}">{esc(a['categorie'])}</span><span>{esc(date_fr(a['d']))}</span><span>{a['lecture']}{NBSP}min</span>{'<span class="ra-resv">Suite réservée</span>' if a.get('reserve') else ''}</span>
-      <{h} class="ra-carte-t">{esc(typo(a['titre']))} <span class="it">{esc(typo(a['relance']))}</span></{h}>
+      <{h} class="ra-carte-t">{esc(typo(a['titre']))} <span class="it">{esc(typo(a['relance']).rstrip('.'))}</span></{h}>
       <span class="ra-carte-d">{esc(typo(a['description']))}</span>
       <span class="ra-carte-a">Lire l’article <svg class="i" aria-hidden="true"><use href="#ar"/></svg></span>
     </span>
@@ -427,7 +427,7 @@ def page_article(a, tous, csp, tete_js, debut, fin):
     <div class="ra-h-t">
       <p class="ariane"><a href="../../">Accueil</a><span aria-hidden="true">/</span><a href="../">Ressources</a><span aria-hidden="true">/</span><span>{esc(CATEGORIES[a['categorie']])}</span></p>
       <p class="ra-meta"><span class="ra-cat c-{slugifier(a['categorie'])}">{esc(a['categorie'])}</span><span>{esc(CIBLES[a['cible']])}</span></p>
-      <h1 class="d">{esc(typo(a['titre']))} <span class="it">{esc(typo(a['relance']))}</span></h1>
+      <h1 class="d">{esc(typo(a['titre']))} <span class="it">{esc(typo(a['relance']).rstrip('.'))}</span></h1>
       <p class="ra-date"><time datetime="{a['d'].isoformat()}">Publié le {esc(date_fr(a['d']))}</time>{maj}<span>{a['lecture']}{NBSP}min de lecture</span></p>
     </div>
     <figure class="ra-h-i"><img src="{cov720}" srcset="{cov480} 480w, {cov720} 720w" sizes="(min-width: 900px) 340px, 60vw" width="720" height="900" alt="{esc(typo(a.get('couverture_alt', '')))}" fetchpriority="high"></figure>
@@ -490,15 +490,15 @@ def page_index(arts, csp, tete_js, debut, fin):
 <section class="ph court ra-ih">
   <div class="w">
     <p class="ariane"><a href="../">Accueil</a><span aria-hidden="true">/</span><span>Ressources</span></p>
-    <h1 class="d">Ressources <span class="it">pour tenir sa communication.</span></h1>
+    <h1 class="d">Ressources <span class="it">pour tenir sa communication</span></h1>
     <p class="lead">Guides pratiques, constats chiffrés et récits de terrain, pour les communes comme pour les entreprises. Libres de lecture et de partage.</p>
   </div>
 </section>
 <section class="sec serre ra-is">
   <div class="w">
     <div class="ra-docs" aria-label="Documents de référence">
-      <article class="ra-doc"><div><p class="ra-doc-k">Présentation</p><h2 class="ra-doc-t">Le dossier de présentation <span class="it">Fill expliqué de A à Z.</span></h2><p class="ra-doc-d">Le service, les formules, les unités et le fonctionnement de l’espace client, pour qui découvre Fill comme pour qui vient de souscrire.</p></div><p class="ra-doc-a"><a class="bt sm" href="../dossier/">Consulter le dossier <span class="ar"></span></a><a class="ra-doc-pdf" href="../assets/pj/fill-dossier-de-presentation.pdf" download>Télécharger le PDF</a></p></article>
-      <article class="ra-doc"><div><p class="ra-doc-k">Guide pour les communes</p><h2 class="ra-doc-t">La communication communale <span class="it">pendant une absence.</span></h2><p class="ra-doc-d">Ce qu’il faut préparer, ce qui doit continuer et les solutions possibles quand la personne chargée de la communication est absente, avec une liste de contrôle.</p></div><p class="ra-doc-a"><a class="bt sm" href="../guide/">Lire le guide <span class="ar"></span></a><a class="ra-doc-pdf" href="../assets/pj/guide-continuite-communication.pdf" download>Télécharger le PDF</a></p></article>
+      <article class="ra-doc"><div><p class="ra-doc-k">Présentation</p><h2 class="ra-doc-t">Le dossier de présentation <span class="it">Fill expliqué de A à Z</span></h2><p class="ra-doc-d">Le service, les formules, les unités et le fonctionnement de l’espace client, pour qui découvre Fill comme pour qui vient de souscrire.</p></div><p class="ra-doc-a"><a class="bt sm" href="../dossier/">Consulter le dossier <span class="ar"></span></a><a class="ra-doc-pdf" href="../assets/pj/fill-dossier-de-presentation.pdf" download>Télécharger le PDF</a></p></article>
+      <article class="ra-doc"><div><p class="ra-doc-k">Guide pour les communes</p><h2 class="ra-doc-t">La communication communale <span class="it">pendant une absence</span></h2><p class="ra-doc-d">Ce qu’il faut préparer, ce qui doit continuer et les solutions possibles quand la personne chargée de la communication est absente, avec une liste de contrôle.</p></div><p class="ra-doc-a"><a class="bt sm" href="../guide/">Lire le guide <span class="ar"></span></a><a class="ra-doc-pdf" href="../assets/pj/guide-continuite-communication.pdf" download>Télécharger le PDF</a></p></article>
     </div>
     <div class="ra-filtres js-only" role="group" aria-label="Filtrer par type">{filtres}</div>
     <div class="ra-grille ra-tout">
