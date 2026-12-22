@@ -210,7 +210,7 @@ sup{font-size:.62em;line-height:0}
 .pu button{min-height:46px;padding:0 16px;border-radius:16px;background:var(--ac-p);font-weight:600;font-size:16px;transition:background .3s,color .3s,transform .4s cubic-bezier(.3,1.6,.5,1)}
 .pu [aria-pressed=true]{background:var(--encre);color:var(--sable)}
 .pu button:active{transform:scale(.95)}
-.fm textarea{display:block;width:100%;margin-top:20px;border:0;border-radius:0;background:none;resize:none;color:inherit;font:500 clamp(19px,1.6vw,23px)/1.5 var(--f);min-height:4.6em;outline:none;caret-color:var(--ac-t)}
+.fm textarea{display:block;width:100%;margin-top:18px;border:0;border-radius:20px;background:var(--ac-p);padding:14px 18px;resize:none;color:inherit;font:500 clamp(19px,1.6vw,23px)/1.5 var(--f);min-height:4.6em;outline:none;caret-color:var(--ac-t)}
 .fm:has(textarea:focus-visible){box-shadow:0 0 0 1.5px var(--ac-t),0 40px 70px -40px rgba(26,26,26,.55)}
 .fm-b{display:flex;justify-content:flex-end;margin-top:14px}
 .fm-b .bt{min-height:58px;padding:0 26px;font-size:19px}
