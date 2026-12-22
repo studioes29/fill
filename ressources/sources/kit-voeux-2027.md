@@ -1,6 +1,7 @@
 ---
 titre: Le kit vœux 2027
 relance: cinq textes prêts à adapter.
+titre_page: Vœux 2027 : modèles pour mairies et entreprises
 titre_seo: Vœux 2027 : modèles de carte, d'invitation et de publications pour une mairie ou une entreprise
 categorie: Guide
 cible: tous
@@ -8,7 +9,7 @@ date: 2026-12-09
 poids: 10
 couverture: p01.jpg
 couverture_alt: Couverture du kit vœux 2027 : une carte de vœux, une invitation et trois publications prêtes à adapter.
-description: Carte de vœux, invitation à la cérémonie, trois publications, actualité du site et lettre : cinq modèles de textes pour les vœux 2027 d'une mairie ou d'une entreprise.
+description: Carte de vœux, invitation, publications, actualité du site et lettre : cinq modèles de textes pour les vœux 2027 d’une mairie ou d’une entreprise.
 chapo: Les vœux reviennent chaque année, et chaque année ils s'écrivent dans l'urgence, entre deux dossiers de décembre. Ce kit rassemble les cinq textes dont une mairie ou une entreprise a besoin, dans l'ordre où ils servent. Il reste à y mettre votre nom, votre date et votre lieu.
 ---
 

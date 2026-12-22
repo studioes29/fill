@@ -146,7 +146,7 @@ main:focus { outline: none; }
 .bt:hover .fl { transform: translateX(3px) rotate(45deg); }
 
 .etat { margin-top: 26px; display: grid; gap: 10px; justify-items: start; }
-.etat h2 { font: 700 26px/1.15 var(--d); letter-spacing: -0.015em; }
+.etat h1 { font: 700 26px/1.15 var(--d); letter-spacing: -0.015em; }
 .etat p { color: var(--mu); max-width: 46ch; }
 .etat .bt { margin-top: 8px; }
 

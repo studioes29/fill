@@ -73,7 +73,7 @@ const appeler = async (corps) => {
 // ---------- états sans bilan à montrer
 
 const etat = (titre, texte, action) => {
-  poser(main, h(`section`, { class: `etat`, role: `status` }, h(`h2`, {}, titre), h(`p`, {}, texte), action));
+  poser(main, h(`section`, { class: `etat`, role: `status` }, h(`h1`, {}, titre), h(`p`, {}, texte), action));
   main.focus();
 };
 const fermes = {

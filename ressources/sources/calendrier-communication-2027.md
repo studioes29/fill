@@ -2,6 +2,7 @@
 titre: Le calendrier de la com 2027
 titre_seo: Calendrier de communication 2027 : les dates à préparer, trimestre par trimestre
 relance: les dates qui reviennent.
+titre_page: Calendrier de communication 2027 : les dates clés
 categorie: Guide
 cible: tous
 date: 2026-12-07
@@ -9,7 +10,7 @@ post: 2026-12-15-outil-calendrier-2027
 dossier_post: outil-calendrier-2027
 couverture: p01.jpg
 couverture_alt: Couverture « Le calendrier de la com 2027 » : un calendrier mural avec une date entourée et des punaises rouges.
-description: Jours fériés, soldes, recensement, budget, rentrée, fêtes : les dates de 2027 qui comptent pour la communication d'une commune ou d'une entreprise, et quand s'y prendre.
+description: Jours fériés, soldes, recensement, budget, rentrée, fêtes : les dates de 2027 qui comptent pour une commune ou une entreprise, et quand s’y prendre.
 chapo: La plupart des rendez-vous de communication d'une année sont connus dès le 1er janvier. Les vœux, les soldes, les ponts de mai, la fête de la musique, la rentrée et les fêtes de fin d'année reviennent à date fixe ou presque. Voici le calendrier 2027, trimestre par trimestre, avec ce qui concerne tout le monde, ce qui concerne plutôt les communes et ce qui concerne plutôt les commerces.
 ---
 

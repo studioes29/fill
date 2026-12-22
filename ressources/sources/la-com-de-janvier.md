@@ -8,7 +8,7 @@ post: 2026-12-29-guide-com-janvier
 dossier_post: com-janvier
 couverture: p01.jpg
 couverture_alt: Couverture du guide « La com de janvier » : le calendrier de janvier 2027 avec sept rendez-vous repérés.
-description: Reprise, soldes d'hiver, vœux, bilan, galette, recrutement, recensement : les sept rendez-vous de communication de janvier 2027 pour une collectivité ou une entreprise.
+description: Reprise, soldes d’hiver, vœux, bilan, galette, recrutement, recensement : les sept rendez-vous de communication de janvier 2027, et quoi publier.
 chapo: En janvier, tout repart en même temps. Les horaires changent, les soldes commencent, les vœux s'enchaînent, le recensement démarre dans une partie des communes. Voici les sept rendez-vous du mois, dans l'ordre où ils arrivent, avec ce qu'il faut publier pour chacun. Ils valent pour une collectivité comme pour une entreprise, à une exception près.
 ---
 
