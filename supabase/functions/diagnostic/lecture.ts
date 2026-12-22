@@ -77,7 +77,7 @@ export function liens(p: Page): Lien[] {
     let u: URL; try { u = new URL(entites(l), p.url); } catch { continue; }
     if (!/^https?:$/.test(u.protocol)) continue; u.hash = "";
     const att = (n: string, s: string) => entites(s.match(new RegExp(`\\b${n}\\s*=\\s*"([^"]*)"`, "i"))?.[1] ?? "");
-    const texte = net(m[2]) || att("aria-label", m[1]) || att("title", m[1]);
+    const texte = net(m[2]) || att("aria-label", m[1]) || (/<img/i.test(m[2]) ? "" : att("title", m[1]));
     o.push({ url: u.href, texte: texte.trim(), pos: m.index!, fin: m.index! + m[0].length, dedans: m[2], alt: att("alt", m[2]) });
   }
   return o;
@@ -138,6 +138,7 @@ function lire(p: Page, L: Lien[], g: "actu" | "agenda", rubrique?: string | null
     if (!memeSite(l.url, p.url) || FICHIER.test(l.url) || cle(l.url) === cle(p.url) || (rubrique && cle(l.url) === cle(rubrique))) return false;
     const c = chemin(l.url), s = c.split("/").filter(Boolean);
     if (/^(page|categor|category|tag|theme|author|auteur|feed|rss)/.test(s[s.length - 2] ?? "") || /^page-?\d*$/.test(s[s.length - 1] ?? "") || (/^\d+$/.test(s[s.length - 1] ?? "") && l.texte.length < 6)) return false;
+    if (s.some((x) => /^(categor|thematique|type-)/.test(x))) return false;
     if (/^(proposer|proposition|organiser|soumettre|demande)-/.test(s[s.length - 1] ?? "") || RUB.test(s[s.length - 1] ?? "")) return false;
     if (new URL(l.url).search.length > 1 && !/[?&](id|idpage|tx_)/i.test(l.url)) return false;
     if (g === "actu" && /^\/?(\w\w\/)?20\d{2}\/\d{2}\/(\d{2}\/)?[^/]{6,}/.test(c.slice(1))) return true;
@@ -157,7 +158,9 @@ function grouper(p: Page, ok: Lien[]): Carte[] {
     const dans = x.ls.map((l) => l.dedans).join(" "), blocLiens = p.html.slice(a.pos, z.fin);
     const hn = [...(blocLiens + p.html.slice(z.fin, fin)).matchAll(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/gi)].map((m) => net(m[1])).find((t) => t.length > 3 && !VIDE.test(plat(t)));
     const hav = [...p.html.slice(deb, a.pos).matchAll(/<h[2-6][^>]*>([\s\S]*?)<\/h[2-6]>/gi)].map((m) => net(m[1])).pop();
-    const tx = x.ls.map((l) => l.texte).filter((t) => t.length > 5 && !VIDE.test(plat(t))).sort((q, r) => q.length - r.length)[0];
+    let tx = x.ls.map((l) => l.texte).filter((t) => t.length > 5 && !VIDE.test(plat(t))).sort((q, r) => q.length - r.length)[0];
+    // un lien qui contient le titre puis le résumé : on garde le premier morceau
+    if (tx && tx.length > 70) { const s1 = dans.split(/<[^>]+>/).map(net).find((t) => t.length > 21 && t.length < 90 && !VIDE.test(plat(t)) && !/^[\d\s./]+/.test(t)); if (s1 && tx.includes(s1)) tx = s1; }
     const hd = [...dans.matchAll(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/gi)].map((m) => net(m[1])).find((t) => t.length > 3);
     const titre = ((hd && !VIDE.test(plat(hd)) ? hd : null) ?? tx ?? hn ?? hav ?? "").replace(/^(actualit[ée]s?|agenda)\s+/i, "").replace(/^(le\s+)?\d{2}\/\d{2}\/\d{4}\s+/i, "").replace(/\s+(lire l.article|lire la suite|en savoir plus)\.?$/i, "");
     // la date se cherche d'abord dans les liens, puis juste après, puis juste avant
@@ -176,7 +179,7 @@ export const dateCarte = (c: Carte, auj: string, sens: "avenir" | "passe") => {
 const meta = (h: string, n: string) => { const m = h.match(new RegExp(`<meta[^>]+(?:property|name)=["']${n}["'][^>]*>`, "i"))?.[0]; return m ? entites(m.match(/content=(?:"([^"]*)"|'([^']*)')/i)?.slice(1).find(Boolean) ?? "").trim() : ""; };
 /** Titre présentable : sans séparateur de fichier, sans suffixe de site, sans tout en capitales. */
 export const propre = (t: string) => {
-  let x = t.replace(/_/g, " ").split(/\s\|\s/)[0].replace(/\s+[·•]\s+/g, ", ").replace(/\s+/g, " ").trim().replace(/(?<!\.)\.$/, "").replace(/\s*(\.{3}|…)$/, "…");
+  let x = t.replace(/_/g, " ").replace(/oe(?=u)/g, "œ").replace(/Oe(?=u)/g, "Œ").split(/\s\|\s/)[0].replace(/\s+[·•]\s+/g, ", ").replace(/\s+/g, " ").trim().replace(/(?<!\.)\.$/, "").replace(/\s*(\.{3}|…)$/, "…");
   if (x.length > 8 && x === x.toUpperCase()) x = x.charAt(0) + x.slice(1).toLowerCase();
   return x.replace(/\s+([:;!?»])/g, "\u00a0$1").replace(/([«])\s+/g, "$1\u00a0");
 };
@@ -233,7 +236,8 @@ export function heureLieu(h: string, debut: string): { heure?: string; lieu?: st
     if (!k || +k[1] < 7 || +k[1] > 23 || (k[2] && +k[2] > 59)) continue;
     const heure = `${+k[1]} h${k[2] && k[2] !== "00" ? " " + k[2] : ""}`, re2 = ap.slice(k[0].length);
     const l = re2.match(/^\s*,?\s*(?:au|à la|à l['’]\s?|à)\s*((?:la |le |l['’])?(?:espace|salle|centre|h[ôo]tel|m[ée]diath[èe]que|mairie|th[ée][âa]tre|[ée]glise|chapelle|halle|parc|gymnase|complexe|maison|place|stade|foyer|cin[ée]ma|mus[ée]e|port)[^.,;:!?()/|]{0,48})/i) ?? ap.match(/\bLieu\s*:?\s*([A-ZÉÈÀ][^.,;:!?()/|]{2,40}?)(?=\s+(?:[A-Z]{4,}|T[ée]l|Contact|Tarif|Organis|Entr[ée]e|Plan)|$|[.,;])/);
-    return { heure, lieu: l ? l[1].trim() : undefined };
+    const lieu = l?.[1].split(/\s(?=(?:Comme|Le|La|Les|Un|Une|Des|Ce|Cette|Venez|Entr[ée]e|Tarifs?|Gratuit|Ouvert|Pour|Dans|Avec|Nous|Vous|Au|Organis|Infos?|Informations?|R[ée]serv|Publi|Contact|T[ée]l|Plan|Partager|Retour|Ajouter)[\wé]*(?:\s|$))/)[0].trim();
+    return { heure, lieu: lieu && lieu.length > 4 ? lieu : undefined };
   }
   return {};
 }
