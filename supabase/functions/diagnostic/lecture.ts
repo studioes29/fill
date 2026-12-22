@@ -257,6 +257,7 @@ export function evenement(p: Page, auj: string, c?: Carte): Fiche | null {
 /* ---------- bulletin ---------- */
 const NUM = /(bulletin|magazine|\bmag\b|[a-z]{3,}mag\b|gazetenn|\bmag\+?[-_ ]?\d|journal (municipal|communal|de la ville)|gazette|\bn\s?[°o]\s?\d{1,3}\b|\bn\s?\d{2,3}(?!\d)|\bnum(ero)?\s?\d{1,3}\b)/;
 const LECTEUR = /(calameo|issuu|fliphtml5|yumpu|flipsnack|joomag|flowpaper|heyzine|publuu|pubhtml5|fliphtml|madmagz)/i;
+const HORSB = /(conseil|\bcm\b|\bcr\b|\bpv\b|compte|arrete|\bavis\b|liste|offre|affiche|flyer|inscription|fiche|horaire|registre|menu|dossier)/;
 const PASB = /(libre expression|tribune|propos(er|ition)|article pour|publicite|annonceur|regie|abonn|reglement|calendrier de|formulaire|enquete|pub-|tarif|\bplan\b|\bguide\b|archives?|dicrim|plu\b|deliberation|proces|budget|rapport|menu|agenda|programme)/;
 const MOISAN = new RegExp(`(?<![a-z])(${M}|printemps|ete|automne|hiver)\\s*20[12]\\d`);
 const SAIS: Record<string, number> = { printemps: 4, ete: 7, automne: 10, hiver: 1 };
@@ -270,7 +271,7 @@ export function numeros(p: Page, L: Lien[], rubrique = false): Numero[] {
     f = f.replace(/\.[a-z0-9]{2,4}$/i, "").replace(/[-_+]+/g, " ").trim();
     const gen = !l.texte || VIDE.test(plat(l.texte)) || /^(t[ée]l[ée]charger|lire|voir|consulter|ouvrir|feuilleter|pdf)\b/i.test(l.texte) || l.texte.length < 4;
     const lib = gen ? (lec || /\d/.test(l.alt) && !/\d/.test(f) ? l.alt || f : f) : l.texte, tout = plat((lec ? "" : f) + " " + (gen ? (lib === f ? "" : l.alt) : l.texte)).trim();
-    if (PASB.test(tout) || !(NUM.test(tout) || (rubrique && pdf && /[a-z]{4,}\s\d{2,3}(?!\d)/.test(tout)) || (rubrique && (lec || pdf) && MOISAN.test(tout)))) return;
+    if (PASB.test(tout) || !(NUM.test(tout) || (rubrique && pdf && /[a-z]{4,}\s\d{2,3}(?!\d)/.test(tout)) || (rubrique && (lec || pdf) && MOISAN.test(tout)) || (gen && pdf && MOISAN.test(tout) && f.split(" ").length <= 5 && !HORSB.test(tout) && /(publications?|magazine|bulletin|\bmag\b|journal|feuilleter)/.test(plat(net(p.html.slice(Math.max(0, l.pos - 900), l.fin + 400))))))) return;
     const n = tout.match(/(?:\bn\s?[°o]?\s*|numero\s?|num\s?|#\s?|mag\+?\s?|gazetenn\s?|mer\s{1,3}|^[a-z]{4,}\s)(\d{1,3})(?!\d|\s?\/)/), num = n ? +n[1] : undefined;
     const ans = [...tout.matchAll(/(?<!\d)(20[12]\d)(?!\d)/g)].map((m) => +m[1]).filter((a) => a <= y + 1), annee = ans.length ? Math.max(...ans) : undefined;
     // un vrai numéro : un fichier ou une liseuse, ou une page portant un numéro ou une année

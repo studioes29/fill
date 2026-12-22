@@ -33,7 +33,7 @@ export function constats(p: Profil, r: Releve, rs: string[], rep: Rep, auj: stri
     const il = j <= 0 ? "aujourd’hui" : j === 1 ? "hier" : `le ${dateFr(d.date, auj)}`;
     const base = `La plus récente que nous ayons lue${N}: ${cit(d.titre)}, ${il}.`;
     if (j <= 31) c.push({ cle: "actu", titre: tA, etat: "ok", texte: base + (n > 1 ? ` Au moins ${n} actualités en un mois.` : ""), source: d.lien, date: d.date });
-    else if (sur) c.push({ cle: "actu", titre: tA, etat: j <= 90 ? "moyen" : "alerte", texte: base + (j <= 90 ? " Un rythme plus régulier rassure les visiteurs." : pub ? " Un habitant ne voit pas la vie actuelle de la commune." : " Un client peut douter que les informations soient à jour."), source: d.lien, date: d.date });
+    else if (sur) c.push({ cle: "actu", titre: tA, etat: j <= 90 ? "moyen" : "alerte", texte: base + (j <= 90 ? " Un rythme plus régulier rassure les visiteurs." : " Rien de plus récent dans la rubrique."), source: d.lien, date: d.date });
     else c.push({ cle: "actu", titre: tA, etat: "neutre", texte: base + " Une plus récente a pu nous échapper.", source: d.lien, date: d.date });
   } else if (a.vue || a.page) c.push({ cle: "actu", titre: tA, etat: "neutre", texte: "La rubrique est en ligne, mais nous n’avons pas pu y lire de date de publication.", source: a.page });
   else c.push({ cle: "actu", titre: tA, etat: "neutre", texte: "Nous n’avons pas trouvé la rubrique depuis la page d’accueil." });
