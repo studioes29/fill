@@ -1,0 +1,1 @@
+-- Annulé le 3 nov 2026 : le SIRET reste obligatoire (voir 2026-11-siret-obligatoire-commande.sql).
