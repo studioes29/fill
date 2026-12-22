@@ -18,7 +18,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { envoyerSmtp } from "../_partage/smtp.ts";
 import { gabarit } from "../_partage/courriel.ts";
 import { couleurs } from "./couleurs.ts";
-import { net, titrePage } from "./lecture.ts";
+import { alleger, net, titrePage } from "./lecture.ts";
 import { relever, type Releve } from "./releve.ts";
 import { constats, priorites, publique, type Constat, type Etat, type Rep } from "./verdict.ts";
 
@@ -160,9 +160,9 @@ const compte = (h: string, re: RegExp) => { for (const m of h.matchAll(re)) if (
 /** Lecture complète d'un site : page d'accueil déjà chargée, puis les rubriques utiles. */
 async function analyser(page: { url: string; html: string }, profil: Profil) {
   let restant = 24;   // pages au plus, pour ne pas peser sur le site lu
-  const lirePage = async (u: string, xml = false) => { if (restant-- <= 0) return null; let v: URL; try { v = new URL(u); } catch { return null; } const r = await charger(v, 0, xml ? 6000 : 10000); return "erreur" in r || r.html.length < 200 ? null : r; };
-  const [releve, css] = await Promise.all([relever(page, lirePage, aujourdhui(), publique(profil)), styles(page.html, page.url).catch(() => "")]);
-  const h = page.html, rs = [["Facebook", /https?:\/\/(?:[\w-]+\.)?facebook\.com\/[^"'\s<>]{3,120}/gi], ["Instagram", /https?:\/\/(?:www\.)?instagram\.com\/[^"'\s<>]{2,80}/gi], ["LinkedIn", /https?:\/\/(?:[a-z]{2,3}\.)?linkedin\.com\/(?:company|in|school|showcase)\/[^"'\s<>]{2,80}/gi]] as [string, RegExp][];
+  const lirePage = async (u: string, xml = false) => { if (restant-- <= 0) return null; let v: URL; try { v = new URL(u); } catch { return null; } const r = await charger(v, 0, xml ? 6000 : 10000); return "erreur" in r || r.html.length < 200 ? null : { url: r.url, html: xml ? r.html.slice(0, 300_000) : alleger(r.html) }; };
+  const [releve, css] = await Promise.all([relever({ url: page.url, html: alleger(page.html) }, lirePage, aujourdhui(), publique(profil)), styles(page.html, page.url).catch(() => "")]);
+  const h = alleger(page.html), rs = [["Facebook", /https?:\/\/(?:[\w-]+\.)?facebook\.com\/[^"'\s<>]{3,120}/gi], ["Instagram", /https?:\/\/(?:www\.)?instagram\.com\/[^"'\s<>]{2,80}/gi], ["LinkedIn", /https?:\/\/(?:[a-z]{2,3}\.)?linkedin\.com\/(?:company|in|school|showcase)\/[^"'\s<>]{2,80}/gi]] as [string, RegExp][];
   return { _v: VERSION, _releve: releve, _rs: rs.filter(([, re]) => compte(h, re)).map(([n]) => n), _recrute: /recrut|carri[èe]re|nous rejoindre|offres d.emploi/i.test(net(h)), _couleurs: couleurs(css, h) };
 }
 

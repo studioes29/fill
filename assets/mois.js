@@ -14,7 +14,7 @@
   function mele(a, b, t) { return '#' + [1, 3, 5].map(function (i) { var x = parseInt(a.slice(i, i + 2), 16), y = parseInt(b.slice(i, i + 2), 16); return Math.round(x + (y - x) * t).toString(16).padStart(2, '0'); }).join(''); }
   function palette(cs) {
     cs = (cs || []).filter(function (c) { return /^#[0-9a-f]{6}$/i.test(c); });
-    var a = cs[0] || '#2B2440', b = cs.filter(function (c) { return c !== a && ct(c, a) >= 1.9; })[0], cl = '#FBF7F0', fo = '#17151A';
+    var a = cs[0] || '#2B2440', b = [2.7, 1.9].reduce(function (r, m) { return r || cs.filter(function (c) { return c !== a && ct(c, a) >= m; })[0]; }, null), cl = '#FBF7F0', fo = '#17151A';
     var t = ct(cl, a) >= 4.5 ? cl : ct(fo, a) >= 4.5 ? fo : null;
     if (!t) { while (ct(cl, a) < 4.6) a = mele(a, '#000000', .08); t = cl; }
     if (!b || ct(b, a) < 1.9) b = t === cl ? mele(a, '#FFFFFF', .62) : mele(a, '#000000', .5);
