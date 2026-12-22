@@ -1,0 +1,11 @@
+/* Fill : les pages d'outils et d'articles prennent le ton des pages 2027 */
+.retour a.rt{display:none}.ph{padding-top:clamp(104px,14vh,150px)}
+.ph h1{font-size:clamp(42px,6.4vw,100px)!important;line-height:.92!important}.ph h1 .it{font-size:.84em!important;line-height:1.05!important;margin-top:.05em!important}
+.ra-article .ph h1,.ph.ra-ph h1{font-size:clamp(38px,5vw,76px)!important}
+h2.d,.sec-t h2,.feuille h2{font-weight:800;letter-spacing:-.05em;line-height:.96}h2 .it{letter-spacing:-.03em}h3{letter-spacing:-.035em}
+.qas,.qas.rv{border:0!important;display:grid;gap:8px}.qas details,details.qa{border:0!important;border-radius:26px!important;background:rgba(26,26,26,.055)!important;overflow:clip;margin:0!important;padding:0!important}.feuille.lav-c details.qa{background:#fff!important}details.qa[open]{background:#fff!important}details.qa::before,details.qa::after{display:none!important}
+details.qa>summary{border:0!important;padding:18px 58px 18px 22px!important;font:750 clamp(19px,1.5vw,22px)/1.16 "Bricolage Grotesque",sans-serif!important;letter-spacing:-.03em!important;min-height:0!important}details.qa>summary::before{display:none!important}details.qa>summary::after{right:22px!important}details.qa>div{padding:0 22px!important}details.qa>div>:last-child{padding-bottom:22px}
+.bt{border-radius:18px;font-weight:800}
+.table,.ra-corps table{border-radius:24px}
+.texte .bt,.page-txt .bt,[data-efface]{height:auto!important;min-height:48px;white-space:normal;padding-top:12px;padding-bottom:12px;line-height:1.2;text-align:left}
+h2.sr,.sr{clip-path:inset(50%)!important;opacity:0!important}
