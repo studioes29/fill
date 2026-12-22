@@ -124,13 +124,13 @@ function dessine(){if(!L||calme)return;const{aff,pl,pt,A}=L;
   /* titres d'étape */
   const E=[0,.175,.56,.775,1.01];cps.forEach((c,i)=>{const a=i?out(seg(p,E[i],E[i]+.035)):1,b=i<3?seg(p,E[i+1]-.022,E[i+1]):0,o=a*(1-b);c.style.opacity=o;c.style.visibility=o>.01?'visible':'hidden';c.style.transform=`translateY(${(1-a)*40-b*26}px)`});
   /* le mail : les mots utiles se surlignent, se détachent, le papier s'efface */
-  const s=pt?out(seg(p,.115,.17)):out(seg(p,.55,.6));mls.style.opacity=1-s;mls.style.transform=`translateY(${-s*60}px)`;mls.style.visibility=s>.99?'hidden':'visible';
+  const s=pt?out(seg(p,.115,.17)):out(seg(p,.55,.6));mls.style.opacity=1-s;mls.style.transform=`translateY(${-s*(pt?10:60)}px)`;mls.style.visibility=s>.99?'hidden':'visible';
   L.fl.forEach((f,i)=>{f.m.style.setProperty('--s',seg(p,.03+i*.018,.05+i*.018));
     const q=f.q,dec=seg(p,.095+i*.006,.12+i*.006),t=seg(p,q[3],q[4]),e=io(t),X=aff.x+aff.w*q[0]/100,Y=aff.y+aff.h*q[1]/100,sc=aff.w*q[2]/100/f.w;
     const lev=dec*(1-e),arc=Math.sin(Math.PI*e);const ox=pt&&s>0?0:0;
-    const ra=io(seg(p,.105+i*.006,.16+i*.006)),fx0=pt?mix(f.x,f.sx,ra):f.x,fy0=pt?mix(f.y,f.sy,ra):f.y;const x=mix(fx0,X,e)+ox,y=mix(fy0,Y,e)-lev*6-arc*(pt?18:34),k=mix(1,sc,e);
+    const ra=out(seg(p,.082+i*.004,.106+i*.004)),fx0=pt?mix(f.x,f.sx,ra):f.x,fy0=pt?mix(f.y,f.sy,ra):f.y;const x=mix(fx0,X,e)+ox,y=mix(fy0,Y,e)-lev*6-arc*(pt?18:34),k=mix(1,sc,e);
     f.v.style.transform=`translate(${x}px,${y}px) scale(${k}) rotate(${lev*(i%2?1.6:-1.8)*(1-arc)+arc*(i%2?-4:4)}deg)`;
-    f.v.style.opacity=dec>0?(1-seg(t,.72,.94)):0;f.m.style.opacity=dec>0&&!pt?.28:1});
+    f.v.style.opacity=dec>0?(1-seg(t,.72,.94))*(pt?seg(dec,0,.45):1):0;f.m.style.opacity=dec>0&&!pt?.28:1});
   /* l'affiche arrive en feuille blanche, les encres passent l'une après l'autre */
   const m=out(seg(p,.12,.2));const zo=io(seg(p,.585,.635))*(1-io(seg(p,.715,.765)));const pf=io(seg(p,.79,.86));
   const cx=(L.k==='c'?.566:.80),cy=(L.k==='c'?.931:.862),Z=pt?1.7:2.5;
