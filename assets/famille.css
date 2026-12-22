@@ -93,7 +93,7 @@ h3{letter-spacing:-.035em!important}
 .dxb h2,.sec-t h2,.cas-h h2{overflow:visible;padding-left:.04em;margin-left:-.04em}
 .cas-h h2{font-weight:800!important;letter-spacing:-.05em!important;font-size:var(--t-h2);line-height:1}
 .hd-ec svg{flex:none;width:19px!important;height:19px!important}
-@media (max-width:520px){.hd-ec{width:44px;padding:0!important;justify-content:center}}
+@media (max-width:700px){.hd-ec{width:44px;padding:0!important;justify-content:center}}
 .cas-pp svg,.cas-pp .i{width:20px!important;height:20px!important}
 .passage{height:78svh}.passage-s{height:78svh}
 @media (max-width:760px){.passage,.passage-s{height:64svh}}
@@ -150,3 +150,5 @@ h3{letter-spacing:-.035em!important}
 .passage,.passage.p2{height:78svh!important}.passage.fixe{height:auto!important}
 @media (max-width:760px){.passage,.passage.p2{height:62svh!important}.passage-s{height:62svh!important}}
 .ec-cta,.mm-b .ec-cta,.pd-f,.et4-b{box-shadow:none!important}
+.dx-mailf input[type=email]{border-radius:14px!important}
+.dx-e,.dx-decl{padding:0!important;background:none!important}
