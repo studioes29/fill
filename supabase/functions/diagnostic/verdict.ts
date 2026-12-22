@@ -44,7 +44,7 @@ export function constats(p: Profil, r: Releve, rs: string[], rep: Rep, auj: stri
     const n = g.prochains.length + g.enCours.length;
     c.push({ cle: "agenda", titre: tG, etat: "ok", texte: `${g.prochains[0] ? "Prochain rendez-vous" : "En ce moment"}${N}: ${cit(s.titre)}, ${quand(s, auj)}.` + (n > 1 ? ` ${n === 2 ? "Un autre est annoncé" : `Au moins ${n - 1} autres sont annoncés`}.` : ""), source: s.lien, date: s.debut });
   } else if (g.passe && ecart(auj, g.passe.date) > 45) c.push({ cle: "agenda", titre: tG, etat: "moyen", texte: `Le rendez-vous daté le plus récent que nous y ayons lu est passé${N}: ${cit(g.passe.titre)}, le ${dateFr(g.passe.date, auj)}.`, source: g.page });
-  else if (g.page) c.push({ cle: "agenda", titre: tG, etat: "neutre", texte: "La rubrique est en ligne, mais nous n’avons pas pu y lire les dates à venir.", source: g.page });
+  else if (g.page && pub) c.push({ cle: "agenda", titre: tG, etat: "neutre", texte: "La rubrique est en ligne, mais nous n’avons pas pu y lire les dates à venir.", source: g.page });
   else if (pub) c.push({ cle: "agenda", titre: tG, etat: "neutre", texte: "Nous n’avons pas trouvé d’agenda depuis la page d’accueil." });
 
   /* réseaux : liens lus, activité déclarée */
