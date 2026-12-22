@@ -108,7 +108,7 @@ def charte():
     rules = [('Le constat d’abord', 'Jamais « Fill » en premier mot. Le post part d’une situation que le lecteur reconnaît.'),
              ('Un seul message', 'Un titre ou un message par visuel, et un seul passage mis en couleur.'),
              ('Pas de tiret long', 'Deux-points ou parenthèses. « 490 à 990 € », pas de tiret dans les fourchettes.'),
-             ('Rien de Moëlan', 'Ni photo, ni exemple, ni chiffre. Les exemples sont fictifs et marqués « Exemple ».'),
+             ('Aucun cas réel', 'Ni photo, ni exemple, ni chiffre. Les exemples sont fictifs et marqués « Exemple ».'),
              ('Rien de l’espace de production', 'Seuls les écrans côté client se montrent (relecture, demande, bilan).'),
              ('Pas d’ombre qui encadre', 'Les cartes ont une ombre basse et diffuse, jamais un contour gris.'),
              ('Pas de photo de banque d’images', 'Des cartes construites, ou des images de Studio ES.'),
