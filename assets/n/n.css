@@ -556,3 +556,4 @@ main :is(p,dd):not(.ca-p)>a:not([class]){text-decoration:none!important;backgrou
 .tr-j b{display:block;color:var(--sable);mix-blend-mode:normal;padding:0 0 8px}
 .tr-d .ck{stroke:var(--encre);stroke-width:15;opacity:1}.tr-d .ck path{stroke-dasharray:none!important;opacity:1!important}
 .pmx-l em{grid-column:2;margin-top:-10px}.ca-l{flex-wrap:wrap;gap:12px 22px}.fl{white-space:nowrap}
+.bl-hab{margin-top:18px}.bl-hab[hidden]{display:none}.bl-hab p{font-weight:650}.bl-hab span{font-weight:450;opacity:.7}.bl-hab:not([hidden]){animation:mna .4s var(--doux)}

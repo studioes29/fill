@@ -189,6 +189,7 @@ for f in('bilan.js','trimestre.js'):shutil.copy(ICI+f,N+'assets/n/'+f)
 bl=f"""<section class="pg bl0" id="bl"><div class="w"><form class="bl-f" novalidate><h1>Votre communication<span class="re">est-elle à jour&nbsp;?</span></h1>
 <label class="sr" for="bl-s">Adresse de votre site</label><input id="bl-s" name="site" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="L’adresse de votre site">
 <div class="pu" role="group" aria-label="Vous êtes">{''.join(f'<button type="button" aria-pressed="false" data-p="{k}">{t}</button>' for k,t in [('commune','Commune'),('collectivite','Intercommunalité'),('structure','Office, structure publique'),('entreprise','Entreprise, commerce'),('association','Association')])}</div>
+<div class="bl-hab" hidden><p>Combien d’habitants&nbsp;? <span>Facultatif</span></p><div class="pu" role="group" aria-label="Nombre d’habitants">{''.join(f'<button type="button" aria-pressed="false" data-h="{k}">{t}</button>' for k,t in [('1200','Moins de 2 000'),('4500','2 000 à 8 000'),('12000','Plus de 8 000')])}</div></div>
 <button type="button" class="bl-v" data-v aria-pressed="false"><i aria-hidden="true"></i><span>La personne chargée de la communication est absente, ou le poste est vacant</span></button>
 <input class="miel" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="bl-e" role="alert" hidden></p>
 <button class="bt pl">Lancer le bilan {fl}</button><p class="bl-i">Une minute, gratuit. Seules les pages publiques sont lues, aucun mail n’est envoyé.</p></form>

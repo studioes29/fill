@@ -34,7 +34,7 @@
     var vedette = l.filter(function (e) { return e.src === 'site' && !/^Prochain rendez/.test(e.t); })[0] || l.filter(function (e) { return e.src === 'tf'; })[0] || l[0];
     var cs = (d.couleurs || []).filter(function (c) { return /^#[0-9a-f]{6}$/i.test(c); });
     var c1 = cs[0] || '#1A1A1A', c2 = cs.filter(function (c) { return c !== c1 && contraste(c, c1) >= 2.2; })[0] || (cs.length ? sur(c1) : '#B8A4FF');
-    var nom = d.nom || d.titre || '', court = nom.split(/\s[|:·-]\s/)[0].slice(0, 42);
+    var nom = d.nom || d.titre || '', court = nom.split(/\s[|:·-]\s|,\s/)[0].slice(0, 42);
     var libelle = { site: 'Sur votre site', tf: 'Temps fort', ry: 'Rythme' };
     return '<section class="pmx" id="premier-mois" aria-labelledby="pmx-t"><h2 class="dx-h d" id="pmx-t">Votre premier mois <span class="it">déjà prêt</span></h2>'
       + '<div class="pmx-g"><div><p class="pmx-m">' + esc(nomM.charAt(0).toUpperCase() + nomM.slice(1)) + ' ' + an + '</p><ol class="pmx-l">'
