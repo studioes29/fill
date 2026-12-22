@@ -11,6 +11,9 @@ Ce dossier n'est pas publié (voir `_config.yml`). Il fabrique les pages du site
   juridiques, le simulateur, la demande, l'estimation et la note.
 - `n.css` + `p.css` (pages refaites), `chrome.css` (en-tête, menu, retour, pied), `reste.css` (pages qui utilisent encore t.css).
 - `dossier.py` et `dossier.css` : le dossier de présentation, page et PDF (`--pdf`), seize pages.
+- `guide.py` : le guide « pendant une absence » en PDF ; ses listes servent aussi à la page /guide/.
+- `partage.py` : images de partage (assets/og/), une par page. À relancer si un titre, un prix ou une couverture change.
+- `finition()` et `META` à la fin de `build.py` : titre (60 signes au plus), description (160 au plus) et image de partage.
 - `couvertures.py` : dessins des couvertures des ressources (assets/n/i/r-<slug>.webp).
 - `apercu.py` et `apercu.js` : version d'essai privée, chemins à adapter.
 

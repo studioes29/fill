@@ -49,7 +49,7 @@ page('exemples/index.html','exemples/',ex,noms=[m[0] for m in MUR]+[m[0] for m i
 BC=['lz-bandeau','lz-lettre','x-kakemono','lz-affiche','x-bulletin','lz-story','lz-carre'];BE=['ro-dstory','x-actu','ro-meres','x-carte','x-voeux','ro-lettre','ro-dcarre']
 def hero(k,h,r,lead):return f'''<section class="ou in"><div class="w ou-t"><h1>{h}<span class="re">{r}</span></h1><div class="ou-d"><p>{lead}</p><div class="ou-a"><a class="bt pl" href="@/diagnostic/">Estimer mon besoin {fl}</a><a class="fl" href="#exemples">Voir des exemples {lib.bas}</a></div></div></div>
 <div class="be" id="be" role="group" aria-label="Quelques supports d’un mois"><div class="be-l"></div><canvas aria-hidden="true"></canvas></div></section>'''
-FC={'x-kakemono':('#FFF1DC','#1D1410'),'x-bulletin':('#1B2FC8','#FBF6EA'),'x-carte':('#FFC233','#1D1410'),'lz-horaires':('#1B2FC8','#FBF6EA'),'lz-mole':('#FFD21F','#1B2FC8'),'lz-baignade':('#FF9CC0','#1B2FC8'),'s-affiche-m':('#F0402E','#FBF6EA'),'lz-mardis':('#BFE4F6','#1B2FC8'),'lz-lettre':('#FFD21F','#1B2FC8'),'ro-affiche':('#143A2B','#FBF3E6'),'ro-tomates':('#E2412A','#FBF3E6'),'ro-recrute':('#F4B8BE','#143A2B'),'ro-lettre':('#BFDAE6','#143A2B'),'ro-story':('#E2412A','#FBF3E6'),'ro-meres':('#143A2B','#F4B8BE')}
+FC={'x-kakemono':('#FFF1DC','#1D1410'),'x-bulletin':('#1B2FC8','#FBF6EA'),'x-carte':('#FFC233','#1D1410'),'lz-horaires':('#1B2FC8','#FBF6EA'),'lz-mole':('#FFD21F','#1B2FC8'),'lz-baignade':('#FF9CC0','#1B2FC8'),'s-affiche-m':('#F0402E','#FBF6EA'),'lz-mardis':('#BFE4F6','#1B2FC8'),'lz-lettre':('#FFD21F','#1B2FC8'),'ro-affiche':('#143A2B','#FBF3E6'),'ro-tomates':('#C23019','#FBF3E6'),'ro-recrute':('#F4B8BE','#143A2B'),'ro-lettre':('#BFDAE6','#143A2B'),'ro-story':('#C23019','#FBF3E6'),'ro-meres':('#143A2B','#F4B8BE')}
 def verbes(l):return cartes([f'<figure class="ve" style="--pf:{FC[n][0]};--pc:{FC[n][1]}"><figcaption><b>{v}</b><span>{t}</span></figcaption>{lib.voir(n)}</figure>' for v,n,t in l],'ves')
 def situ(l):return cartes([f'<article class="ca si3 {c}">{lib.pic(k)}<h3>{t}</h3><p>{d}</p><p class="ca-p"><b>{p}</b> {q}</p><a class="bt" href="{u}">{b} {fl}</a></article>' for t,d,p,q,u,b,c,k in l],'trio')
 def regles(l):return cartes([f'<article class="ca rg {c}">{lib.pic(k)}<h3>{t}</h3><p>{d}</p></article>' for t,d,k,c in l],'regs')
@@ -102,7 +102,7 @@ def mini(n):
 COMP='<div class="cz" id="cz"><div class="cz-f" aria-hidden="true"><svg><path/></svg><span class="cz-g"><i></i></span></div><ul class="cz-l">'+''.join(f'<li><button type="button" data-c="{c}" data-u="{UN[c]}"><span class="cz-i">{mini(n)}<i class="plus" aria-hidden="true"></i></span><span class="cz-x"><b>{t}</b><span>{U1(UN[c])}</span></span></button></li>' for c,n,t in CO)+'</ul><div class="cz-b"><div class="cz-t"><p class="cz-n" aria-live="polite"><b>0</b> <span>unité</span></p><p class="cz-r">Votre fil est vide.</p></div><div class="cz-a"><a class="bt pl" href="@/demande/">Recevoir une proposition '+fl+'</a><button type="button" class="cz-v" hidden>Recommencer</button></div></div></div>'
 fo=f'''<section class="fs pf0"><div class="w"><h1>Trois formules<span class="re">un prix fixe</span></h1>
 <div class="qf" id="comparer"><div class="pu" role="group" aria-label="Votre structure">{prof}</div><p class="qf-r" aria-live="polite"></p></div>
-<div class="fos-t">{FX}</div><div class="fos" tabindex="0" role="group" aria-label="Les trois formules">{FOS2}</div>
+<h2 class="sr">Essentiel, Régulier, Soutenu</h2><div class="fos-t">{FX}</div><div class="fos" tabindex="0" role="group" aria-label="Les trois formules">{FOS2}</div>
 <ol class="en"><li><b>1<sup>er</sup> mois</b><span>sans engagement</span></li><li><b>6 mois</b><span>minimum, premier compris</span></li><li><b>Ensuite</b><span>un mois de préavis</span></li></ol></div></section>
 {sh('Composez','votre mois',COMP+liste(False,'unites'),'s','composer',lead='Touchez un support, il s’accroche au fil et la formule suit.')}
 {sh('En renfort','pour une absence',cartes([f'<article class="ca e"><h3>Relais</h3><p>Un recrutement en cours, un congé, un arrêt : la communication continue, puis un dossier complet est remis à la personne qui arrive ou revient. 20 unités par semaine, urgences sans majoration.</p><p class="ca-p"><b>690&nbsp;€</b> par semaine, dès deux semaines</p><a class="bt" href="@/relais/">Calculer mon relais {fl}</a></article>',f'<article class="ca s"><h3>À la demande</h3><p>Un seul support, sans abonnement. L’unité coûte 39&nbsp;€, et rien n’est produit sans votre accord.</p><p class="ca-p"><b>156&nbsp;€</b> l’affiche</p><a class="bt" href="@/exemples/">Voir les exemples {fl}</a></article>'],'duo'),'a')}
@@ -241,7 +241,17 @@ def habille(ch,act=''):
     open(N+ch,'w').write(s)
 RESTE=['404.html','conditions/index.html','demande/index.html','diagnostic/index.html','mentions-legales/index.html','simulateur/index.html','note/index.html','reglement/index.html']
 for c in RESTE:habille(c)
-habille('guide/index.html','ressources/')
+# le guide : les mêmes textes que le PDF (guide.py)
+import guide as gd_
+def gk(l,etq):return '<div class="gz">'+''.join(f'<article class="ca {"a" if c=="a" else "s" if etq=="Limites" else ""}"><h3>{t}</h3><p>{d}</p><p class="gz-o"><b>{etq}</b>{o}</p></article>' for t,d,o,c in l)+'</div>'
+gu=f"""<section class="pg gu0"><div class="w"><div><h1>La communication communale<span class="re">pendant une absence</span></h1><p class="pg-l">Ce qu’il faut préparer, ce qui doit continuer et les solutions possibles quand la personne chargée de la communication est absente. Pour les communes et les petites collectivités, libre de diffusion.</p><p class="gu-a"><a class="bt pl" href="@/assets/pj/guide-continuite-communication.pdf" download>Télécharger le PDF {lib.bas}</a><a class="fl" href="#liste">Voir la liste de contrôle {lib.bas}</a></p></div><img src="@/assets/n/i/g-couv.webp" width="720" height="1018" alt="Couverture du guide"></div></section>"""
+gu+=sh('Le constat','ce qui s’arrête en premier','<div class="gz q4">'+''.join(f'<article class="ca {c}">{lib.pic(k)}<h3>{t}</h3><p>{d}</p></article>' for t,d,k,c in [('Le site et les réseaux','Les publications et les actualités.','trou','e'),('Les affiches','Les annonces des événements des semaines suivantes.','trou','e'),('Les urgences','Travaux, coupures, fermetures, alertes météo.','noeud','a'),('Le bulletin municipal','Son calendrier de bouclage, lui, ne se décale pas.','trou','e')])+'</div>','s',lead='Dans une commune de 2 000 à 10 000 habitants, la communication repose souvent sur une seule personne. Congés, arrêt, congé parental, départ non remplacé : la plupart des canaux s’arrêtent en même temps.')
+gu+=sh('Avant l’absence','six éléments à rassembler',gk(gd_.AVANT,'Où le ranger'),'l',lead='La continuité se prépare une fois, puis se met à jour deux fois par an. Un dossier partagé suffit, si une deuxième personne sait où il se trouve.')
+gu+=sh('Pendant l’absence','ce qui ne peut pas attendre','<div class="gp"><article class="ca e"><h3>Maintenu</h3><div><p><b>Le jour même</b>Travaux, coupures, alertes, fermetures, annonces réglementaires.</p><p><b>Deux à trois semaines avant</b>Affiche et publication des événements déjà programmés par la commune.</p></div></article><article class="ca"><h3>Réduit</h3><div><p><b>Une à deux fois par semaine</b>Actualités du site, relais des associations.</p></div></article><article class="ca gp-s"><h3>Suspendu</h3><div><p><b>Reprise au retour</b>Nouveaux projets, refonte de supports, campagnes.</p></div></article></div><p class="gz-n">Au-delà de trois semaines, le bulletin municipal est le point critique : bouclage, impression et distribution ont des dates fixes. Il faut avancer le bouclage, ou prévoir qui le prend en charge.</p>','a',lead='Tout ne doit pas continuer au même rythme. Ce qui est maintenu, réduit ou suspendu se décide avant le départ.')
+gu+=sh('Quatre solutions','et leurs limites',gk(gd_.SOLUTIONS,'Limites').replace('class="gz"','class="gz q2"')+'<p class="gz-n">Dans tous les cas : désigner une seule personne qui valide, et inscrire une ligne « continuité de la communication » au budget primitif. Pour un prestataire, le service des marchés publics indique la procédure selon le montant.</p>','e',lead='Aucune n’est idéale. Le bon choix dépend de la durée de l’absence et du volume habituel.')
+gu+=sh('Au retour','la reprise en quatre points','<ol class="gz q4 go">'+''.join(f'<li class="ca e"><i aria-hidden="true">{i}</i><h3>{t}</h3><p>{d}</p></li>' for i,t,d,c in gd_.RETOUR)+'</ol>','s',lead='Elle se passe mieux quand elle est préparée par la personne qui a assuré le relais.')
+gu+=sh('Liste de contrôle','à cocher avant de partir','<div class="gl">'+''.join(f'<label><input type="checkbox"><i aria-hidden="true"></i><span>{t}</span></label>' for t in gd_.LISTE)+'</div>','l',id_='liste')
+page('guide/index.html','ressources/',gu,ctc=contact('Un renfort','le temps d’une absence','Fill assure la communication pendant une absence, à la semaine ou au mois. Réponse sous 48&nbsp;h ouvrées, avec un prix.',coche=('un\u00a0remplacement',),liens=[('Relais','690 € par semaine, 2 490 € par mois','@/relais/'),('Les formules','À l’année, dès 490 € par mois','@/formules/'),('Le guide en PDF','Huit pages, à transmettre','@/assets/pj/guide-continuite-communication.pdf')]))
 shutil.copy(ICI+'reste.css',N+'assets/n/reste.css');print('reste ok')
 
 # ================================================================ métadonnées à jour
@@ -251,4 +261,28 @@ def meta(ch,rem):
         assert a in s,(ch,a);s=s.replace(a,c)
     open(N+ch,'w').write(s)
 meta('outils-en-ligne/index.html',[('Cinq outils gratuits','Quatre outils gratuits'),(' calculer un prix,','')])
-meta('diagnostic-express/index.html',[('Diagnostic express de votre communication','Votre communication est-elle à jour ? Le bilan en une minute'),('"Diagnostic express"','"Bilan de votre communication"')])
+meta('diagnostic-express/index.html',[('Diagnostic express de votre communication','Bilan gratuit de votre communication en une minute'),('"Diagnostic express"','"Bilan de votre communication"')])
+
+# ================================================================ dernière passe : image de partage de chaque page, police du titre annoncée
+import partage
+META={'ressources/index.html':('Ressources de communication : guides et modèles · Fill','Guides, modèles et études pour tenir la communication d’une commune ou d’une entreprise : calendrier 2027, vœux, budget, accessibilité. À lire et à copier.'),
+'guide/index.html':(None,'Guide gratuit pour les communes : quoi préparer, quoi maintenir et quelles solutions quand la personne chargée de la communication est absente.'),
+'outils-en-ligne/index.html':('Outils gratuits de communication, mairies et PME · Fill',None),
+'formules/index.html':('Tarifs de communication externalisée dès 490 € · Fill',None),
+'relais/index.html':('Remplacement d’un chargé de communication · Relais, Fill','Poste vacant, congé ou arrêt : Relais assure votre communication pendant l’absence, sous 24 h après votre accord. 690 € par semaine, 2 490 € par mois.'),
+'diagnostic-express/index.html':(None,'Actualités du site, agenda, réseaux sociaux, lettre, bulletin : le bilan de votre communication en une minute, puis vos priorités. Gratuit, sans inscription.')}
+def finition(ch,cle=None):
+    s=open(N+ch).read()
+    t_,d_=META.get(ch,(None,None))
+    if t_:s=re.sub(r'<title>.*?</title>',f'<title>{t_}</title>',s,count=1);s=re.sub(r'(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*',lambda m:m.group(1)+t_,s)
+    if d_:assert len(d_)<=160,(ch,len(d_));s=re.sub(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*',lambda m:m.group(1)+d_,s)
+    nom,alt=(partage.PAGES[cle or ch][0],partage.ALT[cle or ch]) if (cle or ch) in partage.PAGES else ('accueil',partage.ALT['index.html'])
+    im=f'https://fill.studioes.fr/assets/og/{nom}.jpg'
+    s=re.sub(r'(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*',lambda m:m.group(1)+im,s)
+    s=re.sub(r'(<meta property="og:image:alt" content=")[^"]*',lambda m:m.group(1)+alt,s)
+    if 'ur-i.woff2" as="font"' not in s:s=re.sub(r'(<link rel="preload" href="([^"]*)assets/f/)it(\.woff2"[^>]*>)',lambda m:m.group(0)+'\n'+m.group(1)+'ur-i'+m.group(3),s,count=1)
+    open(N+ch,'w').write(s)
+if __name__=='__main__':
+    for c in [*partage.PAGES,*RESTE]:
+        if c not in('dossier/index.html','espace/index.html'):finition(c)
+    print('partage ok')

@@ -35,8 +35,8 @@ SRC = os.path.join(RACINE, "ressources", "sources")
 SORTIE = os.path.join(RACINE, "ressources")
 SITE = "https://fill.studioes.fr"
 V_CSS = "4"
-# version des fichiers de assets/n/ (en-tête, menu, pied) : toujours celle de la page Guide
-V_N = re.search(r"assets/n/reste\.css\?v=(\d+)", open(os.path.join(RACINE, "guide", "index.html"), encoding="utf-8").read()).group(1)
+# version des fichiers de assets/n/ (en-tête, menu, pied) : toujours celle de la page Conditions
+V_N = re.search(r"assets/n/reste\.css\?v=(\d+)", open(os.path.join(RACINE, "conditions", "index.html"), encoding="utf-8").read()).group(1)
 CATEGORIES = {"Guide": "Guides", "Constat": "Constats", "Récit": "Récits", "Étude": "Études"}
 CIBLES = {"collectivites": "Collectivités", "entreprises": "Entreprises", "tous": "Collectivités et entreprises"}
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
@@ -272,12 +272,13 @@ def rendre_corps(art):
     return html, som
 
 
-# ---------------------------------------------------------------- gabarit commun (repris de la page Guide)
+# ---------------------------------------------------------------- gabarit commun (repris de la page Conditions)
 def gabarit():
-    s = open(os.path.join(RACINE, "guide", "index.html"), encoding="utf-8").read()
+    s = open(os.path.join(RACINE, "conditions", "index.html"), encoding="utf-8").read()
     csp = re.search(r'<meta http-equiv="Content-Security-Policy"[^>]+>', s).group(0)
     tete_js = re.search(r'<script>\(function\(h\).*?</script>', s, re.S).group(0)
     debut = s[s.index('<a class="evite"'):s.index('<main id="contenu">')]
+    debut = debut.replace('<a href="../ressources/">Ressources</a>', '<a href="../ressources/" aria-current=page>Ressources</a>', 1)
     fin = s[s.index("</main>") + len("</main>"):s.index("</body>")]
     fin = re.sub(r'\s*<script src="[^"]*"[^>]*></script>', "", fin).rstrip() + "\n"
     return csp, tete_js, debut, fin
@@ -444,7 +445,10 @@ def page_article(a, tous, csp, tete_js, debut, fin):
             {"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"},
             {"@type": "ListItem", "position": 2, "name": "Ressources", "item": SITE + "/ressources/"},
             {"@type": "ListItem", "position": 3, "name": typo(a["titre"]), "item": url}]}]}
-    page = {"titre_page": typo(titre_p) + " · Fill", "description_page": typo(a["description"]), "url": url, "og_type": "article",
+    court = a.get("titre_page") or titre_p
+    if len(court) > 55 or len(a["description"]) > 160:
+        print("À raccourcir pour Google (%s) : titre %d signes (55 au plus, champ titre_page), description %d (160 au plus)" % (a["slug"], len(court), len(a["description"])))
+    page = {"titre_page": typo(court) + " · Fill", "description_page": typo(a["description"]), "url": url, "og_type": "article",
             "image": og, "image_alt": typo(a.get("couverture_alt", a["titre"])),
             "og_extra": f'\n<meta property="article:published_time" content="{a["d"].isoformat()}T09:00:00+01:00">'
                         f'\n<meta property="article:modified_time" content="{a["dm"].isoformat()}T09:00:00+01:00">'
@@ -583,13 +587,13 @@ def images_partage(arts):
         for a in arts:
             cov = "file://" + os.path.join(RACINE, couverture(a))
             fond = {"Constat": "#FFE0D5", "Étude": "#FFE0D5"}.get(a["categorie"], "#E9E1FF")
-            accent = "#9A4232" if fond == "#FFE0D5" else "#5B3F9C"
+            logo = re.search(r'<svg viewBox="0 0 1376 720".*?</svg>', open(os.path.join(RACINE, "conditions", "index.html"), encoding="utf-8").read(), re.S).group(0)
             contenu = (f"""<html><head><meta charset="utf-8"><style>
-@font-face{{font-family:B;src:url({f}/br.woff2)}}@font-face{{font-family:U;font-style:italic;src:url({f}/ur-i.woff2)}}@font-face{{font-family:I;src:url({f}/it.woff2)}}
-body{{margin:0;width:1200px;height:630px;background:{fond};display:grid;grid-template-columns:1fr 404px;gap:56px;padding:0 64px 0 72px;box-sizing:border-box;align-items:center;font-family:I;color:#1A1A1A}}
-.c{{display:grid;gap:22px}}.k{{font:600 20px I;letter-spacing:.02em;color:{accent}}}h1{{margin:0;font:800 68px/.98 B;letter-spacing:-.05em}}h1 i{{display:block;font:300 44px/1.1 U;letter-spacing:-.015em;margin-top:8px}}
-.f{{font:600 22px I;color:rgba(26,26,26,.7)}}.v{{width:404px;height:505px;border-radius:36px;overflow:hidden}}img{{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.012)}}</style></head>
-<body><div class="c"><span class="k">{esc(CATEGORIES[a['categorie']])}</span><h1>{esc(typo(a['titre']))}<i>{esc(typo(a['relance']).rstrip('.'))}</i></h1><span class="f">fill.studioes.fr</span></div><div class="v"><img src="{cov}"></div></body></html>""")
+@font-face{{font-family:B;font-weight:200 800;src:url({f}/br.woff2)}}@font-face{{font-family:U;font-style:italic;font-weight:100 900;src:url({f}/ur-i.woff2)}}@font-face{{font-family:I;font-weight:100 900;src:url({f}/it.woff2)}}
+body{{margin:0;width:1200px;height:630px;background:{fond};position:relative;font-family:I;color:#1A1A1A}}.l{{position:absolute;left:66px;top:62px}}.l svg{{display:block;height:88px;width:auto;overflow:visible}}.lg-l1,.lg-l2{{fill:none;stroke-width:96;stroke-linecap:round;stroke-linejoin:round;stroke:#B8A4FF}}.lg-l2{{stroke:#FF8A6B}}
+h1{{position:absolute;left:66px;bottom:58px;width:610px;margin:0;font:800 72px/.98 B;letter-spacing:-.055em;text-wrap:balance}}h1 i{{display:block;font:300 56px/1.08 U;letter-spacing:-.04em;margin-top:10px}}
+.v{{position:absolute;right:64px;top:62px;width:405px;height:506px;border-radius:44px;overflow:hidden}}img{{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.012)}}</style></head>
+<body><div class="l">{logo}</div><h1>{esc(typo(a['titre']))}<i>{esc(typo(a['relance']).rstrip('.'))}</i></h1><div class="v"><img src="{cov}"></div></body></html>""")
             tmp = os.path.join(SORTIE, a["slug"], "img", "_partage.html")
             open(tmp, "w", encoding="utf-8").write(contenu)
             pg.goto("file://" + tmp, wait_until="load")

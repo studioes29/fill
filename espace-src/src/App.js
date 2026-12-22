@@ -39,7 +39,7 @@ var mw = H(
   Aw = H(`<div class="page svelte-1n46o8q"><!></div>`),
   jw = H(`<a><span class="ic svelte-1n46o8q"><!><!></span> <span class="lib svelte-1n46o8q"> </span></a>`),
   Mw = H(
-    `<a class="evite svelte-1n46o8q" href="#contenu">Aller au contenu</a> <div class="app svelte-1n46o8q"><aside class="lateral svelte-1n46o8q" aria-label="Navigation"><a class="marque svelte-1n46o8q" aria-label="Fill, accueil"><!></a> <div class="client-l svelte-1n46o8q"><p class="client svelte-1n46o8q"> </p> <!></div> <!> <nav class="svelte-1n46o8q"><ul class="svelte-1n46o8q"></ul></nav> <div class="pied svelte-1n46o8q"><div class="moi svelte-1n46o8q"><span class="av svelte-1n46o8q" aria-hidden="true"> </span><span class="svelte-1n46o8q"><b class="svelte-1n46o8q"> </b><small class="svelte-1n46o8q"> </small></span></div> <!> <!> <!></div></aside> <header class="barre-mobile svelte-1n46o8q"><a aria-label="Fill, accueil" class="svelte-1n46o8q"><!></a> <span class="client-m svelte-1n46o8q"> </span> <div class="b-droite svelte-1n46o8q"><!> <button class="av svelte-1n46o8q"> </button></div></header> <!> <!> <main class="contenu svelte-1n46o8q" id="contenu" tabindex="-1"><!> <!></main> <nav class="onglets svelte-1n46o8q" aria-label="Navigation"><div class="rail svelte-1n46o8q"><span aria-hidden="true"></span> <!></div></nav></div> <!>`,
+    `<a class="evite svelte-1n46o8q" href="#contenu">Aller au contenu</a> <div class="app svelte-1n46o8q"><aside class="lateral svelte-1n46o8q" aria-label="Navigation"><a class="marque svelte-1n46o8q" aria-label="Fill, accueil"><!></a> <div class="client-l svelte-1n46o8q"><p class="client svelte-1n46o8q"> </p> <!></div> <!> <nav class="svelte-1n46o8q"><ul class="svelte-1n46o8q"></ul></nav> <div class="pied svelte-1n46o8q"><div class="moi svelte-1n46o8q"><span class="av svelte-1n46o8q" aria-hidden="true"> </span><span class="svelte-1n46o8q"><b class="svelte-1n46o8q"> </b><small class="svelte-1n46o8q"> </small></span></div> <!> <!> <!></div></aside> <div class="barre-mobile svelte-1n46o8q" role="region" aria-label="En-tête"><a aria-label="Fill, accueil" class="svelte-1n46o8q"><!></a> <span class="client-m svelte-1n46o8q"> </span> <div class="b-droite svelte-1n46o8q"><!> <button class="av svelte-1n46o8q"> </button></div></div> <!> <!> <main class="contenu svelte-1n46o8q" id="contenu" tabindex="-1"><!> <!></main> <nav class="onglets svelte-1n46o8q" aria-label="Navigation"><div class="rail svelte-1n46o8q"><span aria-hidden="true"></span> <!></div></nav></div> <!>`,
     1,
   ),
   Nw = H(`<!> <!> <!>`, 1);
@@ -867,7 +867,7 @@ function App(e, t) {
               J(be, `href`, t),
               W(Se, B(r) ? B(r).nom : `Production`),
               J(k, `aria-expanded`, B(p)),
-              J(k, `aria-label`, `Menu du compte (${B(n).nom ?? ``})`),
+              J(k, `aria-label`, `${B(d) ?? ``}, menu du compte (${B(n).nom ?? ``})`),
               W(Te, B(d)),
               (Fe = yi(Pe, ``, Fe, {
                 "--n": B(s).length,

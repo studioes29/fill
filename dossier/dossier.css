@@ -1,8 +1,8 @@
 /* Dossier de présentation : --u vaut un millimètre de la page A4 paysage */
 .doss{--u:calc(min(100vw - 2*var(--g),1240px)/297);padding:104px 0 40px;display:grid;justify-content:center;gap:clamp(14px,2vw,28px)}
 .p{position:relative;width:calc(297*var(--u));height:calc(210*var(--u));overflow:hidden;border-radius:calc(9*var(--u));font-size:calc(4.6*var(--u));line-height:1.36;color:var(--encre);--bl:0;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.t-s{background:#F1EDE8 url(fond-clair.jpg) 0 0/1024px;box-shadow:0 1px 0 rgba(26,26,26,.05)}
-.t-l{background:#E9E1FF}.t-a{background:#B8A4FF}.t-c{background:#FF8A6B}.t-e{background:#1A1A1A url(fond-sombre.jpg) 0 0/1024px;color:var(--sable)}
+.t-s{background:#F1EDE8 url(fond-clair.jpg) 0 0/cover;box-shadow:0 1px 0 rgba(26,26,26,.05)}
+.t-l{background:#E9E1FF}.t-a{background:#B8A4FF}.t-c{background:#FF8A6B}.t-e{background:#1A1A1A url(fond-sombre.jpg) 0 0/cover;color:var(--sable)}
 .pi_{position:absolute;inset:calc(var(--bl)*1mm);padding:calc(17*var(--u)) calc(17*var(--u)) calc(15*var(--u));display:flex;flex-direction:column}
 .dfl{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0}
 .p h2{position:relative;z-index:1;font:800 calc(19.5*var(--u))/.92 var(--d);letter-spacing:-.06em}.p h2 .re,.p h1 .re{display:block;font:300 calc(17.5*var(--u))/1.08 var(--sf);font-style:italic;letter-spacing:-.045em}

@@ -10,7 +10,7 @@ post: 2026-11-26-constat-barometre
 dossier_post: constat-barometre
 couverture: p01.jpg
 couverture_alt: Couverture « Votre site s'est arrêté ? Vos visiteurs le voient » : une page d'accueil dont la dernière actualité date de quatre mois.
-description: Nous avons lu les sites de 1 518 communes de l'Ouest. Sur les 1 093 où la date se lit, 17 % n'ont rien publié depuis plus de trois mois, et 12 % depuis plus de six mois. Les chiffres, ce qu'ils disent, et comment éviter le silence.
+description: 1 093 sites de communes de l’Ouest lus : 17 % n’ont rien publié depuis plus de trois mois. Les chiffres, ce qu’ils disent, et comment éviter le silence.
 chapo: Avant de se déplacer en mairie ou dans un commerce, on vérifie en ligne : un horaire, une démarche, une nouvelle. Quand la dernière actualité date de l'été, le visiteur doute de tout le reste. Nous avons voulu mesurer ce silence. En novembre 2026, nous avons lu les sites de 1 518 communes de l'Ouest de la France et relevé la date de leur dernière publication.
 ---
 

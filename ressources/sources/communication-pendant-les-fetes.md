@@ -2,6 +2,7 @@
 titre: Pendant les fêtes
 titre_seo: Communication pendant les fêtes : qui publie quand l'équipe est en congés ?
 relance: qui publie à votre place ?
+titre_page: Communication pendant les fêtes : qui publie ?
 categorie: Constat
 cible: tous
 date: 2026-12-11
