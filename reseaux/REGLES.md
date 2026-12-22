@@ -78,3 +78,12 @@ Décision d'Ewen : à partir des prochains posts proposés, le format est le ré
 - Voix retenue par Ewen le 4 déc. : ElevenLabs, voix « Manon » (voice_id m5U7XCsc8v988k2RJAqN), modèle eleven_v4. La même pour tous les réels.
 - Son : bruitages calés sur ce qui se passe à l'écran et musique, jamais un habillage de publicité générique.
 - Pilote : « Votre dernier post date de quand ? », script validé à l'écoute (prise de 14,6 s).
+
+## 22 décembre 2026 : nouveau niveau d'exigence et nouvelle identité (l'emporte sur tout ce qui précède en cas de contradiction)
+
+- Niveau attendu : celui du post de fin d'année de Studio ES (images dans reseaux/studio/3d/reference/). Matière, lumière et profondeur réelles, objets crédibles, une idée visuelle forte par post, des pages qui se prolongent de l'une à l'autre. Un carrousel de cartes à plat et de texte ne suffit plus.
+- Le moteur 3D est réutilisable : reseaux/studio/3d/LISEZMOI.md. Fill garde SA propre image : ne pas reprendre la table beige, les cartes à collectionner ni le métal nacré de Studio ES.
+- L'identité de Fill est en cours de refonte (petite sœur de Studio ES, positionnement premium, formes arrondies plutôt que lignes droites, fil réaliste, exemples de supports au niveau d'une agence). Avant chaque post, relire l'identité EN LIGNE : dépôt studioes29/fill, branche main (index.html, assets/t.css, captures de l'accueil sur mobile et ordinateur). Elle fait foi sur les anciens modèles (v2.py, budget2.py, semaine3.py, accessible2.py), qui ne servent plus que pour le déroulé du propos.
+- Le premier post daté après le 14 janvier 2027 sert d'essai : n'en produire aucun autre dans cette présentation avant qu'Ewen l'ait validé.
+- Si le niveau n'est pas atteint, laisser le post en « a_produire » et le dire, plutôt que proposer un post moyen.
+- Description : chaleureuse, courte, sans hashtag, qui complète le carrousel au lieu de le répéter.
