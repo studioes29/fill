@@ -14,6 +14,21 @@ export const plat = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const d0 = (s: string) => new Date(s + "T00:00:00Z");
 
+/** Page allégée une fois pour toutes : scripts, styles, dessins et images en ligne retirés, données déclarées gardées. */
+export function alleger(h: string): string {
+  const parts: string[] = [], memo = new Map<string, number>(); let i = 0; const bas = h.toLowerCase(), n = h.length;
+  while (i < n) {
+    let k = n, fin = "", garde = false;
+    for (const [d, f] of [["<script", "</script>"], ["<style", "</style>"], ["<svg", "</svg>"], ["<!--", "-->"], ["<noscript", "</noscript>"]]) { const p = proch(d, i); if (p < k) { k = p; fin = f; garde = d === "<script"; } }
+    parts.push(h.slice(i, k)); if (k >= n) break;
+    let e = bas.indexOf(fin, k + 4); e = e < 0 ? n : e + fin.length;
+    if (garde && /^[^>]{0,120}ld\+json/i.test(h.slice(k, k + 140))) parts.push(h.slice(k, e)); else parts.push(" ");
+    i = e;
+  }
+  function proch(d: string, a: number) { const c = memo.get(d); if (c !== undefined && c >= a) return c; const p = bas.indexOf(d, a), v = p < 0 ? n : p; memo.set(d, v); return v; }
+  return parts.join("").replace(/\s(?:srcset|sizes|data-(?!date|time)[\w-]+|style|class|onclick|decoding|loading)=("[^"]*"|'[^']*')/gi, "").replace(/\s{2,}/g, " ").slice(0, 700_000);
+}
+
 /* ---------- dates françaises ---------- */
 const M = "janvier|janv|jan|fevrier|fevr|fev|mars|mar|avril|avr|mai|juin|juillet|juil|aout|septembre|sept|sep|octobre|oct|novembre|nov|decembre|dec";
 const NM: Record<string, number> = { jan: 1, fev: 2, mar: 3, avr: 4, mai: 5, jui: 6, juil: 7, aou: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
@@ -77,7 +92,7 @@ const dernier = (u: string) => (chemin(u).split("/").filter(Boolean).pop() ?? ""
 export type Genre = "actu" | "agenda" | "bulletin" | "lettre";
 const R: Record<Genre, { t: RegExp; s: RegExp; non: RegExp }> = {
   actu: { t: /^(voir |consulter |lire )?(toute?s? )?(les |l')?(actualites?|actus?|news(room)?|blog|nouvelles|breves|a la une|infos?|le journal|journal)( (de la|du|de) (ville|commune|mairie|moment))?$|(toutes? (les |l')?(actualites?|actus?|infos))|^plus d'(actualites?|actus?)/, s: /(^|[\d_-])(actualites?|actus?|news|newsroom|latest-news|blog|toute-lactualite|toutes-les-actualites|a-la-une|journal)([\d_-]|$)/, non: /(rss|feed|archive|categor|tag|newsletter|municipal|bulletin|magazine)/ },
-  agenda: { t: /^(voir |consulter )?(tou[st]e?s? )?(les |l'|le )?(agenda|evenements?|manifestations|calendrier|rendez-vous|prochains? (evenements?|rendez-vous)|que faire|sorties?)( .{0,30})?$|tou[ts] (l'agenda|les (evenements?|rendez-vous))/, s: /(^|[\d_-])(agenda(s)?|evenements?|events?|manifestations|calendrier|calendar)([\d_-]|$)/, non: /(organiser|associatif|demande|location|marches?-publics|scolaire|collecte|dechets|service|salle|rss|\bpro\b|espace|reserv|en rendez-vous|prendre)/ },
+  agenda: { t: /^(voir |consulter )?(tou[st]e?s? )?(les |l'|le )?(agenda|evenements?|manifestations|calendrier|rendez-vous|prochains? (evenements?|rendez-vous)|que faire|sorties?)( .{0,30})?$|tou[ts] (l'agenda|les (evenements?|rendez-vous))/, s: /(^|[\d_-])(agenda(s)?|evenements?|events?|manifestations|calendrier|calendar)([\d_-]|$)/, non: /(organiser|communiquer|annoncer|signaler|declarer|proposer|associatif|demande|location|marches?-publics|scolaire|collecte|dechets|service|salle|rss|\bpro\b|espace|reserv|en rendez-vous|prendre)/ },
   bulletin: { t: /(bulletins?( municipa(l|ux)| communa(l|ux)| d'informations?)?|magazine|\bmag\b|publications?|kiosque|journal (municipal|communal|de la ville)|gazette|documentheque)/, s: /(bulletin|magazine|(^|-)mag(-|$)|publications?|kiosque|documentheque|journal-municipal|imagazine)/, non: /(publicite|actes?\b|legale?|affichage|marches|deliberation|arrete|proposer|proposition|abonne|avis|enquete|recueil|domaine|rapport|audio|annuaire|video|photo)/ },
   lettre: { t: /(newsletter|lettre d'infos?(rmations?)?|infolettre|lettre numerique|s'abonner a la lettre)/, s: /(newsletter|lettre-?d-?info|lettredinformations?|infolettre)/, non: /(politique|confidentialite|desinscri|desabonn)/ },
 };
@@ -243,6 +258,7 @@ export function evenement(p: Page, auj: string, c?: Carte): Fiche | null {
 const NUM = /(bulletin|magazine|\bmag\b|[a-z]{3,}mag\b|gazetenn|\bmag\+?[-_ ]?\d|journal (municipal|communal|de la ville)|gazette|\bn\s?[°o]\s?\d{1,3}\b|\bn\s?\d{2,3}(?!\d)|\bnum(ero)?\s?\d{1,3}\b)/;
 const LECTEUR = /(calameo|issuu|fliphtml5|yumpu|flipsnack|joomag|flowpaper|heyzine|publuu|pubhtml5|fliphtml|madmagz)/i;
 const PASB = /(libre expression|tribune|propos(er|ition)|article pour|publicite|annonceur|regie|abonn|reglement|calendrier de|formulaire|enquete|pub-|tarif|\bplan\b|\bguide\b|archives?|dicrim|plu\b|deliberation|proces|budget|rapport|menu|agenda|programme)/;
+const MOISAN = new RegExp(`(?<![a-z])(${M}|printemps|ete|automne|hiver)\\s*20[12]\\d`);
 const SAIS: Record<string, number> = { printemps: 4, ete: 7, automne: 10, hiver: 1 };
 export type Numero = { nom: string; lien: string; num?: number; an?: number; mois?: number; pub?: string; approx?: boolean };
 export function numeros(p: Page, L: Lien[], rubrique = false): Numero[] {
@@ -254,18 +270,21 @@ export function numeros(p: Page, L: Lien[], rubrique = false): Numero[] {
     f = f.replace(/\.[a-z0-9]{2,4}$/i, "").replace(/[-_+]+/g, " ").trim();
     const gen = !l.texte || VIDE.test(plat(l.texte)) || /^(t[ée]l[ée]charger|lire|voir|consulter|ouvrir|feuilleter|pdf)\b/i.test(l.texte) || l.texte.length < 4;
     const lib = gen ? (lec || /\d/.test(l.alt) && !/\d/.test(f) ? l.alt || f : f) : l.texte, tout = plat((lec ? "" : f) + " " + (gen ? (lib === f ? "" : l.alt) : l.texte)).trim();
-    if (PASB.test(tout) || !(NUM.test(tout) || (rubrique && pdf && /[a-z]{4,}\s\d{2,3}(?!\d)/.test(tout)))) return;
+    if (PASB.test(tout) || !(NUM.test(tout) || (rubrique && pdf && /[a-z]{4,}\s\d{2,3}(?!\d)/.test(tout)) || (rubrique && (lec || pdf) && MOISAN.test(tout)))) return;
     const n = tout.match(/(?:\bn\s?[°o]?\s*|numero\s?|num\s?|#\s?|mag\+?\s?|gazetenn\s?|mer\s{1,3}|^[a-z]{4,}\s)(\d{1,3})(?!\d|\s?\/)/), num = n ? +n[1] : undefined;
     const ans = [...tout.matchAll(/(?<!\d)(20[12]\d)(?!\d)/g)].map((m) => +m[1]).filter((a) => a <= y + 1), annee = ans.length ? Math.max(...ans) : undefined;
     // un vrai numéro : un fichier ou une liseuse, ou une page portant un numéro ou une année
     if (int && !(num || annee)) return;
     if (int && !gen && !/\d/.test(l.texte)) return;   // l'année dans l'adresse d'une rubrique ne dit rien du dernier numéro
     if (int && l.texte.length > 70) return;
+    // « Bulletin_07-26 » : juillet 2026, et non le numéro 7
+    const my = f.match(/(?<!\d)(0[1-9]|1[0-2])\s(1[5-9]|2\d)(?!\d)\s*$/); if (my && 2000 + +my[2] <= y + 1) { r.push({ nom: nomNumero(f.slice(0, my.index).trim(), f), lien: l.url, an: 2000 + +my[2], mois: +my[1] }); return; }
     let mo: number | undefined; for (const m of tout.matchAll(new RegExp(`(?<![a-z])(${M})(?![a-z])`, "g"))) if (m[1].length > 2) mo = Math.max(mo ?? 0, mois(m[1]));
     if (!mo) for (const [s, v] of Object.entries(SAIS)) if (new RegExp(`\\b${s}\\b`).test(tout)) mo = v;
     const up = l.url.match(/\/(20\d{2})[/-](\d{2})\/[^/]+$/), pub = up ? `${up[1]}-${up[2]}-01` : undefined;
     if (vus.has(l.url)) return; vus.add(l.url);
-    r.push({ nom: nomNumero(lib, f), lien: l.url, num, an: annee, mois: mo, pub });
+    let nom = nomNumero(lib, f); if (/^[a-zéûà]{3,9}\s*20\d\d$/i.test(nom)) nom = `${titrePage(p.html)}, ${nom.toLowerCase()}`;
+    r.push({ nom, lien: l.url, num, an: annee, mois: mo, pub });
   });
   return r;
 }

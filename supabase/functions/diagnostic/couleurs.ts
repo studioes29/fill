@@ -12,8 +12,11 @@ const franche = (h: string) => { const c = rvb(h), mx = Math.max(...c), mi = Mat
 export function couleurs(css: string, html = ""): string[] {
   const n = new Map<string, number>(), aj = (h: string, p: number) => franche(h) && n.set(h, (n.get(h) ?? 0) + p);
   const th = html.match(/<meta[^>]+name=["'](?:theme-color|msapplication-TileColor)["'][^>]*content=["'](#[0-9a-f]{3,6})/i)?.[1]; if (th) hex(th).forEach((h) => aj(h, 14));
-  const t = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const m of t.matchAll(/([^{}]{1,600})\{([^{}]{3,20000})\}/g)) {
+  // découpage simple : une seule passe, quelle que soit la taille de la feuille
+  for (const bloc of css.slice(0, 1_200_000).split("}")) {
+    const k = bloc.lastIndexOf("{"); if (k < 1 || bloc.length - k > 20000) continue;
+    const m = ["", bloc.slice(Math.max(0, bloc.lastIndexOf("{", k - 1) + 1, k - 600), k).replace(/^[\s\S]*\*\//, ""), bloc.slice(k + 1)];
+    if (!m[2].includes("#") && !m[2].includes("rgb")) continue;
     const sel = m[1].trim(); if (HORS.test(sel) || sel.startsWith("@font")) continue;
     const base = FORT.test(sel) ? 3 : 1;
     for (const d of m[2].split(";")) {
