@@ -1,0 +1,20 @@
+<section class="ou"><div class="w ou-t"><h1>Votre communication<span class="re">sans perdre le fil</span></h1>
+<div class="ou-d"><p>Un service de communication externalisé, tenu chaque mois à prix fixe.</p>{CH()}<div class="ou-a"><a class="bt pl" href="{F}diagnostic/">Estimer mon besoin {fl}</a><a class="fl" href="#mois">Voir des exemples {bas}</a></div></div></div>
+<div class="be" id="be" role="group" aria-label="Quelques supports d’un mois"><div class="be-l"></div><canvas aria-hidden="true"></canvas></div></section>
+
+<section class="qu"><div class="w qu-h"><h2>Vous vous reconnaissez&nbsp;?</h2><div class="fx"><button type="button" data-d="-1" aria-label="Citations précédentes">{flg}</button><button type="button" data-d="1" aria-label="Citations suivantes">{fl}</button></div></div>{cit('c')}{cit('e')}</section>
+
+<section class="mt" id="demande" aria-labelledby="t-mt"><h2 class="sr" id="t-mt">De la demande à la publication</h2>
+<div class="mt-s"><ol class="cps">{CAP}</ol><div class="mt-z"><div class="dcs">{dec('c',['lz-story','lz-bandeau','lz-carre'])}{dec('e',['ro-dstory','ro-dbandeau','ro-dcarre'])}</div><div class="afs">{AFC}{AFE}</div></div>
+<div class="mls">{MAILS}</div><div class="bu" data-pour="c"><b>Hélène</b>Le concert passe à 19&nbsp;h, finalement.</div><div class="bu" data-pour="e" hidden><b>Anne</b>On ferme à 18&nbsp;h, finalement.</div><div class="vols" aria-hidden="true"></div></div></section>
+
+<section class="mo" id="mois"><div class="w"><div class="mo-h"><h2><span data-pour="c">Juillet à Lanvizec</span><span data-pour="e" hidden>Mai à la jardinerie</span><span class="re">un mois au complet</span></h2><p>Chaque support vaut un nombre d’unités, connu d’avance. La formule en donne un total par mois, à répartir comme vous voulez.</p>{CH("co")}</div>
+{mois('c')}{mois('e')}</div></section>
+
+<section class="fs" id="formules"><div class="w"><div class="fs-h"><h2>Trois formules<span class="re">un prix fixe</span></h2><div class="fx"><button type="button" data-d="-1" aria-label="Formule précédente">{flg}</button><button type="button" data-d="1" aria-label="Formule suivante">{fl}</button></div></div><div class="fos" tabindex="0" role="group" aria-label="Les trois formules">{FOS}</div>
+<p class="fs-n">Premier mois sans engagement, puis six mois comptés depuis le premier. Ensuite résiliable chaque mois, avec un mois de préavis. TVA non applicable, art. 293 B du CGI.</p></div></section>
+
+<section class="rl" id="relais"><div class="w"><div class="rl-t"><h2>Personne au&nbsp;poste&nbsp;?<span class="re">Relais prend la suite</span></h2>
+<p>Congé, arrêt, poste vacant : la communication continue, et la passation est prête pour le retour.</p></div>
+{absence()}<div class="rl-b"><p class="rl-p"><b>690&nbsp;€</b> <span>par semaine</span></p><a class="bt pl" href="{F}relais/">Voir Relais {fl}</a></div></div></section>
+

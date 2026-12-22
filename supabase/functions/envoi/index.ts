@@ -48,16 +48,25 @@ const signer = async (txt: string) => {
 // messageries cliquent sur tous les liens) et n'inscrit dans mail_stop que sur POST (bouton ou désabonnement en un clic)
 const lienStop = async (email: string) => `${URL_SB}/functions/v1/desinscription?e=${encodeURIComponent(email)}&s=${await signer("stop:" + email)}`;
 const echap = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as Record<string, string>)[c]);
-// mesure des clics sans Brevo : les liens vers nos sites portent utm_source=prospection (ou la marque du suivi client),
-// que GoatCounter range comme référent ; il ne compte que les visites qui exécutent la page, donc peu de robots.
-const NOS_SITES = /^https:\/\/(www\.)?(studioes\.fr|fill\.studioes\.fr|dossiers\.studioes\.fr)(\/|$)/i;
+// mesure des clics, sans cookie ni pixel (21 déc 2026). Jusqu'ici la marque était écrite DANS le texte du mail : le
+// destinataire lisait « …?utm_source=prospection&utm_campaign=fill-1 ». Désormais le texte montre l'adresse nue, et seul
+// le lien HTML porte la marque, avec un mot neutre (« courrier ») et l'identifiant de la campagne. Les dossiers
+// (dossiers.studioes.fr) ne portent aucune marque : leur adresse est déjà propre à une structure.
+const NOS_SITES = /^https:\/\/(www\.)?(studioes\.fr|fill\.studioes\.fr)(\/|$)/i;
 const avecUtm = (u: string, source: string, campagne: string) => {
   if (!NOS_SITES.test(u) || /[?&]utm_source=/.test(u)) return u;
   const [base, frag] = u.split("#");
   return `${base}${base.includes("?") ? "&" : "?"}utm_source=${source}&utm_campaign=${encodeURIComponent(campagne)}${frag !== undefined ? "#" + frag : ""}`;
 };
 const marquerLiens = (t: string, source: string, campagne: string) => t.replace(/https?:\/\/[^\s<)"]+[^\s<).,;:!?"]/g, (u) => avecUtm(u, source, campagne));
-const lierUrls = (t: string) => t.replace(/https?:\/\/[^\s<)]+[^\s<).,;:!?]/g, (u) => `<a href="${u}" style="color:#141414">${u}</a>`);
+// adresse affichée : sans « https:// », sans paramètre ni clé (la clé d'un dossier reste dans le lien)
+const adresseLisible = (u: string) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/$/, "");
+// t est déjà échappé pour le HTML : on déséchappe « & » le temps de marquer l'adresse
+const lierUrls = (t: string, source: string, campagne: string) => t.replace(/https?:\/\/[^\s<)]+[^\s<).,;:!?]/g, (u) => {
+  const brut = u.replace(/&amp;/g, "&");
+  const lisible = NOS_SITES.test(brut) || /^https:\/\/dossiers\.studioes\.fr\//i.test(brut) ? adresseLisible(brut) : brut;
+  return `<a href="${avecUtm(brut, source, campagne).replace(/&/g, "&amp;")}" style="color:#141414">${lisible.replace(/&/g, "&amp;")}</a>`;
+});
 
 const SIGNATURE: Record<string, string> = {
   studio: "Ewen Soupault\nPhotographie de reportage, sites et applications\n06 51 22 21 07 · studioes.fr · Prendre rendez-vous : https://cal.com/studioes/30min",
@@ -93,12 +102,20 @@ const piecesJointes = (pj: unknown) => (Array.isArray(pj) ? pj : []).map((p: any
   } catch { return null; }
 }).filter(Boolean).slice(0, 2) as { url: string; name: string }[];
 
+// nom affiché du destinataire : un prénom et un nom, ou rien. Les fiches portent des notes (« maire », « selon le registre »,
+// « à confirmer ») qui partaient telles quelles dans l'en-tête « À » (21 déc 2026).
+const nomAffiche = (n: unknown) => {
+  const s = String(n ?? "").split(/[(,;:]/)[0].replace(/["<>]/g, "").replace(/\s+/g, " ").trim();
+  if (/^(m\.|mr|mme|monsieur|madame|service|secr[ée]tariat|direction|mairie|commune|accueil|le |la |les |l['’])/i.test(s)) return "";
+  return /^\p{Lu}[\p{L}'’.-]+( (de|du|des|le|la|Le|La|d['’])?\s?\p{Lu}[\p{L}'’.-]*){1,3}$/u.test(s) ? s.slice(0, 60) : "";
+};
+
 async function envoyer(d: any) {
   const stop = await lienStop(d.email);
   // liens de nos sites marqués pour GoatCounter : prospection ou suivi client, campagne = la marque et le rang du message
-  const source = d.type === "prospection" ? "prospection" : "suivi";
-  const campagne = `${d.marque === "fill" ? "fill" : "studio"}-${d.rang ?? 1}`;
-  d = { ...d, corps: marquerLiens(String(d.corps ?? ""), source, campagne), ...(d.html ? { html: marquerLiens(String(d.html), source, campagne) } : {}) };
+  const source = d.type === "prospection" ? "courrier" : "suivi";
+  const campagne = `${d.campagne || (d.marque === "fill" ? "fill" : "studio")}-${d.rang ?? 1}`;
+  d = { ...d, corps: String(d.corps ?? ""), ...(d.html ? { html: marquerLiens(String(d.html), source, campagne) } : {}) };
   const sig = SIGNATURE[d.marque] ?? SIGNATURE.studio;
   // piste « diffusion » (mails d'information, candidatures) : ni pied ni en-tête de désinscription
   const desinscription = d.type === "prospection" && !d.sans_pied;
@@ -108,7 +125,7 @@ async function envoyer(d: any) {
   // message en HTML complet (vague de lancement) : envoyé tel quel, le lien de désinscription remplace {{ unsubscribe }}
   const htmlComplet = d.html ? String(d.html).replace(/<a href="\{\{ mirror \}\}"[^>]*>[\s\S]*?<\/a>/g, "").replace(/\{\{\s*unsubscribe\s*\}\}/g, stop) : null;
   const html = htmlComplet ?? `<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body style="margin:0;padding:0">
-<div style="font:15px/1.55 Arial,Helvetica,sans-serif;color:#141414;max-width:640px;padding:20px 18px 28px">${lierUrls(echap(d.corps.trim())).replace(/\n/g, "<br>")}
+<div style="font:15px/1.55 Arial,Helvetica,sans-serif;color:#141414;max-width:640px;padding:20px 18px 28px">${lierUrls(echap(d.corps.trim()), source, campagne).replace(/\n/g, "<br>")}
 ${signatureHtml(d.marque, Boolean(images))}
 ${desinscription ? `<p style="margin:28px 0 0;font-size:12px;color:#8A8680">Vous ne souhaitez plus recevoir de message de Studio ES ni de Fill ? Répondez simplement « stop », ou <a href="${stop}" style="color:#8A8680">cliquez ici</a>.</p>` : ""}
 </div></body></html>`;
@@ -122,7 +139,7 @@ ${desinscription ? `<p style="margin:28px 0 0;font-size:12px;color:#8A8680">Vous
   const pj = piecesJointes(d.pj);
 
   if (smtp) {
-    const nomDest = d.nom ? String(d.nom).slice(0, 70).replace(/["<>]/g, "") : "";
+    const nomDest = nomAffiche(d.nom);
     const jointes: any[] = pj.map((p) => ({ filename: p.name, path: p.url }));
     if (images) for (const p of MORCEAUX) jointes.push({ filename: `signature-${p}.png`, content: images[p], contentType: "image/png", cid: cidImage(p), contentDisposition: "inline" });
     const info = await smtp.sendMail({
@@ -168,7 +185,10 @@ async function passage(forcer = false) {
         const m = (await sb.from("sequence_message").select("pj, html").eq("id", d.message_id).maybeSingle()).data;
         d.pj ??= m?.pj ?? null; d.html ??= m?.html ?? null;
       }
-      if (d.sans_pied === undefined) d.sans_pied = (await sb.from("sequence").select("sans_pied").eq("id", d.sequence_id).maybeSingle()).data?.sans_pied === true;
+      if (d.sans_pied === undefined || d.campagne === undefined) {
+        const s = (await sb.from("sequence").select("sans_pied, campagne").eq("id", d.sequence_id).maybeSingle()).data;
+        d.sans_pied ??= s?.sans_pied === true; d.campagne ??= s?.campagne ?? "";
+      }
       const id = await envoyer(d);
       await sb.from("sequence_message").update({ statut: "envoye", envoye_le: new Date().toISOString(), brevo_id: id }).eq("id", d.message_id);
       const reste = (await sb.from("sequence_message").select("id").eq("sequence_id", d.sequence_id).eq("statut", "prevu")).data ?? [];
@@ -201,7 +221,7 @@ Deno.serve(async (req) => {
   if (typeof corps.test === "string" && corps.test.includes("@")) {
     const marque = corps.marque === "fill" ? "fill" : "studio";
     try {
-      const id = await envoyer({ email: corps.test, marque, type: corps.type === "prospection" ? "prospection" : "test", objet: `Essai d'envoi Hors-champ (${marque === "fill" ? "Fill" : "Studio ES"})`, corps: "Bonjour,\n\nCeci est un essai d'envoi automatique depuis Hors-champ.\n\nBien cordialement" });
+      const id = await envoyer({ email: corps.test, marque, type: corps.type === "prospection" ? "prospection" : "test", objet: `Essai d'envoi Hors-champ (${marque === "fill" ? "Fill" : "Studio ES"})`, campagne: "essai", corps: "Bonjour,\n\nCeci est un essai d'envoi automatique depuis Hors-champ.\n\nUne page : https://studioes.fr/metiers/photographie/\nUn dossier : https://dossiers.studioes.fr/exemple-cadrage-saison/#k=essai\n\nBien cordialement" });
       return new Response(JSON.stringify({ test: "ok", voie: "ovh", marque, signature_jointe: Boolean(smtp && await imagesSignature(marque)), id }), { headers: { "content-type": "application/json" } });
     } catch (e) { return new Response(JSON.stringify({ test: "echec", voie: "ovh", erreur: String(e) }), { status: 500, headers: { "content-type": "application/json" } }); }
   }

@@ -2,6 +2,7 @@
 titre: Le budget 2027 se décide maintenant
 titre_seo: Budget communal 2027 : inscrire la communication avant les arbitrages
 relance: et la communication avec lui.
+titre_page: Budget communal 2027 : prévoir la communication
 categorie: Constat
 cible: tous
 date: 2026-11-25
@@ -9,7 +10,7 @@ post: 2026-12-03-constat-budget
 dossier_post: constat-budget-2027
 couverture: p01.jpg
 couverture_alt: Couverture « Le budget se décide maintenant » : une calculatrice et des billets, avec l'année 2027.
-description: Le budget primitif se vote avant le 15 avril, mais ses arbitrages se font entre septembre et décembre. Ce qui est souvent inscrit pour la communication, ce qui manque, et comment chiffrer une ligne réaliste.
+description: Le budget se vote avant le 15 avril, mais se décide dès l’automne. Ce qui est souvent inscrit pour la communication, ce qui manque, et comment le chiffrer.
 chapo: Dans une commune, le budget primitif 2027 se vote au plus tard le 15 avril. Pourtant, l'essentiel se joue avant la fin de l'année, entre les demandes des services et les arbitrages des élus. Ce qui n'est pas chiffré à ce moment-là attend une décision modificative, ou l'année suivante. La communication n'échappe pas à la règle, et c'est souvent sa partie la plus utile qui reste hors du budget.
 ---
 
