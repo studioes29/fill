@@ -8,6 +8,7 @@
 // GET  ?session=cs_...  -> état du paiement pour la page de retour du dossier
 // GET  ?reprendre=<id>   -> les choix d'une commande de studioes.fr non payée (lien de l'e-mail « Reprendre ma commande »)
 import { CLE_ENVOI, envoyerSmtp } from "../_partage/smtp.ts";
+import { gabarit } from "../_partage/courriel.ts";
 import Stripe from "npm:stripe@17.7.0";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
@@ -92,11 +93,12 @@ const lienInterne = (dossier: unknown): { libelle: string; lien: string } => dos
 // hors commande en ligne, le montant vient de la page du dossier (souvent chiffrée) : à rapprocher du devis envoyé
 const aVerifier = (dossier: unknown) => dossier && dossier !== "commander" ? ["Montant calculé par la page du dossier : vérifie qu'il correspond au devis envoyé avant de facturer."] : [];
 
-async function courriel(a: { email: string; name?: string }[], sujet: string, titre: string, texte: string[], bouton?: { libelle: string; lien: string }, repondreA?: { email: string; name?: string }) {
+async function courriel(a: { email: string; name?: string }[], sujet: string, titre: string, texte: string[], bouton?: { libelle: string; lien: string }, repondreA?: { email: string; name?: string }, plus?: { suite?: string; lignes?: string[][]; apres?: string[] }) {
   const cle = CLE_ENVOI;
   if (!cle || !a.length) return;
-  const P = "margin:0 0 16px;font:400 16px/1.6 Arial,Helvetica,sans-serif;color:#3D3A36";
-  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titre}</title></head><body style="margin:0;background:#F0EEE9"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F0EEE9"><tr><td align="center" style="padding:32px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px"><tr><td style="padding:0 8px 18px;font:800 20px Arial,Helvetica,sans-serif;color:#141414">Studio ES</td></tr><tr><td style="background:#FFFFFF;border-radius:22px;padding:36px 32px 30px"><h1 style="margin:0 0 18px;font:700 24px/1.2 Arial,Helvetica,sans-serif;color:#141414">${titre}</h1>${texte.map((t) => `<p style="${P}">${t}</p>`).join("")}${bouton ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 8px"><tr><td style="border-radius:999px;background:#141414"><a href="${bouton.lien}" style="display:inline-block;padding:15px 28px;font:700 15px Arial,Helvetica,sans-serif;color:#F0EEE9;text-decoration:none">${bouton.libelle}</a></td></tr></table>` : ""}<p style="margin:24px 0 0;font:400 15px/1.5 Arial,Helvetica,sans-serif;color:#141414">Ewen Soupault<br><span style="color:#6B6560">Studio ES</span></p></td></tr><tr><td style="padding:18px 8px 0;font:400 13px/1.6 Arial,Helvetica,sans-serif;color:#8A847D">Studio ES, photographie et web en Bretagne · <a href="https://studioes.fr" style="color:#8A847D">studioes.fr</a> · <a href="mailto:contact@studioes.fr" style="color:#8A847D">contact@studioes.fr</a></td></tr></table></td></tr></table></body></html>`;
+  // sans adresse de client parmi les destinataires, le message est interne : ni signature ni pied de page
+  const interne = a.every((x) => x.email === (Deno.env.get("ALERTE_EMAIL") ?? "contact@studioes.fr"));
+  const html = gabarit({ marque: "studio", titre, suite: plus?.suite, texte, lignes: plus?.lignes, bouton, apres: plus?.apres, interne });
   await envoyerSmtp({
     method: "POST",
     headers: { "api-key": cle, "content-type": "application/json", accept: "application/json" },
@@ -168,12 +170,13 @@ async function confirmerAcompte(sb: ReturnType<typeof createClient>, sessionId: 
       lienInterne(a.dossier), a.email ? { email: a.email, name: a.nom } : undefined);
     if (a.email) await courriel([{ email: a.email, name: a.nom ?? undefined }],
       `Commande confirmée, devis n° ${a.devis}`,
-      "Votre commande est confirmée",
-      [`Bonjour${a.nom ? " " + net(String(a.nom).split(" ")[0]) : ""},`,
-       `Votre premier paiement de ${euros(m)} pour le devis n° ${net(a.devis)} est bien reçu : la commande est ferme.`,
-       `Les ${eng - 1} mensualités suivantes, de ${euros(mensuel + suivi)}${suivi ? ` (dont ${euros(suivi)} de suivi du site)` : ""}, sont réglées automatiquement par carte chaque mois${finTxt ? `, jusqu'au ${finTxt}` : ""}.${suivi ? ` Ensuite, seul le suivi continue, ${euros(suivi)} par mois, résiliable à tout moment avec un mois de préavis.` : ""} Un reçu vous est envoyé à chaque prélèvement.`,
-       "Je reviens vers vous pour caler le démarrage ; vous pouvez aussi choisir directement un créneau de 30 minutes."],
-      { libelle: "Choisir un créneau", lien: "https://cal.com/studioes/30min" });
+      "Commande confirmée",
+      [`Merci${a.nom ? " " + net(String(a.nom).split(" ")[0]) : ""}. Votre premier paiement est bien reçu, nous réservons votre projet.`],
+      { libelle: "Choisir un créneau", lien: "https://cal.com/studioes/30min" }, undefined,
+      { suite: "on démarre bientôt",
+        lignes: [["Devis", net(a.devis)], ["Reçu", euros(m)], ["Ensuite", `${eng - 1} mensualités de ${euros(mensuel + suivi)}${finTxt ? `, jusqu’au ${finTxt}` : ""}`]],
+        apres: [`Les mensualités se règlent automatiquement par carte${suivi ? `, dont ${euros(suivi)} de suivi du site. Ensuite, seul le suivi continue, résiliable à tout moment avec un mois de préavis` : ""}. Un reçu vous est envoyé à chaque prélèvement.`,
+          "Trente minutes pour caler le démarrage, par téléphone ou en visio."] });
     return a;
   }
 
@@ -187,11 +190,12 @@ async function confirmerAcompte(sb: ReturnType<typeof createClient>, sessionId: 
     lienInterne(a.dossier), a.email ? { email: a.email, name: a.nom } : undefined);
   if (a.email) await courriel([{ email: a.email, name: a.nom ?? undefined }],
     `Acompte bien reçu, devis n° ${a.devis}`,
-    "Votre acompte est bien reçu",
-    [`Bonjour${a.nom ? " " + net(String(a.nom).split(" ")[0]) : ""},`,
-     `Votre acompte de ${euros(m)} pour le devis n° ${net(a.devis)} est bien reçu : la commande est ferme.`,
-     "La facture d'acompte vous parvient sous 24 h. Je reviens vers vous pour caler le démarrage ; vous pouvez aussi choisir directement un créneau de 30 minutes."],
-    { libelle: "Choisir un créneau", lien: "https://cal.com/studioes/30min" });
+    "Commande confirmée",
+    [`Merci${a.nom ? " " + net(String(a.nom).split(" ")[0]) : ""}. Votre acompte est bien reçu, nous réservons votre projet.`],
+    { libelle: "Choisir un créneau", lien: "https://cal.com/studioes/30min" }, undefined,
+    { suite: "on démarre bientôt",
+      lignes: [["Devis", net(a.devis)], ["Acompte", euros(m)]],
+      apres: ["La facture d’acompte vous parvient sous 24 h.", "Trente minutes pour caler le démarrage, par téléphone ou en visio."] });
   return a;
 }
 
@@ -287,7 +291,7 @@ Deno.serve(async (req) => {
       `Acompte par virement : ${structure || nom}`,
       [`Devis n° ${devis} accepté, total ponctuel ${euros(total)}, acompte de ${euros(montant)} à régler par virement.`,
        `Client : ${nom} &lt;${email}&gt;${particulier ? ", particulier" : ""}.`,
-       "À faire sous 24 h : envoyer la facture d'acompte Indy (elle porte le RIB). La commande est ferme à réception du virement."],
+       "À faire sous 24 h : envoyer la facture d'acompte Indy (elle porte le RIB). La commande est confirmée à réception du virement."],
       lienInterne(dossier), email ? { email, name: nom } : undefined);
     return json(req, { ok: true, montant, id: a.id });
   }

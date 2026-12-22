@@ -1,58 +1,91 @@
-// Gabarit commun des e-mails de Fill. Lisible d'abord : texte en 16 px sur fond blanc, contraste franc, une seule
-// colonne de 560 px au plus, des tableaux pour les messageries anciennes. Les repères de la marque : le logo,
-// le filet lavande et corail en tête de carte, les pastilles numérotées des étapes.
+// Gabarit unique des e-mails automatiques de Fill et de Studio ES. Même langage que les deux sites : des feuilles
+// arrondies posées l'une sous l'autre, un grand titre suivi d'une ligne en italique, une carte sombre pour
+// l'information à garder, un seul bouton. Le bandeau et la signature sont des images (outils/mail/images.py) : les
+// messageries en mode sombre recolorent le HTML mais jamais les images. Tout le reste est du vrai texte.
 //
+//   marque     « fill » (par défaut) ou « studio »
+//   etape      Fill : « recue », « confirmee », « relire », « livree » (gardée pour le suivi, le bandeau est le même partout)
 //   titre      titre du message (HTML échappé par l'appelant)
+//   suite      deuxième ligne du titre, en italique (facultatif, HTML échappé)
 //   aperçu     ligne d'aperçu des messageries (facultatif)
 //   texte      paragraphes principaux
-//   encart     { titre?, texte } : l'information à garder sous la main (adresse, date, chiffres), sur fond lavande
+//   lignes     [[libellé, valeur]] : une petite table (HTML échappé)
 //   etapes     [{ titre, texte? }] : une liste numérotée, pour ce qu'il y a à faire dans l'ordre
+//   encart     { titre?, texte } : l'information à garder sous la main (adresse, date, chiffres), sur carte sombre
 //   bouton     { libelle, lien }
-//   apres      paragraphes secondaires, toujours lisibles (15 px, gris foncé)
-export const LOGO = "https://fill.studioes.fr/assets/mail/fill.png";
-const POLICE = "Arial,Helvetica,sans-serif";
-const TITRES = "'Bricolage Grotesque',Arial,Helvetica,sans-serif";
-export const P = `margin:0 0 16px;font:400 16px/1.6 ${POLICE};color:#2E2A27`;
-const P2 = `margin:0 0 14px;font:400 15px/1.6 ${POLICE};color:#4A4540`;
+//   apres      paragraphes secondaires, toujours lisibles
+//   interne    true pour un message adressé à Ewen : ni signature ni pied de page
+//   pied       phrase ajoutée au pied de page (désinscription, raison de l'envoi)
+const POLICE = "'Inter Tight',Arial,Helvetica,sans-serif";
+const TITRES = "'Bricolage Grotesque','Arial Black',Arial,Helvetica,sans-serif";
+const SUITE = "Urbanist,'Avenir Next',Avenir,'Helvetica Neue',Arial,sans-serif";
+const RDV = "https://cal.com/studioes/30min";
 
-const encart = (e) => e ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 22px"><tr><td style="background:#F1ECFF;border-radius:14px;padding:16px 18px">
-        ${e.titre ? `<p style="margin:0 0 4px;font:700 13px/1.4 ${POLICE};letter-spacing:.04em;text-transform:uppercase;color:#5B3F9C">${e.titre}</p>` : ""}
-        <p style="margin:0;font:400 16px/1.55 ${POLICE};color:#1A1A1A">${e.texte}</p>
+const MARQUES = {
+  fill: { nom: "Fill", site: "fill.studioes.fr", images: "https://fill.studioes.fr/assets/mail", polices: "https://fill.studioes.fr/assets/f", fond: "#EDE8DF", feuille: "#FBF9F6", encre: "#1A1A1A", clair: "#F8F5F2", doux: "#E9E1FF", trait: "#D3CBBF", vif: "#B8A4FF", pied: "#5F5953", signe: "Ewen Soupault, Fill, service de communication externalisé. Prendre rendez-vous", role: "Fill, le service de communication externalisé de Studio ES." },
+  studio: { nom: "Studio ES", site: "studioes.fr", images: "https://studioes.fr/images/mail", polices: "https://studioes.fr/f", fond: "#141414", feuille: "#F6F1E7", encre: "#141414", clair: "#F6F1E7", doux: "#E6DECD", trait: "#CFC6B4", vif: "#F6F1E7", pied: "#B5AFA3", signe: "Ewen Soupault, Studio ES, photographie, saisons culturelles, sites et outils. Prendre rendez-vous", role: "Studio ES, photographie, saisons culturelles, sites et outils, en Bretagne." },
+};
+const ETAPES = { recue: "Reçue", confirmee: "Confirmée", relire: "À relire", livree: "Livrée" };
+export const LOGO = "https://fill.studioes.fr/assets/mail/fill.png"; // anciens messages et pages : adresse gardée
+export const P = `margin:0 0 16px;font:400 17px/1.55 ${POLICE};color:#2A2724`;
+const P2 = `margin:0 0 14px;font:400 15px/1.55 ${POLICE};color:#57514B`;
+const T = 'role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
+
+const encart = (e, m) => e ? `<table ${T} style="margin:8px 0 22px"><tr><td bgcolor="${m.encre}" style="background:${m.encre};border-radius:22px;padding:22px 24px">
+        ${e.titre ? `<p style="margin:0 0 6px;font:italic 400 18px/1.3 ${SUITE};letter-spacing:-.02em;color:#C9C3BA">${e.titre}</p>` : ""}
+        <p style="margin:0;font:800 ${/@/.test(nu(e.texte)) ? 18 : 22}px/1.25 ${TITRES};letter-spacing:-.03em;word-break:break-word;color:${m.clair}">${e.texte}</p>
       </td></tr></table>` : "";
 
-const etapes = (l) => l?.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 18px">
+const table = (l, m) => l?.length ? `<table ${T} style="margin:6px 0 24px">
+        ${l.map(([k, v], i) => `<tr><td valign="baseline" width="34%" style="padding:13px 10px 13px 0;${i ? `border-top:1px solid ${m.trait};` : ""}font:italic 400 18px/1.35 ${SUITE};letter-spacing:-.02em;color:#57514B">${k}</td><td valign="baseline" style="padding:13px 0;${i ? `border-top:1px solid ${m.trait};` : ""}font:800 18px/1.3 ${TITRES};letter-spacing:-.03em;color:${m.encre}">${v}</td></tr>`).join("")}
+      </table>` : "";
+
+const etapes = (l, m) => l?.length ? `<table ${T} style="margin:4px 0 16px">
         ${l.map((x, i) => `<tr>
-          <td width="40" valign="top" style="padding:0 0 18px"><div style="width:30px;height:30px;border-radius:15px;background:${i % 2 ? "#FFE1D8" : "#E6DDFF"};color:#1A1A1A;font:700 15px/30px ${POLICE};text-align:center">${i + 1}</div></td>
-          <td valign="top" style="padding:3px 0 18px">
-            <p style="margin:0;font:700 16px/1.45 ${POLICE};color:#1A1A1A">${x.titre}</p>
-            ${x.texte ? `<p style="margin:4px 0 0;font:400 15px/1.6 ${POLICE};color:#4A4540">${x.texte}</p>` : ""}
+          <td width="58" valign="top" style="padding:0 0 22px;font:800 54px/.86 ${TITRES};letter-spacing:-3px;color:${m.encre}">${i + 1}</td>
+          <td valign="top" style="padding:0 0 22px">
+            <p style="margin:0;font:800 20px/1.15 ${TITRES};letter-spacing:-.7px;color:${m.encre}">${x.titre}</p>
+            ${x.texte ? `<p style="margin:5px 0 0;font:400 16px/1.5 ${POLICE};color:#4A453F">${x.texte}</p>` : ""}
           </td></tr>`).join("")}
       </table>` : "";
 
-export const gabarit = (c) => `<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${c.titre}</title>
-<style>@font-face{font-family:'Bricolage Grotesque';font-weight:700;src:url(https://fill.studioes.fr/espace/assets/br-Cre6nC2_.woff2) format('woff2')}a{color:#5B3F9C}</style></head>
-<body style="margin:0;padding:0;background:#F8F5F2">
-<div style="display:none;max-height:0;overflow:hidden;color:#F8F5F2">${c.aperçu ?? c.texte[0] ?? ""}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F8F5F2"><tr><td align="center" style="padding:28px 14px 36px">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-    <tr><td style="padding:0 6px 20px"><a href="https://fill.studioes.fr"><img src="${LOGO}" width="88" height="46" alt="Fill" style="display:block;border:0"></a></td></tr>
-    <tr><td style="background:#FFFFFF;border-radius:22px;overflow:hidden">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="50%" style="height:6px;background:#B8A4FF;font-size:0;line-height:0">&nbsp;</td><td width="50%" style="height:6px;background:#FF8A6B;font-size:0;line-height:0">&nbsp;</td></tr></table>
-      <div style="padding:32px 28px 30px">
-      <h1 style="margin:0 0 18px;font:700 27px/1.2 ${TITRES};letter-spacing:-.4px;color:#1A1A1A">${c.titre}</h1>
-      ${c.texte.map((t) => `<p style="${P}">${t}</p>`).join("\n      ")}
-      ${etapes(c.etapes)}
-      ${encart(c.encart)}
-      ${c.bouton ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 26px"><tr><td style="border-radius:999px;background:#1A1A1A"><a href="${c.bouton.lien}" style="display:inline-block;padding:16px 30px;font:700 16px ${POLICE};color:#F8F5F2;text-decoration:none;border-radius:999px">${c.bouton.libelle}&nbsp;&nbsp;&rarr;</a></td></tr></table>` : ""}
+const nu = (t) => String(t ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+const lettres = (b) => `@font-face{font-family:'Bricolage Grotesque';font-weight:200 800;src:url(${b}/br.woff2) format('woff2')}@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(${b}/it.woff2) format('woff2')}@font-face{font-family:Urbanist;font-style:italic;font-weight:100 900;src:url(${b}/ur-i.woff2) format('woff2')}`;
+
+// espaces insécables : ponctuation, guillemets, nombres et unités (jamais dans une balise ni une adresse)
+const insecables = (h) => h.replace(/>([^<]+)</g, (_, t) => ">" + t.replace(/ ([:;?!»€%])/g, "&nbsp;$1").replace(/« /g, "«&nbsp;").replace(/(\d) (h|heures?|€|unités?|mois|semaines?|jours?|minutes?|créneaux?)(?![a-zà-ÿ])/g, "$1&nbsp;$2") + "<");
+
+export const gabarit = (c) => insecables(message(c));
+const message = (c) => {
+  const m = MARQUES[c.marque === "studio" ? "studio" : "fill"], fill = m === MARQUES.fill;
+  const etape = fill && ETAPES[c.etape] ? c.etape : null;
+  const entete = `${m.images}/entete.png`;
+  const alt = m.nom;
+  // un titre long (nom de demande, de structure) descend d'un cran pour tenir sur un téléphone
+  const n = nu(c.titre).length, taille = n > 46 ? 29 : n > 26 ? 36 : 46;
+  return `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${nu(c.titre)}</title>
+<style>${lettres(m.polices)}a{color:${m.encre}}@media (max-width:480px){.cr{padding:28px 22px 10px!important}}</style></head>
+<body style="margin:0;padding:0;background:${m.fond}">
+<div style="display:none;max-height:0;overflow:hidden;font-size:1px;color:${m.fond}">${nu(c.aperçu ?? c.texte?.[0])}</div>
+<table ${T} bgcolor="${m.fond}" style="background:${m.fond}"><tr><td align="center" style="padding:14px 10px 30px">
+  <table ${T} style="max-width:600px">
+    <tr><td style="padding:0 0 8px;font-size:0;line-height:0"><a href="https://${m.site}" style="text-decoration:none"><img src="${entete}" width="600" alt="${alt}" style="display:block;width:100%;max-width:600px;height:auto;border:0;font:700 20px/1.4 ${POLICE};color:${fill ? m.encre : m.clair}"></a></td></tr>
+    <tr><td class="cr" bgcolor="${m.feuille}" style="background:${m.feuille};border-radius:30px;padding:36px 36px 14px">
+      <h1 style="margin:0 0 22px;font:800 ${taille}px/1.02 ${TITRES};letter-spacing:-.045em;color:${m.encre}">${c.titre}${c.suite ? `<br><span style="font:italic 300 ${Math.min(taille, 38)}px/1.1 ${SUITE};letter-spacing:-.03em">${c.suite}</span>` : ""}</h1>
+      ${(c.texte ?? []).map((t) => `<p style="${P}">${t}</p>`).join("\n      ")}
+      ${table(c.lignes, m)}
+      ${etapes(c.etapes, m)}
+      ${encart(c.encart, m)}
+      ${c.bouton ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 24px"><tr><td bgcolor="${m.encre}" style="border-radius:18px;background:${m.encre}"><a href="${c.bouton.lien}" style="display:inline-block;padding:20px 28px;font:800 19px/1.1 ${TITRES};letter-spacing:-.02em;color:${m.clair};text-decoration:none;border-radius:18px">${c.bouton.libelle}&nbsp;&nbsp;<span style="font-family:Arial,sans-serif;font-weight:400">&rarr;</span></a></td></tr></table>` : ""}
       ${(c.apres ?? []).map((t) => `<p style="${P2}">${t}</p>`).join("\n      ")}
-      <p style="margin:24px 0 0;padding-top:18px;border-top:1px solid #EFEAE4;font:400 16px/1.5 ${POLICE};color:#1A1A1A">Ewen Soupault<br><span style="color:#6B6560;font-size:15px">Fill</span></p>
-      </div>
     </td></tr>
-    <tr><td style="padding:20px 6px 0;font:400 13px/1.6 ${POLICE};color:#7A746D">
-      Fill, la communication externalisée des collectivités et des entreprises, est un service de Studio ES.<br>
-      <a href="mailto:contact@studioes.fr" style="color:#7A746D">contact@studioes.fr</a> · 06 51 22 21 07 · <a href="https://fill.studioes.fr" style="color:#7A746D">fill.studioes.fr</a>
-    </td></tr>
+    ${c.interne ? "" : `<tr><td style="padding:8px 0 0;font-size:0;line-height:0"><a href="${RDV}" style="text-decoration:none"><img src="${m.images}/sig.png" width="600" alt="${m.signe}" style="display:block;width:100%;max-width:600px;height:auto;border:0;font:400 15px/1.5 ${POLICE};color:${fill ? m.encre : m.clair}"></a></td></tr>
+    <tr><td style="padding:18px 16px 0;font:400 13px/1.6 ${POLICE};color:${m.pied}">
+      ${m.role} <a href="https://${m.site}" style="color:${m.pied};text-decoration:none">${m.site}</a><br>
+      <a href="mailto:contact@studioes.fr" style="color:${m.pied};text-decoration:none">contact@studioes.fr</a> · <a href="tel:+33651222107" style="color:${m.pied};text-decoration:none">06 51 22 21 07</a>${c.pied ? `<br>${c.pied}` : ""}
+    </td></tr>`}
   </table>
 </td></tr></table>
 </body></html>`;
+};
