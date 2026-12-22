@@ -23,7 +23,7 @@ post: 2027-01-12-guide-accessible                 (identifiant du post dans publ
 dossier_post: guide-accessible                    (dossier des pages du post dans assets/reseaux/)
 couverture: p01.jpg
 couverture_alt: …
-description: …                                    (150 à 170 signes : balise description et cartes)
+description: …                                    (140 à 160 signes : balise description et cartes)
 chapo: …                                          (le chapeau, 3 à 4 phrases)
 ---
 ```
@@ -62,7 +62,7 @@ toutes les ressources. Le texte reste dans la page pour le référencement.
 - Ton humain et sobre, descriptif et concret, sans superlatif ni promesse. Vouvoiement, « nous » pour Fill.
 - Jamais de tiret long ni de demi-cadratin : « : », parenthèses, ou « à » dans les fourchettes.
 - Aucun chiffre inventé : un fait daté ou réglementaire se vérifie sur une source officielle.
-- Aucun cas réel identifiable issu de Moëlan-sur-Mer : les exemples sont fictifs ou anonymisés.
+- Aucun cas réel identifiable : les exemples sont fictifs.
 - Fill n'apparaît pas dans le corps (l'appel de fin est ajouté par le gabarit), sauf quand un prix sert d'exemple chiffré.
 - Images (anciens articles) : les pages du post, choisies pour ce qu'elles expliquent (jamais la dernière page logo), avec un texte
   alternatif qui dit ce que l'image apporte et une légende courte.
