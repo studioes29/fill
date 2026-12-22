@@ -176,51 +176,30 @@ function mailBilan(row: Record<string, any>) {
   const lien = PAGE + "?d=" + r.id;
   const cs = (r.constats ?? []) as Constat[];
   const comptes = cs.filter((c) => c.etat !== "neutre").length || cs.length, aJour = cs.filter((c) => c.etat === "ok").length;
-  const P = "margin:0 0 6px;font:400 15px/1.55 Arial,Helvetica,sans-serif;color:#2E2A27";
-  const canaux = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px">${cs.map((c) => `<tr><td style="padding:12px 0;border-top:1px solid #EFEAE4">
-      <p style="margin:0 0 4px;font:700 16px/1.4 Arial,Helvetica,sans-serif;color:#1A1A1A"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${PUCE[c.etat]};margin-right:8px"></span>${esc(c.titre)} <span style="font-weight:400;color:#6B6560">· ${ETATS[c.etat]}</span></p>
-      <p style="${P}">${esc(c.texte)}${c.source ? ` <a href="${esc(c.source)}" style="color:#5B3FA0">Voir la page</a>` : ""}</p></td></tr>`).join("")}</table>`;
+  const prio = (r.priorites ?? []) as { titre: string; texte: string }[];
+  const fin = (t: string, clair = false) => `<span style="font:400 15px/1.5 'Inter Tight',Arial,sans-serif;letter-spacing:0;color:${clair ? "#E9E4DE" : "#4A453F"}">${t}</span>`;
   const html = gabarit({
-    titre: `Le bilan de communication de ${esc(nom)}`,
+    titre: "Votre bilan", suite: esc(nom), bonjour: "",
     aperçu: `${aJour} canaux sur ${comptes} à jour. Vos priorités et la formule proposée.`,
     texte: [
-      `Voici le bilan demandé sur fill.studioes.fr. Il porte sur ce que voient vos visiteurs : le site (${esc(String(r.url ?? r.site).replace(/^https?:\/\//, "").replace(/\/$/, ""))}) et vos réponses sur les réseaux et la lettre d’information.`,
-      `<b>${aJour} canal${aJour > 1 ? "aux" : ""} sur ${comptes} à jour.</b>`,
+      `Merci d’avoir pris le temps de faire le point. Voici ce que voient vos visiteurs, d’après votre site (${esc(String(r.url ?? r.site).replace(/^https?:\/\//, "").replace(/\/$/, ""))}) et vos réponses sur les réseaux et la lettre d’information.`,
+      `<b>${aJour} ${aJour > 1 ? "canaux" : "canal"} sur ${comptes} à jour.</b>${prio.length ? ` Et ${prio.length > 1 ? `${prio.length} priorités` : "une priorité"} pour la suite.` : ""}`,
     ],
-    etapes: [],
-    encart: null,
-    bouton: null,
-    apres: [],
+    lignes: cs.map((c) => [`<span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${PUCE[c.etat]};margin-right:8px"></span>${ETATS[c.etat]}`, `${esc(c.titre)}<br>${fin(`${esc(c.texte)}${c.source ? ` <a href="${esc(c.source)}">Voir la page</a>` : ""}`)}`]),
+    etapes: prio.map((x) => ({ titre: esc(x.titre), texte: esc(x.texte) })),
+    encart: { titre: "Notre proposition", texte: `${o.nom}<br>${fin(`<b>${o.prix}</b><br>${esc(r.formule.raison)}<br><br>Par exemple, un mois avec Fill : ${o.mois}.${r.rattrapage ? " Le premier mois peut être consacré au rattrapage du site : actualités, agenda, page d’accueil." : ""}<br><br>${r.formule.id === "relais" ? "Sans abonnement, démarrage sous 24 h après l’accord." : "Premier mois sans engagement, puis 6 mois."} TVA non applicable, art. 293 B du CGI.`, true)}` },
+    bouton: { libelle: "En parler trente minutes", lien: RDV },
+    apres: [
+      "On regarde ensemble ce que vous publiez déjà, puis on voit ce que Fill peut prendre en charge. Vous pouvez aussi répondre simplement à ce message.",
+      `Vous êtes décidé ? <a href="${OUVRIR}">Ouvrez votre espace Fill</a>. Le bilan reste <a href="${lien}">consultable en ligne</a> pendant 60 jours.`,
+    ],
+    pied: "Vous recevez ce message parce que ce bilan a été demandé sur fill.studioes.fr avec cette adresse. Aucun autre envoi automatique ne suivra.",
   });
-  // corps détaillé : canaux, priorités, proposition
-  const prio = (r.priorites ?? []) as { titre: string; texte: string }[];
-  const corps = `
-      ${canaux}
-      <h2 style="margin:6px 0 12px;font:700 21px/1.25 'Bricolage Grotesque',Arial,Helvetica,sans-serif;color:#1A1A1A">Vos ${prio.length > 1 ? prio.length + " priorités" : "priorité"}</h2>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px">${prio.map((x, i) => `<tr>
-        <td width="40" valign="top" style="padding:0 0 16px"><div style="width:30px;height:30px;border-radius:15px;background:${i % 2 ? "#FFE1D8" : "#E6DDFF"};color:#1A1A1A;font:700 15px/30px Arial,Helvetica,sans-serif;text-align:center">${i + 1}</div></td>
-        <td valign="top" style="padding:3px 0 16px"><p style="margin:0;font:700 16px/1.45 Arial,Helvetica,sans-serif;color:#1A1A1A">${esc(x.titre)}</p><p style="margin:4px 0 0;font:400 15px/1.6 Arial,Helvetica,sans-serif;color:#4A4540">${esc(x.texte)}</p></td></tr>`).join("")}</table>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 22px"><tr><td style="background:#1A1A1A;border-radius:18px;padding:22px 22px 20px">
-        <p style="margin:0 0 4px;font:400 14px/1.4 Arial,Helvetica,sans-serif;color:#CFC9C2">Notre proposition</p>
-        <p style="margin:0 0 4px;font:700 26px/1.15 'Bricolage Grotesque',Arial,Helvetica,sans-serif;color:#F8F5F2">${o.nom}</p>
-        <p style="margin:0 0 14px;font:700 16px/1.4 Arial,Helvetica,sans-serif;color:#F8F5F2">${o.prix}</p>
-        <p style="margin:0 0 10px;font:400 15px/1.6 Arial,Helvetica,sans-serif;color:#E9E4DE">${esc(r.formule.raison)}</p>
-        <p style="margin:0 0 10px;font:400 15px/1.6 Arial,Helvetica,sans-serif;color:#E9E4DE">Par exemple, un mois avec Fill : ${o.mois}.${r.rattrapage ? " Le premier mois peut être consacré au rattrapage du site : actualités, agenda, page d’accueil." : ""}</p>
-        <p style="margin:0;font:400 14px/1.6 Arial,Helvetica,sans-serif;color:#CFC9C2">${r.formule.id === "relais" ? "Sans abonnement, démarrage sous 24 h après l’accord." : "Premier mois sans engagement, puis 6 mois."} TVA non applicable, art. 293 B du CGI.</p>
-      </td></tr></table>
-      <p style="margin:0 0 16px;font:400 16px/1.6 Arial,Helvetica,sans-serif;color:#2E2A27">Pour démarrer, il suffit de répondre à ce mail ou de choisir un créneau de 30 minutes : nous regardons ensemble ce que vous publiez déjà, puis Fill prend le relais dès la semaine suivante.</p>
-      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 12px"><tr><td style="border-radius:999px;background:#1A1A1A"><a href="${RDV}" style="display:inline-block;padding:16px 30px;font:700 16px Arial,Helvetica,sans-serif;color:#F8F5F2;text-decoration:none;border-radius:999px">Choisir un créneau&nbsp;&nbsp;&rarr;</a></td></tr></table>
-      <p style="margin:0 0 6px;font:400 15px/1.6 Arial,Helvetica,sans-serif;color:#4A4540">Ou <a href="${OUVRIR}">ouvrir votre espace Fill</a> directement. Le bilan reste consultable en ligne pendant 60 jours : <a href="${lien}">voir le bilan</a>.</p>
-      <p style="margin:14px 0 0;font:400 13px/1.6 Arial,Helvetica,sans-serif;color:#7A746D">Vous recevez ce message parce que ce bilan a été demandé sur fill.studioes.fr avec cette adresse. Aucun autre envoi automatique ne suivra.</p>`;
-  // insertion du corps juste avant la signature du gabarit
-  const sig = '<p style="margin:24px 0 0;padding-top:18px';
-  const i = html.indexOf(sig);
-  const final = i > 0 ? html.slice(0, i) + corps + html.slice(i) : html;
   const texte = [`Le bilan de communication de ${nom}`, `${aJour} canaux sur ${comptes} à jour.`, "",
     ...cs.map((c) => `${c.titre} (${ETATS[c.etat]}) : ${c.texte}`), "", "Vos priorités :", ...prio.map((x, k) => `${k + 1}. ${x.titre} : ${x.texte}`), "",
     `Notre proposition : ${o.nom}, ${o.prix}. ${r.formule.raison}`, `Par exemple, un mois avec Fill : ${o.mois}.`, "",
     `Choisir un créneau : ${RDV}`, `Ouvrir votre espace : ${OUVRIR}`, `Le bilan en ligne : ${lien}`].join("\n");
-  return { html: final, texte, sujet: `Le bilan de communication de ${nom}` };
+  return { html, texte, sujet: `Le bilan de communication de ${nom}` };
 }
 
 /* ---------- service ---------- */

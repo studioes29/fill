@@ -59,7 +59,7 @@ export const traiter = async (item, d) => {
   const repondre = async (essai, sujet, t, lien) => {
     const parti = await d.envoyer({
       a: [{ email: mail.de, ...(mail.nom ? { name: mail.nom } : {}) }], essai, enReponseA, sujet,
-      titre: t.titre, texte: t.texte, apres: t.apres, bouton: t.bouton && lien ? { libelle: t.bouton, lien } : null,
+      titre: t.titre, suite: t.suite, texte: t.texte, apres: t.apres, bouton: t.bouton && lien ? { libelle: t.bouton, lien } : null,
     }).catch(() => false);
     if (parti) await d.rpc("mail_repondu", { p_mail: r.mail }).catch(() => null);
     return parti;

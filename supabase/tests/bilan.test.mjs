@@ -715,9 +715,9 @@ await test('mail mensuel : trois chiffres, le lien du bilan, une ligne et un lie
   assert.equal(m.sujet, 'Votre mois avec Fill : du 12 octobre au 11 novembre 2026');
   assert.equal(m.titre, 'Votre mois avec Fill');
   assert.deepEqual(m.bouton, { libelle: 'Voir le bilan', lien: 'https://fill.studioes.fr/espace/bilan/#j=abc' });
-  const html = [...m.texte, ...m.apres].join('\n');
+  const html = [m.aperçu, ...m.texte, ...m.apres].join('\n');
   assert.deepEqual(R.troisChiffres(donnees()).map((c) => `${c.valeur} ${c.libelle}`), ['3 demandes livrées', '11 unités utilisées sur 12', '1 sur 2 livrées à la date annoncée']);
-  for (const c of R.troisChiffres(donnees())) assert.ok(html.includes(`>${c.valeur}</span>&nbsp; ${c.libelle}`), c.libelle);
+  assert.deepEqual(m.lignes, R.troisChiffres(donnees()).map((c) => [c.libelle[0].toUpperCase() + c.libelle.slice(1), c.valeur]));
   assert.equal((html.match(/Lancer cette demande/g) ?? []).length, 3);
   assert.ok(html.includes('href="https://fill.studioes.fr/espace/#nouvelle?titre=Lettre%20de%20fin%20d%E2%80%99ann%C3%A9e&amp;parution=2026-11-22&amp;qte=news:1"'));
   assert.ok(html.includes('3 sujets tiennent dans vos 11 unités disponibles, dont 1 reportée à utiliser avant le 11 décembre.'));
@@ -881,7 +881,7 @@ await test('fonction, validation dans Hors-champ : aucun mail de relecture ; l�
   assert.deepEqual(r, { statut: 200, d: { envoye: true, a: 'Yann Le Gall' } });
   assert.deepEqual(mails.map((m) => [m.a, m.sujet]), [['yann@exemple.fr', 'Votre mois avec Fill : du 12 octobre au 11 novembre 2026']]);
   const html = mails[0].html;
-  assert.ok(html.includes('>3</span>&nbsp; demandes livrées') && html.includes('>11</span>&nbsp; unités utilisées sur 12') && html.includes('>1 sur 2</span>&nbsp; livrées à la date annoncée'));
+  for (const [k, v] of [['Demandes livrées', '3'], ['Unités utilisées sur 12', '11'], ['Livrées à la date annoncée', '1 sur 2']]) assert.match(html, new RegExp(`>${k}</td><td[^>]*>${v}</td>`));
   assert.equal((html.match(/Lancer cette demande/g) ?? []).length, 2, 'la suggestion retirée n’est pas dans le mail');
   assert.equal(/undefined|null|NaN|—|–/.test(html.replace(/<[^>]+>/g, ' ')), false);
   const jp = jetonDe(html, 'j');

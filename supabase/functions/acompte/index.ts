@@ -8,7 +8,7 @@
 // GET  ?session=cs_...  -> état du paiement pour la page de retour du dossier
 // GET  ?reprendre=<id>   -> les choix d'une commande de studioes.fr non payée (lien de l'e-mail « Reprendre ma commande »)
 import { CLE_ENVOI, envoyerSmtp } from "../_partage/smtp.ts";
-import { gabarit } from "../_partage/courriel.ts";
+import { gabarit, prenomDe } from "../_partage/courriel.ts";
 import Stripe from "npm:stripe@17.7.0";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
@@ -98,7 +98,7 @@ async function courriel(a: { email: string; name?: string }[], sujet: string, ti
   if (!cle || !a.length) return;
   // sans adresse de client parmi les destinataires, le message est interne : ni signature ni pied de page
   const interne = a.every((x) => x.email === (Deno.env.get("ALERTE_EMAIL") ?? "contact@studioes.fr"));
-  const html = gabarit({ marque: "studio", titre, suite: plus?.suite, texte, lignes: plus?.lignes, bouton, apres: plus?.apres, interne });
+  const html = gabarit({ marque: "studio", titre, suite: plus?.suite, texte, lignes: plus?.lignes, bouton, apres: plus?.apres, interne, bonjour: interne ? null : prenomDe(a[0]?.name) });
   await envoyerSmtp({
     method: "POST",
     headers: { "api-key": cle, "content-type": "application/json", accept: "application/json" },
@@ -170,13 +170,13 @@ async function confirmerAcompte(sb: ReturnType<typeof createClient>, sessionId: 
       lienInterne(a.dossier), a.email ? { email: a.email, name: a.nom } : undefined);
     if (a.email) await courriel([{ email: a.email, name: a.nom ?? undefined }],
       `Commande confirmée, devis n° ${a.devis}`,
-      "Commande confirmée",
-      [`Merci${a.nom ? " " + net(String(a.nom).split(" ")[0]) : ""}. Votre premier paiement est bien reçu, nous réservons votre projet.`],
+      "C’est parti",
+      ["Merci pour votre confiance. Votre premier paiement est bien arrivé et votre commande est ferme : je m’y mets."],
       { libelle: "Choisir un créneau", lien: "https://cal.com/studioes/30min" }, undefined,
-      { suite: "on démarre bientôt",
+      { suite: a.nom && prenomDe(a.nom) ? `merci, ${prenomDe(a.nom)}` : "merci",
         lignes: [["Devis", net(a.devis)], ["Reçu", euros(m)], ["Ensuite", `${eng - 1} mensualités de ${euros(mensuel + suivi)}${finTxt ? `, jusqu’au ${finTxt}` : ""}`]],
         apres: [`Les mensualités se règlent automatiquement par carte${suivi ? `, dont ${euros(suivi)} de suivi du site. Ensuite, seul le suivi continue, résiliable à tout moment avec un mois de préavis` : ""}. Un reçu vous est envoyé à chaque prélèvement.`,
-          "Trente minutes pour caler le démarrage, par téléphone ou en visio."] });
+          "On cale le démarrage ensemble ? Trente minutes au téléphone suffisent, au moment qui vous va."] });
     return a;
   }
 
@@ -190,12 +190,12 @@ async function confirmerAcompte(sb: ReturnType<typeof createClient>, sessionId: 
     lienInterne(a.dossier), a.email ? { email: a.email, name: a.nom } : undefined);
   if (a.email) await courriel([{ email: a.email, name: a.nom ?? undefined }],
     `Acompte bien reçu, devis n° ${a.devis}`,
-    "Commande confirmée",
-    [`Merci${a.nom ? " " + net(String(a.nom).split(" ")[0]) : ""}. Votre acompte est bien reçu, nous réservons votre projet.`],
+    "C’est parti",
+    ["Merci pour votre confiance. Votre acompte est bien arrivé et votre commande est ferme : je m’y mets."],
     { libelle: "Choisir un créneau", lien: "https://cal.com/studioes/30min" }, undefined,
-    { suite: "on démarre bientôt",
+    { suite: a.nom && prenomDe(a.nom) ? `merci, ${prenomDe(a.nom)}` : "merci",
       lignes: [["Devis", net(a.devis)], ["Acompte", euros(m)]],
-      apres: ["La facture d’acompte vous parvient sous 24 h.", "Trente minutes pour caler le démarrage, par téléphone ou en visio."] });
+      apres: ["La facture d’acompte vous parvient sous 24 h.", "On cale le démarrage ensemble ? Trente minutes au téléphone suffisent, au moment qui vous va."] });
   return a;
 }
 
