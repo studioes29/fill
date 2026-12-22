@@ -76,7 +76,7 @@ function pas(t){if(!vis.v){run=false;return}let dt=Math.min(.034,(t-tp)/1000||.0
 fil.k=26;fil.a=9.2;
 fil.reveil=()=>{if(calme){fil.off=fil.cib;for(const p of pcs){p.x=place(p);if(p.c!==cible)habille(p)}repos();dess();return}som=0;if(!run){run=true;tp=performance.now();requestAnimationFrame(pas)}};
 vis.r=()=>fil.reveil();
-mesure();
+mesure();{let h0=be.offsetHeight;new ResizeObserver(()=>{if(Math.abs(be.offsetHeight-h0)>4){h0=be.offsetHeight;fil.mesure?.()}}).observe(be)}
 /* arrivée : le fil se tend de gauche à droite, puis les supports arrivent portés par lui */
 if(!calme){trace=0;lay.style.visibility='hidden';dess();const tt=performance.now()+60;const tr_=t=>{trace=io(cl((t-tt)/850));if(!fil.pret)dess();if(trace<1)requestAnimationFrame(tr_)};requestAnimationFrame(tr_);
   /* on arrive par la droite, sans jamais faire réapparaître un support par la gauche */
@@ -111,13 +111,13 @@ const POSE={c:[[5,58.6,52,.21,.33],[62,58,33,.28,.41],[51.8,91.4,21,.35,.465],[7
 function pose(){const k=cible,af=$(`.af[data-pour=${k}]`),dc=$$(`.dc[data-pour=${k}] img`),bu=$(`.bu[data-pour=${k}]`),ml=$(`.ml[data-pour=${k}]`);
   const R=st.getBoundingClientRect(),zr=z.getBoundingClientRect(),A={x:zr.left-R.left,y:zr.top-R.top,w:zr.width,h:zr.height},pt=vw<=900;
   let h=A.h,w=h/1.414;if(w>A.w){w=A.w;h=w*1.414}af.style.width=w+'px';
-  const aff={x:A.x+(pt?(A.w-w)/2:A.w-w),y:A.y+(A.h-h)/2,w,h};
+  const aff={x:A.x+(pt?(A.w-w)/2:A.w-w),y:pt?A.y:A.y+(A.h-h)/2,w,h};
   /* planche justifiée : affiche et story en haut, bandeau et publication dessous */
   const g=pt?10:16,ra=1/1.414,rs=.5625,rb=2.5,rc=.8;let h1=Math.min((A.h-g)/(1+(ra+rs)/(rb+rc)),(A.w-g)/(ra+rs));const W1=(ra+rs)*h1+g,h2=(W1-g)/(rb+rc),Ht=h1+g+h2,x0=A.x+(pt?(A.w-W1)/2:A.w-W1),y0=A.y+(A.h-Ht)*(pt?.25:.5);
   const pl=[{x:x0,y:y0,w:ra*h1},{x:x0+ra*h1+g,y:y0,w:rs*h1},{x:x0,y:y0+h1+g,w:rb*h2},{x:x0+rb*h2+g,y:y0+h1+g,w:rc*h2}];
   dc.forEach((im,i)=>im.style.width=pl[i+1].w+'px');
-  mls.style.transform='';const mk=$$('mark',ml);vols.textContent='';
-  const fl=mk.map((m,i)=>{const r=m.getClientRects()[0],q=POSE[k][i],v=document.createElement('span');v.className='vl';v.textContent=m.textContent;vols.append(v);return{m,v,w:v.offsetWidth,h:v.offsetHeight,x:Math.min(r.left-R.left-3,vw-v.offsetWidth-14),y:r.top-R.top-1,q}});
+  mls.style.transform='';const colY=mls.getBoundingClientRect().top-R.top+14;let cum=0;const mk=$$('mark',ml);vols.textContent='';
+  const fl=mk.map((m,i)=>{const r=m.getClientRects()[0],q=POSE[k][i],v=document.createElement('span');v.className='vl';v.textContent=m.textContent;vols.append(v);const o={m,v,w:v.offsetWidth,h:v.offsetHeight,x:r.left-R.left-3,y:r.top-R.top-1,q};if(pt){o.sx=A.x+(i%2?22:4);o.sy=colY+cum;cum+=o.h+11}return o});
   L={k,af,dc,bu,ml,A,aff,pl,fl,pt,z:{x:A.x,y:A.y},cc:$$('[data-an]',af).map(e=>({e,an:e.dataset.an,a:+e.dataset.a,b:+e.dataset.b})),hr:$('.hr',af),cn:$('.cn path',af),afs:$('.afs')};
   dessine()}
 function dessine(){if(!L||calme)return;const{aff,pl,pt,A}=L;
@@ -128,14 +128,14 @@ function dessine(){if(!L||calme)return;const{aff,pl,pt,A}=L;
   L.fl.forEach((f,i)=>{f.m.style.setProperty('--s',seg(p,.03+i*.018,.05+i*.018));
     const q=f.q,dec=seg(p,.095+i*.006,.12+i*.006),t=seg(p,q[3],q[4]),e=io(t),X=aff.x+aff.w*q[0]/100,Y=aff.y+aff.h*q[1]/100,sc=aff.w*q[2]/100/f.w;
     const lev=dec*(1-e),arc=Math.sin(Math.PI*e);const ox=pt&&s>0?0:0;
-    const x=mix(f.x,X,e)+ox,y=mix(f.y,Y,e)-lev*6-arc*34,k=mix(1,sc,e);
+    const ra=io(seg(p,.105+i*.006,.16+i*.006)),fx0=pt?mix(f.x,f.sx,ra):f.x,fy0=pt?mix(f.y,f.sy,ra):f.y;const x=mix(fx0,X,e)+ox,y=mix(fy0,Y,e)-lev*6-arc*(pt?18:34),k=mix(1,sc,e);
     f.v.style.transform=`translate(${x}px,${y}px) scale(${k}) rotate(${lev*(i%2?1.6:-1.8)*(1-arc)+arc*(i%2?-4:4)}deg)`;
     f.v.style.opacity=dec>0?(1-seg(t,.72,.94)):0;f.m.style.opacity=dec>0&&!pt?.28:1});
   /* l'affiche arrive en feuille blanche, les encres passent l'une après l'autre */
   const m=out(seg(p,.12,.2));const zo=io(seg(p,.585,.635))*(1-io(seg(p,.715,.765)));const pf=io(seg(p,.79,.86));
-  const cx=(L.k==='c'?.566:.80),cy=(L.k==='c'?.931:.862),Z=pt?2.7:2.5;
+  const cx=(L.k==='c'?.566:.80),cy=(L.k==='c'?.931:.862),Z=pt?1.7:2.5;
   let x=mix(aff.x,pl[0].x,pf),y=mix(aff.y,pl[0].y,pf)+(1-m)*(pt?vh-aff.y-Math.min(150,vh*.17):aff.h*.4),k=mix(1,pl[0].w/aff.w,pf);
-  let fy_=Math.max(A.y+A.h*(pt?.6:.7),A.y+A.h-aff.h*Z*(1-cy));if(zo){const kz=mix(1,Z,zo),fx=Math.max(A.x+A.w*.5,A.x+A.w-aff.w*Z*(1-cx)),fy=Math.max(A.y+A.h*(pt?.6:.7),A.y+A.h-aff.h*Z*(1-cy));const px=aff.x+aff.w*cx,py=aff.y+aff.h*cy;x=mix(px,fx,zo)-aff.w*cx*kz;y=mix(py,fy,zo)-aff.h*cy*kz;k=kz}
+  let fy_=pt?A.y+aff.h-aff.h*(1-cy)*Z-8:Math.max(A.y+A.h*.7,A.y+A.h-aff.h*Z*(1-cy));if(zo){const kz=mix(1,Z,zo),fx=Math.max(A.x+A.w*.5,A.x+A.w-aff.w*Z*(1-cx)),fy=fy_;const px=aff.x+aff.w*cx,py=aff.y+aff.h*cy;x=mix(px,fx,zo)-aff.w*cx*kz;y=mix(py,fy,zo)-aff.h*cy*kz;k=kz}
   L.af.style.transform=`translate(${x-L.z.x}px,${y-L.z.y}px) scale(${k}) rotate(${(1-m)*(pt?3:2)}deg)`;L.af.style.willChange=zo>.97?'auto':'transform';L.af.style.setProperty('--o',1-seg(zo,0,.4));L.afs.style.clipPath=zo>0?`inset(0 0 ${Math.max(0,A.y+A.h-y-aff.h*k).toFixed(1)}px 0 round ${Math.round(30*seg(zo,0,.5))}px)`:'';
   for(const c of L.cc){const t=seg(p,c.a,c.b),e=out(t),y_=c.e.style;
     if(c.an==='rouge'||c.an==='marine'){const d=c.an==='rouge'?-1:1;y_.opacity=cl(t*3);y_.clipPath=`inset(0 0 ${(1-t)*100}% 0)`;const u=1-out(seg(p,c.a+.02,.47));y_.transform=`translate(${d*u*1.5}%,${u*.9}%)`}
@@ -147,7 +147,7 @@ function dessine(){if(!L||calme)return;const{aff,pl,pt,A}=L;
     else if(c.an==='tampon'){y_.opacity=cl(t*4);y_.transform=`scale(${1+.9*(1-e)}) rotate(${(1-e)*-24}deg)`}
     else y_.opacity=t}
   /* la correction : un mot, un trait, l'heure change */
-  const co=out(seg(p,.605,.635)),cf=seg(p,.74,.765);L.bu.style.opacity=co*(1-cf);{const bw=L.bu.offsetWidth,bx=A.x+A.w-bw-(pt?14:28),by=fy_-L.bu.offsetHeight-(L.k==='c'?(pt?30:44):(pt?44:74));L.bu.style.transform=`translate(${bx}px,${by-(1-co)*20}px) scale(${.9+.1*co})`}
+  const co=out(seg(p,.605,.635)),cf=seg(p,.74,.765);L.bu.style.opacity=co*(1-cf);{const bw=L.bu.offsetWidth,bx=A.x+A.w-bw-(pt?14:28),by=fy_-L.bu.offsetHeight-(pt?34:L.k==='c'?44:74);L.bu.style.transform=`translate(${bx}px,${by-(1-co)*20}px) scale(${.9+.1*co})`}
   L.cn.style.strokeDashoffset=1.02*(1-io(seg(p,.64,.668)));L.cn.parentNode.style.opacity=1-seg(p,.70,.72);
   const ch=io(seg(p,.675,.695));L.hr.firstChild.style.cssText=`opacity:${1-ch};transform:translateY(${-ch*60}%)`;L.hr.lastChild.style.cssText=`opacity:${ch};transform:translateY(${(1-ch)*60}%)`;
   /* les déclinaisons sortent de derrière l'affiche */
@@ -240,7 +240,7 @@ f.addEventListener('submit',async e=>{e.preventDefault();er.hidden=true;const ko
 redige();document.fonts?.ready.then(taille);addEventListener('resize',taille)}
 if(!calme){const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vu');o.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'});$$('.qu-h h2,.mo-h h2,.mo-h p,.fs-h,.fos,.ms-fin,.rl-t,.fi-t,.fm,.ap0').forEach(e=>{e.classList.add('ap');o.observe(e)})}
 
-$$('.fo-v').forEach(b=>b.addEventListener('click',()=>{const o=b.closest('.fos').classList.toggle('dv');$$('.fo-v').forEach(x=>{x.setAttribute('aria-expanded',o);x.textContent=o?'Moins de détail':'Délais et suivi'})}));
+$$('.fo-v').forEach(b=>b.addEventListener('click',()=>{const o=b.closest('.fos').classList.toggle('dv');$$('.fo-v').forEach(x=>{x.setAttribute('aria-expanded',o)})}));
 /* la formule choisie suit jusqu'à la demande */
 document.addEventListener('click',e=>{const a=e.target.closest('a[href*="?formule="]');if(!a)return;const f=new URL(a.href).searchParams.get('formule');try{const s=JSON.parse(localStorage.getItem('fil.v1')||'{}')||{};s.selection={src:'formule',formule:f,quand:Date.now()};s.maj=Date.now();localStorage.setItem('fil.v1',JSON.stringify(s))}catch(_){}compteur('formule-'+f)});
 /* ---------------------------------------------------------------- le fil relie des éléments au défilement (calendrier, messages) */
@@ -250,7 +250,8 @@ const coutures=[];function couture(z,its,pts){const sv=document.createElementNS(
   const but=()=>{const r=z.getBoundingClientRect();return cl((vh*.78-r.top)/(r.height*.96))};
   const pas=()=>{const b=but();p+=(b-p)*.1;if(Math.abs(b-p)<.001)p=b;rend();if(p!==b)requestAnimationFrame(pas);else run=false},go=()=>{if(calme||run||!z.offsetWidth)return;run=true;requestAnimationFrame(pas)};
   if(calme)p=1;addEventListener('scroll',go,{passive:true});const o={mesure(){mesure();go()}};coutures.push(o);o.mesure();return o}
-$$('.cl').forEach(z=>{const g=$('.cl-g',z),its=$$('.vo',g);couture(g,its,R=>{const Q=its.map(e=>{const c=e.closest('.cl-j').getBoundingClientRect();return[c.left-R.left+c.width/2,c.top-R.top+c.height/2]}),o=[[-60,Q[0][1]-40]];Q.forEach((q,i)=>{const a=Q[i-1];if(a&&q[1]-a[1]>30){const y=[...$$('.cl-b',g)].map(e=>e.getBoundingClientRect()).map(r=>r.top-R.top+r.height/2).filter(v=>v<q[1]).pop(),X=R.width+(R.width<700?16:44),k=(y-a[1])*.55,m=(q[1]-y)*.55;o.push([q[0],q[1],{raw:`C${a[0]+(X-a[0])*.8} ${a[1]} ${X} ${a[1]+4} ${X} ${a[1]+k}S${X-10} ${y} ${X-60} ${y}L${44} ${y}C${-X+R.width} ${y} ${-X+R.width-6} ${y+m} ${-X+R.width} ${q[1]-m*.3}S${q[0]*.3} ${q[1]} ${q[0]} ${q[1]}`}])}else o.push(q)});return o})});
+$$('.cl-g').forEach(z=>{const l=$$('.vo',z);if(calme)l.forEach(e=>e.classList.add('la'));else{const o=new IntersectionObserver(q=>q.filter(x=>x.isIntersecting).forEach((x,i)=>{o.unobserve(x.target);setTimeout(()=>x.target.classList.add('la'),i*110)}),{rootMargin:'0px 0px -12% 0px'});l.forEach(e=>o.observe(e))}});
+$$('.df').forEach(d=>$$('.pu button',d).forEach(b=>b.addEventListener('click',()=>{d.dataset.f=b.dataset.k;$$('.pu button',d).forEach(x=>x.setAttribute('aria-pressed',x===b))})));
 if($('.mas')){const z=$('.mas'),its=$$('.ma,.ma-z',z);couture(z,its,R=>its.map((e,i)=>{const c=e.getBoundingClientRect(),y=c.top-R.top+c.height/2,x=i%4===0||i===3?c.left-R.left+c.width*.5:c.left-R.left+c.width*.5;if(!i)return[x,y,0,1];const a=its[i-1].getBoundingClientRect(),ax=a.left-R.left+a.width*.5,ay=a.top-R.top+a.height/2,s=i%2?1:-1;return[x,y,[ax+s*R.width*.85,ay+30,x-s*R.width*.85,y-30]]}))}
 document.fonts?.ready.then(()=>coutures.forEach(c=>c.mesure()));addEventListener('load',()=>coutures.forEach(c=>c.mesure()));addEventListener('cible',()=>coutures.forEach(c=>c.mesure()));{let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>coutures.forEach(c=>c.mesure()),160)})}
 if($('.se')){const e=$('.se');if(calme)e.classList.add('vu');else{const o=new IntersectionObserver(q=>{if(q[0].isIntersecting){o.disconnect();e.classList.add('vu')}},{threshold:.25});o.observe(e)}}
@@ -262,7 +263,8 @@ if($('.pan')){const f=()=>$$('.pan').forEach(e=>e.style.top=Math.min(0,innerHeig
 if($('.mur')){const z=$('.mur'),T=$$('.mu-t',z);let C=0;const range=f=>{const k=C=vw<=900?2:3,co=[...Array(k)].map(()=>{const d=document.createElement('div');d.className='mu-c';return[d,0]}),l=T.filter(t=>!f||t.dataset.k===f);l.forEach(t=>{const c=co.reduce((a,b)=>b[1]<a[1]-.02?b:a),i=$('img',t);c[0].append(t);c[1]+=i.getAttribute('height')/i.getAttribute('width')+.42});z.classList.add('ok');z.replaceChildren(...co.map(c=>c[0]))};let F='';
   range();addEventListener('resize',()=>{if((innerWidth<=900?2:3)!==C)range(F)});
   $$('.fil button').forEach(b=>b.addEventListener('click',()=>{const f=()=>{$$('.fil button').forEach(x=>x.setAttribute('aria-pressed',x===b));range(F=b.dataset.f)};if(calme||!document.startViewTransition)f();else document.startViewTransition(f)}))}
-if($('#unites')){const o=()=>{if(location.hash==='#unites'){$('#unites').open=true;$('#unites').scrollIntoView()}};o();addEventListener('hashchange',o)}
+$$('.rs-f button').forEach((b,_,L)=>b.addEventListener('click',()=>{const f=()=>{L.forEach(x=>x.setAttribute('aria-pressed',x===b));$$('.rs-g .rc').forEach(c=>c.hidden=!!b.dataset.f&&c.dataset.c!==b.dataset.f)};if(calme||!document.startViewTransition)f();else document.startViewTransition(f)}));
+if($('.ba')){const o=()=>{const e=location.hash&&$('.ba'+location.hash);if(e){e.open=true;e.scrollIntoView()}};o();addEventListener('hashchange',o)}
 /* ---------------------------------------------------------------- rendez-vous : le calendrier Cal.com dans la page */
 if($('#rdv')){const d=$('#rdv'),z=$('.rdv-z',d);let etat=0;const charge=()=>{if(etat)return;etat=1;
 (function(C,A,L){const p=(a,ar)=>a.q.push(ar),dc=C.document;C.Cal=C.Cal||function(){const cal=C.Cal,ar=arguments;if(!cal.loaded){cal.ns={};cal.q=cal.q||[];dc.head.appendChild(dc.createElement('script')).src=A;cal.loaded=true}if(ar[0]===L){const api=function(){p(api,arguments)},ns=ar[1];api.q=api.q||[];if(typeof ns==='string'){cal.ns[ns]=cal.ns[ns]||api;p(cal.ns[ns],ar);p(cal,['initNamespace',ns])}else p(cal,ar);return}p(cal,ar)}})(window,'https://app.cal.com/embed/embed.js','init');

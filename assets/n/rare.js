@@ -22,10 +22,10 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*D-gl_FragCoord.y)/D-S*.5;vec2 w=vec2(
     float ex=smoothstep(-1.5,-.2,d),in_=smoothstep(-B+1.4,-B+.2,d);b=gd*(ex*.30-in_*.24);li=1.+dot(b,vec2(-.6,-.8))*1.9;}
   else{ // carte laquée : la même lumière que le cadre, large et sans arête, plus une lampe sous le pointeur ou le doigt
     w*=.28;vec2 u=p/S.y;float x=dot(u,vec2(.80,.60))-dot(T,vec2(2.5,2.1))+(w.x+w.y)*.5;
-    float k=exp(-x*x/.045),c0=smoothstep(-.17,-.05,x)*(1.-smoothstep(.02,.20,x));vec2 q=(p-Q.xy)/S.y;float l=exp(-dot(q,q)/.06)*Q.z;
+    float k=exp(-x*x/.17),c0=smoothstep(-.50,-.02,x)*(1.-smoothstep(.0,.52,x));vec2 q=(p-Q.xy)/S.y;float l=exp(-dot(q,q)/.06)*Q.z;
     float gr=(h(gl_FragCoord.xy)-.5)*.010;vec2 r=2.*(T*1.25+w)+p/460.;vec3 e=env(dot(r,vec2(.62,.78))*.95+.1+O*.013);e/=max(e.r,max(e.g,e.b));e=mix(vec3(dot(e,vec3(.33))),e,1.25);
-    if(M==1)gl_FragColor=vec4(clamp(e*(.05+.23*k+.20*l)+gr,0.,.42),1.);
-    else gl_FragColor=vec4(clamp(mix(vec3(1.),e,.42)*(.02+.15*k+.20*c0+.20*l)+gr,0.,1.),1.);return;}
+    if(M==1)gl_FragColor=vec4(clamp(e*(.075+.36*k+.18*l)+gr,0.,.50),1.);
+    else gl_FragColor=vec4(clamp(mix(vec3(1.),e,.42)*(.03+.21*k+.07*c0+.15*l)+gr,0.,1.),1.);return;}
   vec2 r=2.*(T+w+b)+p/520.;float x=dot(r,vec2(.62,.78))*1.15+.12+O*.013;
   vec3 c=(env(x)*.6+env(x+.012)*.2+env(x-.012)*.2)*li;c=mix(c,vec3(dot(c,vec3(.3,.5,.2))),.10)*1.18+.035;c*=1.+(h(p*D)-.5)*.05;
   c=pow(min(c,vec3(1.15)),vec3(.4545));gl_FragColor=vec4(min(c,1.)*al,al);}`;
