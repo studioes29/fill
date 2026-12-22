@@ -267,9 +267,9 @@ var confirmerLocal = (e, t, n) => {
           texte: `${s.motif} : l’accord du référent est nécessaire.`,
           systeme: !0,
         }),
-        changerStatut(e, `accord_requis`, n === `pilote` ? `Par le pilote automatique` : void 0, n))
+        changerStatut(e, `accord_requis`, void 0, n))
       : (reserverUnites(e, r),
-        changerStatut(e, `confirmee`, n === `pilote` ? `Par le pilote automatique` : void 0, n),
+        changerStatut(e, `confirmee`, void 0, n),
         preparerJet(e));
   };
 var preparerJet = (e) => {

@@ -8,7 +8,7 @@ post: 2026-12-01-guide-decembre
 dossier_post: guide-decembre
 couverture: gd-01.jpg
 couverture_alt: Couverture du guide « La com de décembre » : un calendrier du mois avec les rendez-vous à ne pas manquer.
-description: Programme des fêtes, dates limites, horaires, vœux, bilan de l'année : les huit rendez-vous de communication de décembre pour une collectivité ou une entreprise, et quand les préparer.
+description: Programme des fêtes, dates limites, horaires, vœux, bilan de l’année : les huit rendez-vous de communication de décembre, et quand les préparer.
 chapo: Décembre est le mois le plus dense de l'année pour la communication, et le plus court : les deux dernières semaines, une bonne partie des équipes est en congés. Programme des fêtes, dates limites, horaires d'ouverture, vœux, bilan de l'année : voici les huit rendez-vous à prévoir, dans l'ordre où ils arrivent, pour une collectivité comme pour une entreprise.
 ---
 

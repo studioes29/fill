@@ -2,7 +2,7 @@
 // Chaque message est d'abord enregistré (table formulaire_message), puis envoyé par mail depuis la boîte OVH contact@studioes.fr (_partage/smtp.ts).
 // POST JSON ou multipart (pièces jointes) : champs libres ; champs réservés :
 //   _subject (objet du mail), _honey (piège à robots), _next (redirection après un envoi de formulaire classique),
-//   _dest ("studio" par défaut, ou "pierceval"), _replyto, _autoresponse (bons de commande), _template et _captcha ignorés.
+//   _dest ("studio" par défaut, ou "pierceval"), _replyto, _autoresponse (bons de commande), _type et _fin (résiliation d'un suivi), _template et _captcha ignorés.
 // Réponse JSON {success:"true"} comme FormSubmit, ou redirection 303 vers _next pour un formulaire HTML classique.
 import { CLE_ENVOI, envoyerSmtp } from "../_partage/smtp.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
@@ -145,7 +145,26 @@ Deno.serve(async (req) => {
   // Accusé de réception au visiteur (studioes.fr et fill.studioes.fr) : texte fixe, sans reprise de la saisie,
   // pour qu'il garde une trace de sa demande et puisse réserver un appel sans attendre la réponse.
   const accuse = ACCUSES[origine];
-  if (accuse && cle === "studio" && email && MAIL.test(email)) {
+  // Résiliation d'un suivi (page /resilier/ de studioes.fr, champ _type = "resiliation") : l'accusé confirme la réception
+  // et la date de fin, calculée ici (un mois de préavis, ou la date demandée si elle est plus tardive).
+  if (champs._type === "resiliation" && accuse && cle === "studio" && origine.endsWith("studioes.fr") && !origine.includes("fill.") && email && MAIL.test(email)) {
+    const fin = new Date(); fin.setMonth(fin.getMonth() + 1);
+    const voulue = new Date(propre(champs._fin, 10) + "T12:00:00Z");
+    const date = (!isNaN(voulue.getTime()) && voulue > fin ? voulue : fin).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" }).replace(/^1 /, "1er ");
+    const contrat = visibles.find(([k]) => /^contrat$/i.test(k))?.[1] ?? "";
+    const r = accuser(accuse.marque, accuse.fond, accuse.site, [
+      `Votre demande de résiliation du suivi${contrat ? " (" + contrat.slice(0, 120) + ")" : ""} a bien été reçue le ${new Date().toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" }).replace(/^1 /, "1er ")}.`,
+      `Le suivi prend fin le ${date}. Jusqu’à cette date, l’hébergement et la maintenance sont assurés comme aujourd’hui.`,
+      "Nous vous écrivons avant cette date pour le transfert de votre site. Pour toute question, il suffit de répondre à ce message.",
+    ]);
+    await courriel({
+      sender: { name: r.marque, email: expediteur },
+      to: [{ email }], replyTo: { email: "contact@studioes.fr", name: `Ewen Soupault, ${r.marque}` },
+      subject: "Résiliation de votre suivi : demande reçue",
+      textContent: r.texte,
+      htmlContent: accuseHtml(r).replace("<title>Votre demande est bien arrivée</title>", "<title>Résiliation de votre suivi : demande reçue</title>"),
+    });
+  } else if (accuse && cle === "studio" && email && MAIL.test(email)) {
     await courriel({
       sender: { name: accuse.marque, email: expediteur },
       to: [{ email }], replyTo: { email: "contact@studioes.fr", name: `Ewen Soupault, ${accuse.marque}` },

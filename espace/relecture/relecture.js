@@ -68,7 +68,7 @@ const livrable = (f, n, titre, choix) => {
 
 const etat = (titre, texte, action, fait = false) => {
   document.querySelector(`.barre`)?.remove();
-  const bloc = h(`section`, { class: `etat${fait ? ` fait` : ``}`, role: `status` }, h(`h2`, {}, titre), h(`p`, {}, texte), action);
+  const bloc = h(`section`, { class: `etat${fait ? ` fait` : ``}`, role: `status` }, h(`h1`, {}, titre), h(`p`, {}, texte), action);
   poser(main, bloc);
   main.focus();
   window.scrollTo({ top: 0 });
@@ -85,7 +85,7 @@ const fin = (d, titre, texte, suite) => {
   const quoi = d?.demande?.titre ? h(`p`, { class: `quoi` }, `« ${d.demande.titre} »${d.version?.numero ? `, version ${d.version.numero}` : ``}`) : null;
   const carte = h(`section`, { class: `etat fait fin`, role: `status` },
     h(`span`, { class: `pastille` }, coche()),
-    h(`h2`, {}, titre), quoi, h(`p`, {}, texte),
+    h(`h1`, {}, titre), quoi, h(`p`, {}, texte),
     suite?.length ? h(`ol`, { class: `suite` }, ...suite.map((t) => h(`li`, {}, t))) : null,
     d?.usage === `referent` ? versEspace(d) : null);
   poser(main, carte);

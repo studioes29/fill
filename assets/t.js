@@ -779,7 +779,7 @@
       <div class="fo-a"><h3>${esc(f.nom)}</h3><p class="fo-c">${esc(f.court)}</p></div>
       <p class="fo-p"><b>${eur(f.prix)}<small>&nbsp;€</small></b><span>par mois</span></p>${CONCRET[f.id] ? `<p class="fo-cc">${CONCRET[f.id]}</p>` : ''}
       <ul class="fo-at">${(f.atouts || []).map((t, k) => `<li style="--k:${k}"><svg class="i" aria-hidden="true"><use href="#ok"/></svg><span>${t}</span></li>`).join('')}</ul>
-      <div class="fo-det" id="det-${f.id}"><div><dl class="fo-d"><div><dt>Par exemple</dt><dd>${esc((f.exemples[0] || []).slice(0, 3).join(', '))}</dd></div><div><dt>Urgences</dt><dd>${esc(f.urgences)}</dd></div><div><dt>Suivi</dt><dd>${esc(f.suivi)}</dd></div><div><dt>Engagement</dt><dd>1<sup>er</sup> mois libre, puis ${O.engagement_mois} mois</dd></div><div><dt>Créations</dt><dd>${f.creation_j} jours ouvrés</dd></div></dl><p class="fo-ex"><b>Pour qui :</b> ${esc(f.pour)}</p></div></div>
+      <div class="fo-det" id="det-${f.id}"><div><dl class="fo-d"><div><dt>Un autre mois</dt><dd>${esc((f.exemples[1] || []).join(', '))}</dd></div><div><dt>Urgences</dt><dd>${esc(f.urgences)}</dd></div><div><dt>Suivi</dt><dd>${esc(f.suivi)}</dd></div><div><dt>Engagement</dt><dd>1<sup>er</sup> mois libre, puis ${O.engagement_mois} mois</dd></div><div><dt>Créations</dt><dd>${f.creation_j} jours ouvrés</dd></div></dl><p class="fo-ex"><b>Pour qui :</b> ${esc(f.pour)}</p></div></div>
       <div class="fo-act"><a class="bt" href="${U('demande/')}" data-choisit="${f.id}">Choisir ${esc(f.nom)} <span class="ar"><svg class="i"><use href="#ar"/></svg></span></a><button type="button" class="fo-plus" aria-expanded="false" aria-controls="det-${f.id}"><i aria-hidden="true">+</i>Détails</button></div>
     </article>`;
     fos.innerHTML = FORM.map(carte).join('');
@@ -797,8 +797,6 @@
      temps forts. Le calcul simule chaque mois : unités incluses,
      report reçu du mois précédent, unités utilisées, hors forfait.
      ================================================================ */
-  const cal = $('#cal');
-  if (cal) {
     // jour, temps fort, ensemble de prestations (voir PACKS)
     /* @calendrier-type:mois:debut (repère lu par espace-src/construire.mjs : après modification, relancer npm run construire dans espace-src) */
     const D = {
@@ -816,6 +814,9 @@
         11: [[4, 'Retour d’expérience client', 'pa'], [18, 'Vœux de fin d’année', 'vx'], [25, 'Lettre clients', 'news']], 12: [[5, 'Bilan de l’année', 'pa'], [12, 'Vœux aux clients', 'news'], [19, 'Fermeture des fêtes', 'pub']] }
     };
     /* @calendrier-type:mois:fin */
+  window.FILL_TF = D; // repris par assets/mois.js
+  const cal = $('#cal');
+  if (cal) {
     const uPack = k => unitesPanier(PACKS[k].p);
     const g = $('.cal-g', cal), som = $('.cal-s', cal), go = $('[data-cal-go]', cal), lienB = $('[data-cal-lien]', cal);
     let choix = (etat.cal && etat.cal.v === 1) ? etat.cal : { v: 1, coche: {}, ajouts: [] };
@@ -1232,6 +1233,18 @@
     const mob = $('.recap-mob'), mobT = mob && $('.rm-t b', mob), mobS = mob && $('.rm-t span', mob);
     const go = $('[data-demande]', sim), noteB = $('[data-note]', sim), lienB = $('[data-lien]', sim);
     let premiere = true;
+    // familles repliables : les deux premières ouvertes, les autres se déplient au clic ou dès qu'elles servent
+    $$('.cat', liste).forEach((c, i) => {
+      const h = $('h3', c), b = document.createElement('button'); b.type = 'button'; b.className = 'cat-b'; b.setAttribute('aria-expanded', String(i < 2));
+      while (h.firstChild) b.appendChild(h.firstChild);
+      b.insertAdjacentHTML('beforeend', '<em class="cat-n" hidden></em><i aria-hidden="true"></i>'); h.appendChild(b); c.classList.toggle('plie', i > 1);
+      b.addEventListener('click', () => { const p = c.classList.toggle('plie'); b.setAttribute('aria-expanded', String(!p)); });
+    });
+    let connus = '';
+    const familles = () => {
+      const cle = Object.keys(panier).sort().join(), neuf = cle !== connus; connus = cle;
+      $$('.cat', liste).forEach(c => { const k = $$('.ligne.on', c).length, n = $('.cat-n', c); n.hidden = !k; n.textContent = k ? String(k) : ''; if (k) n.setAttribute('aria-label', k + ' choisi' + (k > 1 ? 's' : '')); if (k && neuf && c.classList.contains('plie')) { c.classList.remove('plie'); $('.cat-b', c).setAttribute('aria-expanded', 'true'); } });
+    };
     const rend = (anime = true) => {
       $$('.ligne', liste).forEach(l => {
         const id = l.dataset.id; const n = id === 'urg' ? urg : (panier[id] || 0);
@@ -1241,6 +1254,7 @@
         const mx = id === 'urg' ? 10 : (CAT[id] && CAT[id].max) || 30;
         $$('.pas button', l).forEach(b => { b.disabled = (+b.dataset.d < 0 && n <= 0) || (+b.dataset.d > 0 && n >= mx); });
       });
+      familles();
       const total = unitesPanier(panier); const r = recommande(total, urg, panier);
       uTot.textContent = r ? r.u : total;
       const cap = r ? r.f.unites : 10;
@@ -1358,6 +1372,7 @@
       pans.forEach((p, i) => { p.hidden = i !== n; if (i === n) { p.classList.remove('entre', 'entre-g'); void p.offsetWidth; p.classList.add(sens >= 0 ? 'entre' : 'entre-g'); } });
       est.querySelector('.est-p').style.setProperty('--p', Math.max(0, (n - 1) / 3).toFixed(3));
       pas.forEach((b, i) => { const k = i + 1; b.classList.toggle('fait', k < n || (st.vus.includes(k) && k < n)); if (k === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.disabled = !st.vus.includes(k) && k !== n; });
+      est.classList.toggle('est-direct', n >= 3 && !st.vus.includes(1));
       if (n === 1) questions();
       if (n === 2) recommandation();
       if (n === 3 && simCharge && st.charge) { simCharge(st.charge.panier, st.charge.urg); delete st.charge; garde2(); }
@@ -1491,7 +1506,7 @@
 
     // départ : le diagnostic commence aux questions ; Estimer propose les deux entrées
     const h = +(location.hash.match(/etape-(\d)/) || [])[1];
-    const depart = !isNaN(h) && h ? h : (rub === 'diagnostic' ? 1 : (fromHash && fromHash.panier ? 3 : 0));
+    const depart = !isNaN(h) && h ? h : (rub === 'diagnostic' ? 1 : 3);
     if (fromHash && fromHash.panier) st.charge = { panier: fromHash.panier, urg: fromHash.urg || 0 };
     history.replaceState({ etape: depart }, '', depart ? '#etape-' + depart : location.pathname + location.search);
     const rep0 = $('[data-reprendre]', est);
@@ -1525,7 +1540,7 @@
     const sit = $$('input[name=sit]', rl), dur = $('#r-d', rl), durO = $('#r-do', rl), deb = $('#r-deb', rl), app = $('#r-app', rl);
     const tot = $('[data-tot]', rl), det = $('[data-det]', rl), pistes = null, ech = $('.dates-r', rl), jal = $('.jalons', rl), go = $('[data-demande]', rl), lienB = $('[data-lien]', rl);
     dur.max = DUREES.length - 1;
-    const min = ajouteJoursOuvres(new Date(), 10);
+    const min = ajouteJoursOuvres(new Date(), 2); // opérationnel sous 24 h après l'accord
     deb.min = isoJour(min);
     const ini = etat.relais || {};
     deb.value = ini.deb && ini.deb >= deb.min ? ini.deb : isoJour(min);
@@ -1548,13 +1563,12 @@
       const fin2 = new Date(fin); if (appui) { fin2.setMonth(fin2.getMonth() + 3); while (!ouvre(fin2)) fin2.setDate(fin2.getDate() - 1); }
       // trois repères lisibles, le détail reste dans le calendrier plus bas
       if (ech) ech.innerHTML = [['Démarrage', fdate(d0)], [appui ? 'Fin du relais' : 'Fin et passation', fdate(fin)]].concat(appui ? [['Fin de l’appui', fdate(fin2)]] : []).map(([l, d]) => `<li><span>${esc(l)}</span><b>${esc(d)}</b></li>`).join('');
-      const acc = new Date(d0); acc.setDate(acc.getDate() - 14);
+      
       const j1 = new Date(d0); const pub = ajouteJoursOuvres(d0, 1);
       jal.innerHTML = [
-        cible === 'e' ? ['J-14', 'Accord et devis signé', `Au plus tard le ${fdate(acc)} : devis signé, désignation de la personne qui valide.`] : ['J-14', 'Accord et bon de commande', `Au plus tard le ${fdate(acc)} : bon de commande ou engagement signé, désignation de la personne qui valide.`],
-        ['J-5', 'Accès et passation entrante', 'Une heure en visio : accès aux outils, calendrier des événements, dossiers en cours, contacts presse.'],
-        ['J', 'Démarrage', `Le ${fdateL(j1)} : ${esc(SITE.nom)} prend le relais sur les canaux convenus.`],
-        ['J+1', 'Premières publications', `À partir du ${fdate(pub)}, les demandes courantes sont traitées en 1 jour ouvré, les urgences sous 24 h ouvrées.`],
+        cible === 'e' ? ['Avant', 'Accord et devis signé', 'La veille au plus tard : devis signé, désignation de la personne qui valide.'] : ['Avant', 'Accord et bon de commande', 'La veille au plus tard : bon de commande ou engagement signé, désignation de la personne qui valide.'],
+        ['Jour 1', 'Accès et démarrage', `Le ${fdateL(j1)}, une heure en visio : accès aux outils, événements à venir, dossiers en cours. ${esc(SITE.nom)} prend ensuite le relais sur les canaux convenus.`],
+        ['Jour 2', 'Premières publications', `À partir du ${fdate(pub)}, les demandes courantes sont traitées en 1 jour ouvré, les urgences sous 24 h ouvrées.`],
         ['Chaque semaine', 'Point de 30 minutes', 'Ce qui est sorti, ce qui arrive, ce qui attend une validation.'],
         ['Fin', 'Passation sortante', `${esc(SIT[s].r)} : un dossier complet (accès, fichiers sources, calendrier, gabarits, publications) et une heure de passation.`]
       ].concat(appui ? [['+3 mois', 'Appui Essentiel', 'Pour épauler la personne en poste sur les pics de charge, la photo et les supports.']] : [])
@@ -1626,7 +1640,7 @@
   const refusPiege = (form, zone) => { const er = $('[data-err]', zone); if (er) { er.hidden = false; const a = $('a', er); if (a) a.href = `mailto:${SITE.email}`; } };
 
   /* ================================================================
-     FORMULAIRE EN TROIS ÉCRANS (demande de proposition, message).
+     FORMULAIRE EN DEUX ÉCRANS (le besoin, puis les coordonnées).
      Le contexte du parcours est repris ; les réponses sont gardées ;
      la confirmation n'apparaît qu'après une transmission réelle.
      ================================================================ */
@@ -1636,11 +1650,14 @@
     const ok = $('[data-ok]', pf), err = $('[data-err]', pf), bPr = $('[data-pr]', pf), bSv = $('[data-sv]', pf), recap = $('[data-recap]', pf), ctx = $('[data-ctx]', pf);
     const N = ecr.length; let n = 1;
     // la dernière sélection validée, relue à chaque affichage
-    const selActuelle = () => { const e2 = relit(); return e2.selection ? reconstruit(e2.selection, false) : null; };
+    const Q = new URLSearchParams(location.search), qB = ({ abonnement: 'Un abonnement mensuel', relais: 'Un remplacement (Relais)', veille: 'Relais en veille' })[Q.get('besoin')] || '', bilan = (Q.get('bilan') || '').replace(/[^a-z0-9]/g, '').slice(0, 16);
+    { const sf = Q.get('formule') && selFormule(Q.get('formule')); if (sf) maj('selection', sf); } // lien direct vers une formule
+    const selActuelle = () => { if (qB) return null; const e2 = relit(); return e2.selection ? reconstruit(e2.selection, false) : null; };
     const canauxL = () => { const e2 = relit(); let c = e2.canaux || []; if (!c.length && e2.est && e2.est.rep) c = e2.est.rep.canaux || []; if (c.includes('conseil')) return 'à conseiller'; const L = { site: 'site', facebook: 'Facebook', instagram: 'Instagram', linkedin: 'LinkedIn', news: 'newsletter', presse: 'presse', bulletin: 'bulletin', appli: 'application ou panneau', print: 'affiches et flyers' }; return c.map(x => L[x]).filter(Boolean).join(', '); };
     // reprise des réponses déjà saisies
     const c0 = etat.contact || {};
     $$('input,textarea', form).forEach(el => { if (!el.name || el.closest('.miel')) return; if (el.type === 'radio') { if (c0[el.name]) el.checked = el.value === c0[el.name]; } else if (c0[el.name]) el.value = c0[el.name]; });
+    if (qB) { const rb = $$('input[name=besoin]', form).find(x => x.value === qB); if (rb) rb.checked = true; }
     form.addEventListener('input', ev => { const el = ev.target; if (!el.name || el.closest('.miel')) return; const cc = Object.assign({}, etat.contact); cc[el.name] = String(el.value).slice(0, 2000); etat.contactT = Date.now(); maj('contact', cc); compte(mode === 'demande' ? 'demande-debut' : 'message-debut', true); });
     const ligne = (a, b) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`;
     const rendCtx = () => {
@@ -1649,28 +1666,33 @@
       if (s) ctx.innerHTML = `<span>Votre estimation : <b>${esc(s.titre)}</b>${s.prix ? ', ' + esc(s.prix) : ''}</span><a href="${U(({ relais: 'relais', calendrier: 'calendrier', formule: 'formules' })[s.src] || 'simulateur') + '/'}${s.src === 'simulateur' || s.src === 'diagnostic' ? '#etape-4' : ''}">Modifier</a>`;
     };
     const rendRecap = () => {
-      const fd = Object.fromEntries(new FormData(form).entries());
-      const s = mode === 'demande' ? selActuelle() : null;
-      let h = ligne('De', `${fd.nom || ''}${fd.structure ? ', ' + fd.structure : ''}`) + ligne('Réponse à', `${fd.email || ''}${fd.tel ? ' · ' + fd.tel : ''}`);
-      if (mode === 'demande') {
-        h += ligne('Préférence', fd.contact || 'Par courriel');
-        h += ligne('Estimation', s ? `${s.titre}${s.prix ? ' · ' + s.prix : ''}` : 'Aucune, à définir ensemble');
-        if (s && s.lignes && s.lignes.length) h += ligne('Contenu', s.lignes.slice(0, 4).join(', ') + (s.lignes.length > 4 ? '…' : ''));
-        const cl = canauxL(); if (cl) h += ligne('Canaux', cl);
-        const dm = $('[data-dem]', pf); if (dm) dm.hidden = !(s && s.relais);
-      }
-      h += `<button type="button" class="mod" data-mod>Modifier mes coordonnées</button>`;
+      if (!recap) return;
+      const s = selActuelle(), libre = $('[data-besoin-libre]', pf), dm = $('[data-dem]', pf);
+      recap.hidden = !s; if (libre) libre.hidden = !!s; if (dm) dm.hidden = !(s && s.relais);
+      if (ctx) ctx.hidden = true;
+      if (!s) return;
+      let h = ligne('Estimation', `${s.titre}${s.prix ? ' · ' + s.prix : ''}`);
+      if (s.lignes && s.lignes.length) h += ligne('Contenu', s.lignes.slice(0, 4).join(', ') + (s.lignes.length > 4 ? '…' : ''));
+      const cl = canauxL(); if (cl) h += ligne('Canaux', cl);
+      h += `<a class="mod" href="${U(({ relais: 'relais', calendrier: 'calendrier', formule: 'formules' })[s.src] || 'simulateur') + '/'}${s.src === 'simulateur' || s.src === 'diagnostic' ? '#etape-4' : ''}">Modifier</a>`;
       recap.innerHTML = h;
-      $('[data-mod]', recap).addEventListener('click', () => va(1, -1));
     };
+    // un appel demandé : le numéro devient nécessaire
+    const telReq = () => { const te = $('#f-te', form), a = $('input[name=contact]:checked', form); if (!te || !a) return; const o = a.value === 'Par téléphone'; te.required = o; const sm = $('label[for=f-te] small', form); if (sm) sm.hidden = o; };
+    form.addEventListener('change', telReq); telReq();
+    // l'erreur s'efface dès qu'on corrige ; la date n'apparaît que pour un remplacement
+    form.addEventListener('input', ev => { const c = ev.target.closest('.champ.err'); if (!c || !String(ev.target.value).trim()) return; c.classList.remove('err'); const m = $('.msg-err', c); if (m) m.remove(); ev.target.removeAttribute('aria-invalid'); ev.target.removeAttribute('aria-describedby'); });
+    const dateRelais = () => { const b = $('input[name=besoin]:checked', form), dm = $('[data-dem]', pf); if (b && dm && !selActuelle()) dm.hidden = !b.value.includes('Relais'); };
+    form.addEventListener('change', dateRelais);
     const va = (k, sens = 1) => {
       n = Math.max(1, Math.min(N, k));
       ecr.forEach((e, i) => { const on = i + 1 === n; e.hidden = !on; if (on) { e.classList.remove('entre', 'entre-g'); void e.offsetWidth; e.classList.add(sens >= 0 ? 'entre' : 'entre-g'); } });
       barre.forEach((b, i) => { b.classList.toggle('fait', i + 1 < n); b.classList.toggle('on', i + 1 === n); });
-      bPr.querySelector('span').textContent = n === 1 ? 'Retour' : 'Étape précédente';
+      bPr.hidden = n === 1; bPr.querySelector('span').textContent = 'Étape précédente';
       bSv.querySelector('span').textContent = n === N ? (mode === 'demande' ? 'Envoyer la demande' : 'Envoyer le message') : 'Continuer';
-      if (n === N) rendRecap();
+      if (n === 1) { rendRecap(); if (mode === 'demande') dateRelais(); }
       err.hidden = true;
+      if (sens !== 0) { const y = pf.getBoundingClientRect().top; if (y < 70 || y > innerHeight * .6) scrollTo({ top: scrollY + y - 90, behavior: RM ? 'auto' : 'smooth' }); }
       const lg = $('legend', ecr[n - 1]); if (lg && sens !== 0) { lg.setAttribute('tabindex', '-1'); lg.focus({ preventScroll: true }); }
       const champ = $('input:not([type=radio]),textarea', ecr[n - 1]); if (champ && sens !== 0 && !matchMedia('(hover:none)').matches) champ.focus({ preventScroll: true });
     };
@@ -1681,9 +1703,10 @@
       if (n < N) { va(n + 1, 1); return; }
       const s = mode === 'demande' ? selActuelle() : null;
       const fd = Object.fromEntries(new FormData(form).entries()); delete fd._honey;
+      if (s) delete fd.besoin;
       const type = (relit().est && relit().est.rep && relit().est.rep.type) || (cible === 'e' ? 'pme' : 'collectivité');
       const champs = mode === 'demande'
-        ? Object.assign({ _subject: `${SITE.nom} · Demande de proposition · ${fd.structure || fd.nom}`, _replyto: fd.email, 'Type': type, 'Sélection': s ? s.titre : 'Aucune', 'Estimation': s ? (s.prix || '') : '', 'Détail': s ? (s.lignes || []).join(' ; ') : '', 'Canaux souhaités': canauxL() || 'non précisé', 'Synthèse': s && s.synthese ? s.synthese : '', 'Lien de la sélection': s ? lienPartage('demande/', s) : '' }, fd)
+        ? Object.assign({ _subject: `${SITE.nom} · Demande de proposition · ${fd.structure || fd.nom}`, _replyto: fd.email, 'Type': type, 'Sélection': s ? s.titre : 'Aucune', 'Estimation': s ? (s.prix || '') : '', 'Détail': s ? (s.lignes || []).join(' ; ') : '', 'Canaux souhaités': canauxL() || 'non précisé', 'Synthèse': s && s.synthese ? s.synthese : '', 'Lien de la sélection': s ? lienPartage('demande/', s) : '', 'Note à transmettre': s ? lienPartage('note/', s) : '', 'Bilan en ligne': bilan ? new URL(U('diagnostic-express/') + '?d=' + bilan, location.href).href : '' }, fd)
         : Object.assign({ _subject: `${SITE.nom} · Message · ${fd.structure || fd.nom}`, _replyto: fd.email }, fd);
       if (T.preview) { apercuEnvoi(form, [`Sélection : ${s ? s.titre + (s.prix ? ' · ' + s.prix : '') : 'aucune'}`].concat(lignesForm(form))); return; }
       if (piege(form)) { err.hidden = false; return; }
@@ -1715,18 +1738,20 @@
       const pubT = !s.type || ['commune', 'interco', 'public'].includes(s.type), pub = pubT || s.relais;
       const auj = new Date();
       const f = s.formule ? FORM.find(x => x.id === s.formule) : null;
-      const lignesCout = s.relais ? `<tr><td>${esc(s.titre)}</td><td class="r">${esc(s.prix)}</td></tr>`
-        : (!s.mensuel ? `<tr><td>${esc(s.titre)}</td><td class="r">${esc(s.prix || 'Sur étude')}</td></tr>` : (() => { const c = couts(s.mensuel, f); return `<tr><td>Abonnement mensuel (${esc(s.titre)})</td><td class="r">${eur(s.mensuel)} €</td></tr><tr><td>Premier mois sans engagement : arrêt possible à son terme, sans autre somme due</td><td class="r">${eur(s.mensuel)} €</td></tr><tr><td>Engagement minimum de ${O.engagement_mois} mois</td><td class="r">${eur(c.six)} €</td></tr><tr><th>Première année</th><th class="r">${eur(c.an)} €</th></tr>`; })());
+      const cEsc = f && s.mensuel ? couts(s.mensuel, f) : null;
+      const chiffres = s.relais ? [[s.prix, 'pour toute la durée'], ['24 h', 'pour démarrer après l’accord'], ['0 €', 'd’abonnement']]
+        : cEsc ? [[`${eur(s.mensuel)} €`, 'par mois'], [`${eur(cEsc.an)} €`, 'la première année'], ['1 mois', 'pour essayer, sans engagement']] : [[s.prix || 'Sur étude', 'après un échange']];
+      doc.classList.add('nm');
       doc.innerHTML = `
-        <div class="ent"><div><p class="n">Note de présentation</p><h1>Externaliser la communication courante</h1></div><div style="text-align:right;font-size:13px;color:var(--fa)">${esc(fdate(auj))} ${auj.getFullYear()}<br><span contenteditable="true" spellcheck="false" style="border-bottom:1px dashed var(--ln2)">${esc(ct.structure || 'Nom de la structure')}</span></div></div>
-        <section><h2>1. Le besoin</h2><p>${s.synthese ? 'Situation décrite lors du diagnostic en ligne. ' : ''}${esc(s.synthese || 'La structure doit assurer une communication régulière (site, réseaux sociaux, supports) sans disposer du temps ou de la personne dédiée pour la tenir dans la durée.')}</p>
-        ${s.priorites ? `<ul style="margin-top:8px;padding-left:18px;list-style:disc">${s.priorites.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}</section>
-        <section><h2>2. La solution étudiée</h2><p>${s.relais ? 'Relais : prise en charge de la communication pendant l’absence ou le recrutement, avec passation à l’arrivée ou au retour de l’agent.' : (!f ? 'Un forfait sur mesure, à définir lors d’un échange : le volume dépasse les formules publiques.' : `Abonnement ${esc(f.nom)} : ${s.capacite} unités de production par mois, délai de traitement de ${esc(f.delai)}, ${esc(f.suivi.toLowerCase())}.`)} Prestataire : ${esc(SITE.nom)}, service de ${esc(SITE.maison)} (entrepreneur individuel, SIRET ${esc(SITE.siret)}).</p>
-        <p style="margin-top:6px"><b>Contenu mensuel envisagé :</b> ${esc((s.lignes || []).join(', '))}.</p></section>
-        <section><h2>3. Le coût</h2><table>${lignesCout}</table><p style="font-size:13px;color:var(--fa);margin-top:6px">TVA non applicable à ce jour, article 293 B du CGI. ${s.relais ? (pubT ? 'Facturation mensuelle à terme échu, déposée sur Chorus Pro, payable à 30 jours.' : 'Réglé à l’avance, chaque mois ou chaque semaine, par virement automatique (IBAN sur la facture) ou par carte en ligne, avec le lien de paiement personnel indiqué sur chaque facture.') : (pubT ? 'Facturation mensuelle à terme échu, déposée sur Chorus Pro, payée à 30 jours.' : 'Abonnement réglé chaque mois à l’avance, par virement automatique (virement permanent programmé depuis votre banque, IBAN sur la facture) ou par carte en ligne, avec le lien de paiement personnel indiqué sur chaque facture ; l’abonnement démarre le jour du premier règlement, qui fixe sa date anniversaire : les unités de la première période sont créditées à ce règlement, puis chaque mois à la même date.')}</p></section>
-        ${pub ? `<section><h2>4. Le cadre d’achat</h2><p>Pour les services, un acheteur public peut conclure sans publicité ni mise en concurrence préalables un marché dont la valeur estimée reste inférieure à 60 000 € HT (seuil en vigueur depuis le 1<sup>er</sup> avril 2026). Cette valeur s’apprécie sur la durée totale du besoin et l’ensemble des prestations de même nature, pas seulement sur ce devis. Il revient à l’acheteur d’évaluer son besoin, de choisir une offre pertinente, de faire une bonne utilisation des deniers publics et de ne pas contracter systématiquement avec le même prestataire lorsque plusieurs offres peuvent y répondre. Des tarifs publics ne dispensent pas de ces vérifications : à confirmer avec votre service des marchés.</p></section>` : ''}
-        <section><h2>${pub ? 5 : 4}. Le fonctionnement</h2><ul style="padding-left:18px;list-style:disc;display:grid;gap:4px"><li>Un référent unique transmet les demandes et valide les publications.</li><li>Chaque demande est confirmée sous 24 h ouvrées, avec son nombre d’unités et sa date de livraison.</li><li>Deux allers-retours de corrections par livrable ; les fichiers sources sont remis.</li><li>${s.relais ? 'Durée définie à la commande, prolongeable par période d’une semaine ou d’un mois.' : `Engagement de ${O.engagement_mois} mois, puis résiliable chaque mois avec un mois de préavis.`}</li><li>Aucune unité hors forfait n’est facturée sans accord écrit préalable.</li></ul></section>
-        <p class="pdp">Estimation indicative établie le ${esc(fdate(auj))} à partir d’une simulation sur ${esc(location.host || String(SITE.domaine || '').replace(/^https?:\/\//, ''))} : elle ne vaut ni devis ni engagement. Contact : ${esc(SITE.email)}, ${esc(SITE.telephone)}.</p>`;
+        <div class="ent"><div><h1>${pubT ? 'Note au maire' : 'Note à la direction'}</h1><p>Confier la communication courante à ${esc(SITE.nom)}</p></div><div style="text-align:right;font-size:13px;color:var(--fa)">${esc(fdate(auj))} ${auj.getFullYear()}<br><span contenteditable="true" spellcheck="false" style="border-bottom:1px dashed var(--ln2)">${esc(ct.structure || 'Nom de la structure')}</span></div></div>
+        <section><h2>La question</h2><p>${esc(s.synthese || (s.relais ? 'La personne chargée de la communication est absente, ou le poste est vide. Qui tient le site, les réseaux et les supports en attendant ?' : 'Le site, les réseaux et les supports demandent du temps chaque semaine, et personne n’en dispose assez en interne. Faut-il les confier à un prestataire ?'))}</p></section>
+        <section><h2>Ce qui est proposé</h2><p>${s.relais ? 'Relais : la communication est tenue à distance pendant l’absence, puis un dossier complet est remis à la personne qui arrive ou revient.' : f ? `La formule ${esc(f.nom)} : ${s.capacite} unités par mois, à répartir selon les besoins (une publication compte pour une unité).` : 'Un forfait sur mesure, à définir lors d’un échange.'}</p>${(s.lignes || []).length && s.src !== 'formule' ? `<p>${s.relais ? '' : 'Par exemple, chaque mois : '}${esc((s.lignes || []).slice(0, 7).join(', '))}.</p>` : ''}</section>
+        <div class="nm-c">${chiffres.map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div>
+        <section><h2>Ce que cela change</h2><ul><li>Une personne transmet les demandes et valide : rien ne paraît sans son accord.</li><li>Chaque demande reçoit son prix en unités et sa date sous 24 h ouvrées.</li><li>Les fichiers sources et les accès restent à ${pubT ? 'la collectivité' : 'l’entreprise'}.</li><li>Aucune somme supplémentaire sans accord écrit.</li></ul></section>
+        <section><h2>L’engagement</h2><p>${s.relais ? 'La durée est fixée à la commande et se prolonge à la semaine ou au mois.' : `Le premier mois peut rester sans suite. Au-delà, l’engagement est de ${O.engagement_mois} mois${cEsc ? ` (${eur(cEsc.six)} €)` : ''}, premier mois compris, puis résiliable avec un mois de préavis.`} ${pubT ? 'Facturation à terme échu sur Chorus Pro, payable à 30 jours.' : 'Règlement à l’avance, par virement ou par carte.'} TVA non applicable, article 293 B du CGI.</p></section>
+        ${pubT ? '<section><h2>La règle d’achat</h2><p>Un marché de services dont la valeur estimée est inférieure à 60 000 € HT peut être conclu sans publicité ni mise en concurrence (seuil en vigueur depuis le 1<sup>er</sup> avril 2026). La valeur s’apprécie sur la durée totale et sur l’ensemble des prestations de même nature. L’acheteur veille à choisir une offre pertinente, à la bonne utilisation des deniers publics et à ne pas contracter systématiquement avec le même prestataire : à confirmer avec le service des marchés.</p></section>' : ''}
+        <section><h2>La décision</h2><p class="nm-d"><span>${s.relais ? 'Lancer le relais' : 'Essayer un mois'}</span><span>En parler avant, 30 minutes</span><span>Ne pas donner suite</span></p></section>
+        <p class="pdp">Estimation indicative, sans valeur de devis. ${esc(SITE.nom)} est un service de ${esc(SITE.maison)}, entrepreneur individuel, SIRET ${esc(SITE.siret)}. ${esc(SITE.email)}, ${esc(SITE.telephone)}.</p>`;
       const pr = $('[data-imprime]', note); if (pr) pr.addEventListener('click', () => { compte('note-imprimee'); window.print(); });
       const li = $('[data-lien]', note); if (li) li.addEventListener('click', () => copie(lienPartage('note/', s)));
     }

@@ -1,6 +1,7 @@
 ---
 titre: Une publication lisible par tous
 relance: sept gestes à chaque post.
+titre_page: Une publication lisible par tous : sept gestes
 categorie: Guide
 cible: tous
 date: 2026-11-23
@@ -8,7 +9,7 @@ post: 2027-01-12-guide-accessible
 dossier_post: guide-accessible
 couverture: p01.jpg
 couverture_alt: Couverture « Une publication lisible par tous » : une femme lit son téléphone sur un banc.
-description: Une affiche publiée sans texte reste muette pour un lecteur d'écran. Sept gestes simples pour rendre chaque publication lisible par tous : texte alternatif, légende, emojis, mots-dièse, typographie, contraste, sous-titres.
+description: Une affiche publiée sans texte reste muette pour un lecteur d’écran. Sept gestes simples : texte alternatif, légende, emojis, contraste, sous-titres.
 chapo: Affiches, programmes, horaires : sur les réseaux sociaux, une grande partie de l'information passe par une image. Pour une personne qui utilise un lecteur d'écran, une affiche publiée sans texte ne dit ni la date, ni l'heure, ni le lieu. Pour les communes, c'est une obligation légale ; pour tout le monde, c'est une question de clarté. Sept gestes suffisent, à chaque publication.
 ---
 
@@ -107,6 +108,8 @@ Une vidéo parlée sans sous-titres est inaccessible aux personnes sourdes ou ma
 Avant chaque publication, un test simple permet de vérifier l'essentiel : relire la publication sur un téléphone, à bout de bras, puis sans le son. Si la date, l'heure et le lieu se comprennent dans les deux cas, la publication est lisible par tous.
 
 ![La même publication avec un texte alternatif et une légende complète : le lecteur d'écran lit la date, l'heure et le lieu.](p09.jpg "La même publication, lue en entier. Et plus claire pour tout le monde.")
+
+::: reserve Les sept gestes en une liste, à garder près de votre écran.
 
 ## Les sept gestes en résumé
 

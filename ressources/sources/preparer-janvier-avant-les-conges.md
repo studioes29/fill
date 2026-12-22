@@ -8,7 +8,7 @@ post: 2026-12-10-guide-janvier
 dossier_post: guide-janvier
 couverture: p01.jpg
 couverture_alt: Couverture « Préparer janvier avant les congés » : un village enneigé et un calendrier ouvert sur le lundi 4 janvier.
-description: Fin décembre, les bureaux ferment ; début janvier, tout repart d'un coup. Quatre gestes à faire avant les congés pour une reprise sans page blanche, en collectivité comme en entreprise.
+description: Fin décembre, tout ferme ; début janvier, tout repart. Quatre gestes à faire avant les congés pour une reprise sans page blanche.
 chapo: Fin décembre, les bureaux ferment ou tournent au ralenti pendant deux semaines. Début janvier, tout repart en même temps : horaires de reprise, vœux, recensement, soldes, premiers rendez-vous de l'année. Ce qui doit paraître la première semaine se prépare donc avant de partir. Quatre gestes suffisent pour éviter la page blanche du 4 janvier.
 ---
 
@@ -93,6 +93,8 @@ Avant de partir, un dossier « Janvier » partagé, avec quatre sous-dossiers :
 - **Horaires** de janvier validés.
 
 ![Un dossier « Janvier » avec les photos, les dates, les textes et les horaires rassemblés.](p07.jpg "En janvier, plus rien à chercher.")
+
+::: reserve La liste de contrôle à cocher avant les congés.
 
 ## La liste de contrôle avant de partir
 

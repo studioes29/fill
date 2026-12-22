@@ -1,4 +1,5 @@
-/* Bannière animée de l'accueil Fill. Boucle de 24 s pilotée par seek(t). */
+/* Scène animée de la rubrique « Vous demandez, Fill s'occupe du reste. » de l'accueil. Boucle pilotée par seek(t).
+   Format large (légendes à gauche, action à droite) dès 900 px de large, carré en dessous. */
 (() => {
 const host = document.querySelector('[data-banniere]');
 if (!host) return;
@@ -20,7 +21,7 @@ const PILE = [[-34, 868, -3], [22, 790, 2.2], [-12, 712, -1.6], [30, 634, 3.2], 
 const bounce = p => { const n = 7.5625, d = 2.75; if (p < 1 / d) return n * p * p; if (p < 2 / d) return n * (p -= 1.5 / d) * p + .75; if (p < 2.5 / d) return n * (p -= 2.25 / d) * p + .9375; return n * (p -= 2.625 / d) * p + .984375; };
 
 host.innerHTML = `
-<div class="bn" role="figure" aria-label="Animation : votre com déborde ? Les demandes s’accumulent et la page Facebook n’a rien publié depuis dix mois. Avec Fill, une demande de trois lignes devient une publication, une affiche, une actualité et une newsletter, validées par vous, déposées par chaque collègue et publiées à l’heure prévue. Fill : votre communication, sans perdre le fil.">
+<div class="bn" role="figure" aria-label="Animation : avec Fill, une demande de trois lignes devient une publication, une affiche, une actualité et une newsletter, validées par vous, déposées par chaque collègue et publiées à l’heure prévue.">
 <div class="bn-s">
   <div class="bx-a bn-intro"><div class="bn-eye">Communes, collectivités, PME</div><div class="bn-big"><span class="bx-w"><span>Votre</span></span> <span class="bx-w"><span>com</span></span><br><span class="bn-spill bx-it">${[...'déborde'].map(c => `<span class="bn-l">${c}</span>`).join('')}</span><span class="bn-q bx-it">\u202f?</span></div></div>
   <div class="bx-a bn-out"><svg class="bn-logo" viewBox="0 0 1376 720" aria-hidden="true"><g fill="#fff"><path d="M100 700V262C100 158 168 90 274 90H300V214H282C246 214 224 236 224 274V700Z"/><rect x="18" y="330" width="282" height="104" rx="8"/><rect x="360" y="330" width="124" height="370" rx="8"/><circle cx="422" cy="178" r="72"/></g><g fill="none" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"><path data-l1 stroke="#b8a4ff" pathLength="1" stroke-dasharray="1" d="M560 655C590 540 672 260 732 144C762 74 854 59 860 120C866 234 800 400 660 570C630 620 640 668 710 664C750 662 763 640 788 600"/><path data-l2 stroke="#ff8a6b" pathLength="1" stroke-dasharray="1" d="M788 600C818 540 900 260 960 144C990 74 1082 59 1088 120C1094 234 1028 400 888 570C858 620 868 668 938 664C1038 660 1088 615 1188 612C1258 610 1288 600 1318 575"/></g></svg>
@@ -84,6 +85,13 @@ host.innerHTML = `
 </div>`;
 
 const R = host.querySelector('.bn'), ST = R.querySelector('.bn-s');
+// zone d'action : le carré d'origine, déplacé à droite des légendes en format large
+const ACT = document.createElement('div'); ACT.className = 'bn-act';
+[...ST.children].forEach(c => { if (!c.matches('.bn-cap,.bn-sub,.bn-wipe,.bn-iris')) ACT.appendChild(c); });
+ST.insertBefore(ACT, ST.firstChild);
+ACT.insertAdjacentHTML('beforeend', `<svg class="bx-a bn-relais" viewBox="0 0 1376 720" aria-hidden="true"><g fill="#1a1a1a"><path d="M100 700V262C100 158 168 90 274 90H300V214H282C246 214 224 236 224 274V700Z"/><rect x="18" y="330" width="282" height="104" rx="8"/><rect x="360" y="330" width="124" height="370" rx="8"/><circle cx="422" cy="178" r="72"/></g><g fill="none" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"><path data-r1 stroke="#fff" pathLength="1" stroke-dasharray="1" d="M560 655C590 540 672 260 732 144C762 74 854 59 860 120C866 234 800 400 660 570C630 620 640 668 710 664C750 662 763 640 788 600"/><path data-r2 stroke="#ff8a6b" pathLength="1" stroke-dasharray="1" d="M788 600C818 540 900 260 960 144C990 74 1082 59 1088 120C1094 234 1028 400 888 570C858 620 868 668 938 664C1038 660 1088 615 1188 612C1258 610 1288 600 1318 575"/></g></svg>`);
+ST.querySelector('.bn-wipe').setAttribute('preserveAspectRatio', 'none');
+let LARGE = false, SW = 1000, SH = 1000, AX = 0, AY = 0;
 const q = s => ST.querySelector(s), qa = s => [...ST.querySelectorAll(s)];
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const P = (t, a, b) => cl((t - a) / (b - a));
@@ -116,6 +124,7 @@ function buildCap(k) {
   cap.innerHTML = words.map(([w, it]) => `<span class="bx-w${it ? ' bx-it' : ''}"><span>${w}</span></span>`).join(' ');
   sub.textContent = CAPS[k][3];
   cap.classList.toggle('bx-big', k === 2);
+  if (LARGE) { const hh = cap.offsetHeight + (CAPS[k][3] ? 22 + sub.offsetHeight : 0); cap.style.top = Math.round((SH - hh) / 2) + 'px'; } else cap.style.top = '';
   sub.style.top = (cap.offsetTop + cap.offsetHeight + 22) + 'px';
 }
 function caps(t) {
@@ -140,7 +149,7 @@ function measure() {
   qa('[data-lv],[data-rev],[data-team],.bn-req,[data-fb]').forEach(e => { e.style.visibility = 'visible'; e.style.transform = 'none'; });
   qa('[data-lv]').forEach(e => SZ[e.dataset.lv] = [e.offsetWidth, e.offsetHeight]);
   // positions en unités de scène, indépendantes des transformations en cours (entrée de page comprise)
-  const off = el => { let x = 0, y = 0, e = el; while (e && e !== ST) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; };
+  const off = el => { let x = 0, y = 0, e = el; while (e && e !== ACT) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; };
   const ctr = el => { const [x, y] = off(el); return [x + el.offsetWidth / 2, y + el.offsetHeight / 2]; };
   const qe = q('.bn-q'), [qx, qy] = off(qe); QX = qx + qe.offsetWidth * .62; QY = qy + qe.offsetHeight * .78;
   SEND = ctr(q('[data-send]')); const v = ctr(q('[data-val]')); VAL = [v[0] + 500, v[1] + 380];
@@ -148,6 +157,12 @@ function measure() {
 
 function legacy(t) {
   caps(t);
+  // format large : le logo se dessine à droite pendant « Fill prend le relais. »
+  const rl = q('.bn-relais');
+  if (LARGE && t >= 5.8 && t < 7.35) { const p = back(P(t, 5.85, 6.25)), out = eio(P(t, 7.07, 7.35));
+    S(rl, { x: 270, y: 505 + (1 - p) * 40 - 26 * out, s: .92 + .08 * p, o: P(t, 5.85, 5.97) * (1 - out) });
+    q('[data-r1]').style.strokeDashoffset = 1 - eio(P(t, 6.0, 6.4)); q('[data-r2]').style.strokeDashoffset = 1 - eio(P(t, 6.3, 6.95));
+  } else hide(rl);
   // fond : bascule lavande au moment du « Confiez-la à Fill »
 
   // ---------- A. les demandes s'accumulent (0 à 5.9)
@@ -257,15 +272,15 @@ function legacy(t) {
 
 // ---------- régie : temps réel → temps des scènes, intro, fond, conclusion
 // vitesses par séquence (réel / scène) et temps de pause pour laisser lire avant chaque sortie
-const INTRO = 4.0;
+const INTRO = 0.7;
 const SEG = [[0, 5.6, 1.25], [5.6, 7.35, 1.45], [7.35, 10.12, 1.55], [10.12, 21.35, 1.33], [21.35, 23.95, 1.3]];
 const HOLDS = [[4.6, .8], [6.95, .7], [10.62, .35], [11.17, .35], [11.72, .35], [12.72, 1.1], [15.25, .7], [18.05, .9], [21.0, .6], [23.35, .9]];
-const MAP = [[INTRO, 0]];
-(() => { let r = INTRO, L = 0; const stops = [...new Set([...SEG.flatMap(s => [s[0], s[1]]), ...HOLDS.map(h => h[0])])].sort((a, b) => a - b);
+const MAP = [[INTRO, 5.6]];
+(() => { let r = INTRO, L = 5.6; const stops = [...new Set([...SEG.flatMap(s => [s[0], s[1]]), ...HOLDS.map(h => h[0])])].sort((a, b) => a - b);
   for (const s of stops) { if (s <= L) { const h = HOLDS.find(h => h[0] === s); if (h && s === L) { r += h[1]; MAP.push([r, L]); } continue; }
     const sp = SEG.find(g => L >= g[0] && L < g[1])[2]; r += (s - L) * sp; L = s; MAP.push([r, L]);
     const h = HOLDS.find(h => h[0] === s); if (h) { r += h[1]; MAP.push([r, L]); } } })();
-const OUT = MAP[MAP.length - 1][0] - .2; DUR = OUT + 5.4;
+const OUT = MAP[MAP.length - 1][0] - .2; DUR = OUT + .05;
 function toLegacy(t) {
   if (t < MAP[0][0] || t >= OUT) return 23.99;
   for (let i = 1; i < MAP.length; i++) if (t < MAP[i][0]) { const [a, la] = MAP[i - 1], [b, lb] = MAP[i]; return la + (t - a) / (b - a) * (lb - la); }
@@ -275,7 +290,6 @@ function toLegacy(t) {
 function fromLegacy(L) { for (let i = 1; i < MAP.length; i++) if (L <= MAP[i][1] && MAP[i][1] > MAP[i - 1][1]) { const [a, la] = MAP[i - 1], [b, lb] = MAP[i]; return a + (L - la) / (lb - la) * (b - a); } return MAP[MAP.length - 1][0]; }
 let QX = 640, QY = 600, SEND = [830, 880], VAL = [720, 715]; // mesurés au démarrage
 const TR = () => [
-  [INTRO, 'iris', '#1a1a1a', QX, QY],
   [fromLegacy(5.6), 'wipe', '#b8a4ff'],
   [fromLegacy(7.35), 'wipe', '#f8f5f2'],
   [fromLegacy(10.12), 'iris', '#ffe0d5', SEND[0], SEND[1]],
@@ -283,18 +297,16 @@ const TR = () => [
   [fromLegacy(15.67), 'iris', '#ece6ff', 270, 640],
   [fromLegacy(18.52), 'wipe', '#f8f5f2'],
   [fromLegacy(21.37), 'iris', '#fff1c9', 500, 500],
-  [OUT, 'wipe', '#1a1a1a'],
-  [DUR, 'wipe', '#ff8a6b'],
 ];
 const wp = () => ST.querySelector('[data-wp]'), iris = () => ST.querySelector('.bn-iris');
 function bg(t) {
-  const L = TR(); let col = '#ff8a6b'; L.forEach(tr => { if (t >= tr[0] && tr[0] < DUR) col = tr[2]; });
+  const L = TR(); let col = '#fff1c9'; L.forEach(tr => { if (t >= tr[0] && tr[0] < DUR) col = tr[2]; });
   ST.style.setProperty('--bn-bg', col); ST.style.setProperty('--bn-fg', col === '#1a1a1a' ? '#ffffff' : '#1a1a1a');
   const w = wp(), ir = iris(); w.parentNode.style.visibility = 'hidden'; ir.style.visibility = 'hidden';
   L.forEach(([tb, kind, c, x, y]) => {
     const d = kind === 'wipe' ? .62 : .55; if (t < tb - d || t >= tb) return; const p = eio(P(t, tb - d, tb));
     if (kind === 'wipe') { w.parentNode.style.visibility = 'visible'; w.setAttribute('stroke', c); w.style.strokeDashoffset = 1 - p; }
-    else { ir.style.visibility = 'visible'; ir.style.background = c; ir.style.clipPath = `circle(${Math.max(.1, p * 1450)}px at ${x}px ${y}px)`; }
+    else { ir.style.visibility = 'visible'; ir.style.background = c; ir.style.clipPath = `circle(${Math.max(.1, p * (LARGE ? 2300 : 1450))}px at ${x + AX}px ${y + AY}px)`; }
   });
 }
 function words(el, t, a, step, dur) { el.querySelectorAll('.bx-w>span').forEach((w, j) => { const p = back(P(t, a + j * step, a + j * step + dur)); w.style.transform = `translateY(${(1 - p) * 115}%)`; }); }
@@ -302,14 +314,14 @@ function seek(t) {
   t = ((t % DUR) + DUR) % DUR; bg(t); legacy(toLegacy(t));
   // intro : « Pas de service com ? »
   const intro = q('.bn-intro');
-  if (t < INTRO) { S(intro, {}); words(intro.querySelector('.bn-big'), t, .3, .2, .7);
+  if (false) { S(intro, {}); words(intro.querySelector('.bn-big'), t, .3, .2, .7);
     intro.querySelectorAll('.bn-l').forEach((l, i) => { const a = .9 + i * .07, p = back(P(t, a, a + .55)), wob = t > 1.8 ? Math.sin(t * 7 + i * 1.3) * 2.5 : 0;
       l.style.transform = `translateY(${(1 - p) * -140}%) rotate(${(1 - p) * (i % 2 ? 24 : -18) + wob}deg)`; l.style.opacity = P(t, a, a + .1); });
     const qq = back(P(t, 1.55, 1.95)); const qe = intro.querySelector('.bn-q'); qe.style.transform = `scale(${qq}) rotate(${(1 - qq) * -30}deg)`; qe.style.opacity = P(t, 1.55, 1.62);
     const e = eo(P(t, .1, .5)); S(intro.querySelector('.bn-eye'), { y: (1 - e) * 16, o: e }); } else hide(intro);
   // conclusion : logo et signature
   const out = q('.bn-out');
-  if (t >= OUT) { const o = t - OUT; S(out, {});
+  if (false) { const o = t - OUT; S(out, {});
     const lp = back(P(o, .15, .65)); S(q('.bn-logo'), { y: (1 - lp) * 40, s: .9 + .1 * lp, o: P(o, .15, .3) });
     q('[data-l1]').style.strokeDashoffset = 1 - eio(P(o, .4, .95)); q('[data-l2]').style.strokeDashoffset = 1 - eio(P(o, .85, 1.7));
     words(q('.bn-tag'), o, 1.4, .09, .6);
@@ -318,7 +330,14 @@ function seek(t) {
 }
 
 // ---------- lecture
-function fit() { const w = R.clientWidth; ST.style.transform = `scale(${w / 1000})`; }
+function fit() {
+  const big = host.parentNode.clientWidth >= 900;
+  if (big !== LARGE || !fit.fait) { fit.fait = 1; LARGE = big; host.classList.toggle('large', big); R.classList.toggle('large', big);
+    SW = big ? 1920 : 1000; SH = big ? 770 : 1000; AX = big ? 880 : 0; AY = big ? -240 : 0;
+    ST.style.width = SW + 'px'; ST.style.height = SH + 'px'; ACT.style.left = AX + 'px'; ACT.style.top = AY + 'px'; capK = -1; }
+  ST.style.transform = `scale(${R.clientWidth / SW})`;
+}
+addEventListener('resize', fit);
 new ResizeObserver(fit).observe(R); fit();
 let playing = !RM, visible = true, t0 = performance.now(), tPause = 0, raf = 0;
 const pp = R.querySelector('.bn-pp');

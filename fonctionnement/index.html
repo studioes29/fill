@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-i="../assets/n/i/">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at https://app.cal.com 'sha256-UxC0S3TD/KJW7yIKyFZHp6B+QjGa7DP1/Azcbod8NPM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://studioes.goatcounter.com; font-src 'self'; connect-src 'self' https://nfnbseonwgmtouxsaajd.supabase.co https://studioes.goatcounter.com https://app.cal.com https://cal.com; frame-src https://cal.com https://app.cal.com; form-action 'self'; base-uri 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Fonctionnement · Demandes, délais, validations · Fill</title>
+<title>Comment fonctionne Fill : demandes, délais, validations</title>
 <meta name="description" content="Comment une demande est traitée, validée et publiée : délais écrits, accès pour toute votre équipe, deux allers-retours de corrections, fichiers sources remis.">
 <link rel="canonical" href="https://fill.studioes.fr/fonctionnement/">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -15,238 +15,55 @@
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Fill">
 <meta property="og:url" content="https://fill.studioes.fr/fonctionnement/">
-<meta property="og:title" content="Fonctionnement · Demandes, délais, validations · Fill">
+<meta property="og:title" content="Comment fonctionne Fill : demandes, délais, validations">
 <meta property="og:description" content="Comment une demande est traitée, validée et publiée : délais écrits, accès pour toute votre équipe, deux allers-retours de corrections, fichiers sources remis.">
-<meta property="og:image" content="https://fill.studioes.fr/assets/og.png">
-<meta property="og:image:alt" content="Logo Fill et accroche « Votre communication, sans perdre le fil. »">
+<meta property="og:image" content="https://fill.studioes.fr/assets/og/methode.jpg">
+<meta property="og:image:alt" content="Un circuit court, quatre messages">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Fonctionnement · Demandes, délais, validations · Fill">
+<meta name="twitter:title" content="Comment fonctionne Fill : demandes, délais, validations">
 <meta name="twitter:description" content="Comment une demande est traitée, validée et publiée : délais écrits, accès pour toute votre équipe, deux allers-retours de corrections, fichiers sources remis.">
-<meta name="twitter:image" content="https://fill.studioes.fr/assets/og.png">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/assets/icon-96.png" sizes="96x96" type="image/png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="twitter:image" content="https://fill.studioes.fr/assets/og/methode.jpg">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="/assets/icon-96.png?v=3" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="../assets/f/br.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/f/it.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/t.css?v=39">
+<link rel="preload" href="../assets/f/ur-i.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(h){try{var e=JSON.parse(localStorage.getItem("fil.v1")||"{}");if(e.public==="e")h.dataset.cible="e"}catch(_){}try{var t=+sessionStorage.getItem("fil.nav");if(t&&Date.now()-t<1500)h.classList.add("entre");sessionStorage.removeItem("fil.nav")}catch(_){}})(document.documentElement)</script>
-<noscript><style>.js-only{display:none!important}</style></noscript>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ProfessionalService","@id":"https://fill.studioes.fr/#fill","name":"Fill","description":"Service de communication externalisé pour les communes, collectivités et PME : site, réseaux sociaux, bulletin, visuels, presse, à prix fixe.","url":"https://fill.studioes.fr/","email":"contact@studioes.fr","telephone":"+33651222107","areaServed":[{"@type":"Country","name":"France"}],"parentOrganization":{"@type":"Organization","name":"Studio ES","url":"https://studioes.fr/"},"makesOffer":[{"@type":"Offer","name":"Essentiel","priceCurrency":"EUR","price":"490","priceSpecification":{"@type":"UnitPriceSpecification","price":490,"priceCurrency":"EUR","unitText":"mois"},"url":"https://fill.studioes.fr/formules/"},{"@type":"Offer","name":"Régulier","priceCurrency":"EUR","price":"990","priceSpecification":{"@type":"UnitPriceSpecification","price":990,"priceCurrency":"EUR","unitText":"mois"},"url":"https://fill.studioes.fr/formules/"},{"@type":"Offer","name":"Soutenu","priceCurrency":"EUR","price":"1890","priceSpecification":{"@type":"UnitPriceSpecification","price":1890,"priceCurrency":"EUR","unitText":"mois"},"url":"https://fill.studioes.fr/formules/"},{"@type":"Offer","name":"Relais","priceCurrency":"EUR","price":"690","priceSpecification":{"@type":"UnitPriceSpecification","price":690,"priceCurrency":"EUR","unitText":"semaine"},"url":"https://fill.studioes.fr/relais/"}],"logo":"https://fill.studioes.fr/assets/icon-512.png","image":"https://fill.studioes.fr/assets/og.png","contactPoint":{"@type":"ContactPoint","contactType":"customer service","email":"contact@studioes.fr","telephone":"+33651222107","availableLanguage":"fr"},"founder":{"@type":"Person","name":"Ewen Soupault","jobTitle":"Fondateur","worksFor":{"@type":"Organization","name":"Studio ES","url":"https://studioes.fr/"}},"sameAs":["https://studioes.fr/"],"knowsLanguage":"fr"},{"@type":"WebPage","url":"https://fill.studioes.fr/fonctionnement/","inLanguage":"fr-FR","isPartOf":{"@type":"WebSite","@id":"https://fill.studioes.fr/#site","url":"https://fill.studioes.fr/","name":"Fill"},"@id":"https://fill.studioes.fr/fonctionnement/#page","name":"Fonctionnement · Demandes, délais, validations · Fill","description":"Comment une demande est traitée, validée et publiée : délais écrits, accès pour toute votre équipe, deux allers-retours de corrections, fichiers sources remis.","about":{"@id":"https://fill.studioes.fr/#fill"},"breadcrumb":{"@id":"https://fill.studioes.fr/fonctionnement/#ariane"}},{"@type":"BreadcrumbList","@id":"https://fill.studioes.fr/fonctionnement/#ariane","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://fill.studioes.fr/"},{"@type":"ListItem","position":2,"name":"Fonctionnement","item":"https://fill.studioes.fr/fonctionnement/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ProfessionalService","@id":"https://fill.studioes.fr/#fill","name":"Fill","description":"Service de communication externalisé pour les communes, collectivités et PME : site, réseaux sociaux, bulletin, visuels, presse, à prix fixe.","url":"https://fill.studioes.fr/","email":"contact@studioes.fr","telephone":"+33651222107","areaServed":[{"@type":"Country","name":"France"}],"parentOrganization":{"@type":"Organization","name":"Studio ES","url":"https://studioes.fr/"},"makesOffer":[{"@type":"Offer","name":"Essentiel","priceCurrency":"EUR","price":"490","priceSpecification":{"@type":"UnitPriceSpecification","price":490,"priceCurrency":"EUR","unitText":"mois"},"url":"https://fill.studioes.fr/formules/"},{"@type":"Offer","name":"Régulier","priceCurrency":"EUR","price":"990","priceSpecification":{"@type":"UnitPriceSpecification","price":990,"priceCurrency":"EUR","unitText":"mois"},"url":"https://fill.studioes.fr/formules/"},{"@type":"Offer","name":"Soutenu","priceCurrency":"EUR","price":"1890","priceSpecification":{"@type":"UnitPriceSpecification","price":1890,"priceCurrency":"EUR","unitText":"mois"},"url":"https://fill.studioes.fr/formules/"},{"@type":"Offer","name":"Relais","priceCurrency":"EUR","price":"690","priceSpecification":{"@type":"UnitPriceSpecification","price":690,"priceCurrency":"EUR","unitText":"semaine"},"url":"https://fill.studioes.fr/relais/"}],"logo":"https://fill.studioes.fr/assets/icon-512.png","image":"https://fill.studioes.fr/assets/og.png","contactPoint":{"@type":"ContactPoint","contactType":"customer service","email":"contact@studioes.fr","telephone":"+33651222107","availableLanguage":"fr"},"sameAs":["https://studioes.fr/","https://www.instagram.com/fill.communication/","https://www.linkedin.com/company/fill-communication/"],"knowsLanguage":"fr"},{"@type":"WebPage","url":"https://fill.studioes.fr/fonctionnement/","inLanguage":"fr-FR","isPartOf":{"@type":"WebSite","@id":"https://fill.studioes.fr/#site","url":"https://fill.studioes.fr/","name":"Fill"},"@id":"https://fill.studioes.fr/fonctionnement/#page","name":"Comment fonctionne Fill : demandes, délais, validations","description":"Comment une demande est traitée, validée et publiée : délais écrits, accès pour toute votre équipe, deux allers-retours de corrections, fichiers sources remis.","about":{"@id":"https://fill.studioes.fr/#fill"},"breadcrumb":{"@id":"https://fill.studioes.fr/fonctionnement/#ariane"}},{"@type":"BreadcrumbList","@id":"https://fill.studioes.fr/fonctionnement/#ariane","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://fill.studioes.fr/"},{"@type":"ListItem","position":2,"name":"Fonctionnement","item":"https://fill.studioes.fr/fonctionnement/"}]}]}</script>
+
+<link rel="stylesheet" href="../assets/n/chrome.css?v=16"><link rel="stylesheet" href="../assets/n/n.css?v=16">
 </head>
-<body data-rub="fonctionnement" data-parent="../" data-parent-l="Accueil">
-<a class="evite" href="#contenu">Aller au contenu</a>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="ic-c" viewBox="0 0 24 24"><path d="M3.5 9.5L12 4l8.5 5.5M5.5 10v8M10 10v8M14 10v8M18.5 10v8M3.5 20h17"/></symbol>
-  <symbol id="ic-e" viewBox="0 0 24 24"><path d="M4 8.5h16v10.5H4zM9 8.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2.5M4 13h16"/></symbol>
-  <symbol id="ar" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-  <symbol id="al" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
-  <symbol id="ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
-  <symbol id="no" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
-  <symbol id="pl" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="mo" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
-  <symbol id="ca" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
-  <symbol id="ms" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
-  <symbol id="dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
-  <symbol id="li" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
-  <symbol id="me" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-  <symbol id="pa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
-  <symbol id="pv" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
-</svg>
-
-<header class="hd" id="hd">
-  <div class="w">
-    <a class="lg" href="../" aria-label="Fill, accueil"><svg viewBox="0 0 1376 720" role="img" aria-hidden="true"><g class="lg-fi"><path d="M100 700V262C100 158 168 90 274 90H300V214H282C246 214 224 236 224 274V700Z"/><rect x="18" y="330" width="282" height="104" rx="8"/><rect x="360" y="330" width="124" height="370" rx="8"/><circle cx="422" cy="178" r="72"/></g><g class="lg-ll" fill="none" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"><path class="lg-l1" pathLength="1" d="M560 655C590 540 672 260 732 144C762 74 854 59 860 120C866 234 800 400 660 570C630 620 640 668 710 664C750 662 763 640 788 600"/><path class="lg-l2" pathLength="1" d="M788 600C818 540 900 260 960 144C990 74 1082 59 1088 120C1094 234 1028 400 888 570C858 620 868 668 938 664C1038 660 1088 615 1188 612C1258 610 1288 600 1318 575"/></g></svg></a>
-    <nav class="nav" aria-label="Menu principal"><a href="../formules/">Formules</a><a href="../fonctionnement/" aria-current="page">Fonctionnement</a><a href="../simulateur/">Estimer</a></nav>
-    <div class="hd-d">
-      <a class="hd-ec" href="/espace/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.8 19.5c1.3-3.3 4-5 7.2-5s5.9 1.7 7.2 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Espace client</span></a>
-      <a class="bt sm" href="../contact/" data-cal><span class="long">Prendre rendez-vous</span><span class="court">Rendez-vous</span> <span class="ar"><svg class="i"><use href="#ar"/></svg></span></a>
-      <button type="button" class="ic menu" aria-expanded="false" aria-controls="mn" aria-label="Ouvrir le menu"><span></span><span></span></button>
-    </div>
-  </div>
-  <div class="hd-prog" aria-hidden="true"><i></i></div>
-</header>
-<div class="mn" id="mn" aria-hidden="true" inert>
-  <nav aria-label="Menu mobile"><a href="../" style="--k:0">Accueil</a><a href="../formules/" style="--k:1">Formules</a><a href="../fonctionnement/" style="--k:2" aria-current="page">Fonctionnement</a><a href="../simulateur/" style="--k:3">Estimer</a><a href="../relais/" style="--k:4">Relais</a><a href="../calendrier/" style="--k:5">Votre trimestre</a><a href="../collectivites/" style="--k:6">Collectivités</a><a href="../entreprises/" style="--k:7">Entreprises</a><a href="../contact/" style="--k:8">Contact</a></nav>
-  <div class="mn-b"><a class="bt lg2 cl" href="/espace/">Mon espace client</a><a class="bt lg2" href="../contact/" data-cal>Prendre rendez-vous <span class="ar"><svg class="i"><use href="#ar"/></svg></span></a></div>
-</div>
-
+<body>
+<a class="ev" href="#contenu">Aller au contenu</a>
+<header class="nh" id="haut"><div class="nwr"><a class="nl" href="../" aria-label="Fill, accueil"><svg viewBox="0 0 1376 720" role="img" aria-hidden="true"><g class="lg-fi"><path d="M100 700V262C100 158 168 90 274 90H300V214H282C246 214 224 236 224 274V700Z"/><rect x="18" y="330" width="282" height="104" rx="8"/><rect x="360" y="330" width="124" height="370" rx="8"/><circle cx="422" cy="178" r="72"/></g><g class="lg-ll" fill="none" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"><path class="lg-l1" pathLength="1" d="M560 655C590 540 672 260 732 144C762 74 854 59 860 120C866 234 800 400 660 570C630 620 640 668 710 664C750 662 763 640 788 600"/><path class="lg-l2" pathLength="1" d="M788 600C818 540 900 260 960 144C990 74 1082 59 1088 120C1094 234 1028 400 888 570C858 620 868 668 938 664C1038 660 1088 615 1188 612C1258 610 1288 600 1318 575"/></g></svg></a><nav aria-label="Menu principal"><a href="../formules/">Formules</a><a href="../relais/">Relais</a><a href="../exemples/">Créations</a><a href="../fonctionnement/" aria-current=page>Méthode</a><a href="../ressources/">Ressources</a></nav><a class="nh-e" href="../espace/">Espace client</a><a class="nbt" href="../contact/">Rendez-vous</a></div></header>
+<button type="button" class="nr" hidden aria-label="Revenir à la page précédente"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M22 13H4M11 5.5L3.5 13L11 20.5"/></svg><span></span></button>
+<button type="button" class="nb" aria-label="Ouvrir le menu" aria-expanded="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 9.5H23"/><path d="M9 16.5H23"/></svg></button>
+<dialog class="nmn" aria-label="Menu"><div class="nm-i"><button type="button" class="nm-x" aria-label="Fermer le menu"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 5L21 21M21 5L5 21"/></svg></button>
+<svg class="nm-f" viewBox="0 0 400 800" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path pathLength="1" d="M430 236C340 250 272 330 306 424C330 490 412 478 400 420C386 358 300 420 302 522C304 616 372 648 430 636"/></svg>
+<nav aria-label="Menu"><a href="../formules/">Formules<small>À l’année, dès 490 € par mois</small></a><a href="../relais/">Relais<small>Le temps d’une absence</small></a><a href="../exemples/">Créations<small>Ce que Fill fabrique</small></a><a href="../fonctionnement/">Méthode<small>De la demande à la publication</small></a><a href="../ressources/">Ressources<small>Guides et modèles gratuits</small></a></nav>
+<div class="nm-b"><a class="nbt" href="../contact/#rdv">Prendre rendez-vous <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p><a href="../diagnostic/">Estimer mon besoin</a><a href="../espace/">Espace client</a><a href="mailto:contact@studioes.fr">contact@studioes.fr</a><a href="tel:+33651222107">06&nbsp;51&nbsp;22&nbsp;21&nbsp;07</a></p></div></div></dialog>
 <main id="contenu">
-<section class="ph">
-  <div class="w ph-g">
-    <div>
-      <p class="ariane"><a href="../">Accueil</a><span aria-hidden="true">/</span><span>Fonctionnement</span></p>
-      <h1 class="d">Un circuit court, <span class="it">écrit <span class="lie"><span class="trait">d’avance</span>.</span></span></h1>
-      <p class="lead">Une seule adresse pour vos demandes, une confirmation sous 24 h ouvrées, votre validation, puis la publication.</p>
-      <div class="bts"><a class="bt cl sm" href="#demarrer">Démarrer</a><a class="bt cl sm" href="#demande">Une demande</a><a class="bt cl sm" href="#equipe">Votre équipe</a><a class="bt cl sm" href="#regles">Règles et délais</a><a class="bt cl sm" href="#donnees">Données et fichiers</a></div>
-    </div>
-    <figure class="ph-ph ph-r"><img src="../assets/img/v/fonct-h.webp" alt="L’espace client sur téléphone : une affiche à relire et valider" width="880" height="1100"></figure>
-  </div>
-</section>
-
-<section class="sec serre" id="demarrer" aria-labelledby="t-dm">
-  <div class="w duo">
-    <div class="sec-t"><h2 class="d" id="t-dm">Démarrer, <span class="it">simplement.</span></h2><p class="lead">Opérationnel sous 24 h après votre accord, abonnement comme relais. Chaque étape est détaillée dans le <a class="lien" href="../dossier/">dossier de présentation</a>.</p></div>
-    <div class="etapes" data-fil>
-      <div class="et"><h3>Échange de 30 minutes</h3><p>Votre situation, vos canaux, votre volume. Rien à préparer.</p><p class="qd">Jour 1</p></div>
-      <div class="et"><h3>Proposition écrite</h3><p>Formule, mois type, prix et dates : de quoi signer, ou établir un bon de commande.</p><p class="qd">Sous 48 h ouvrées</p></div>
-      <div class="et"><h3>Accord et démarrage</h3><p>Vous ouvrez votre espace, indiquez vos accès et envoyez votre logo. Une personne valide de votre côté.</p><p class="qd">Opérationnel sous 24 h</p></div>
-      <div class="et"><h3>Premier mois</h3><p>Les demandes circulent. Un premier point fait le bilan en fin de mois.</p><p class="qd">Dès la première demande</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="sec feuille lav-c" id="demande" aria-labelledby="t-dd">
-  <div class="w">
-    <div class="sec-t"><h2 class="d" id="t-dd">Le trajet <span class="it">d’une demande.</span></h2><p class="lead">De votre côté, trois gestes : envoyer l’information, relire, répondre « D’accord ». Rien à installer, rien à apprendre.</p></div>
-    <div class="mm">
-      <div>
-        <div class="et4" id="etats" role="tablist" aria-orientation="vertical" aria-label="Les étapes d’une demande">
-          <button type="button" class="et4-b" role="tab" id="et-1" aria-controls="demo" aria-selected="true"><span class="n2">Étape 1</span><b>Vous demandez</b><span class="info"><span><p>Un courriel, une note, une photo prise au téléphone, avec la date souhaitée. Un seul canal d’entrée : ce qui arrive ailleurs y est renvoyé.</p><em>Confirmation sous 24 h ouvrées, avec les unités et la date</em></span></span></button>
-          <button type="button" class="et4-b" role="tab" id="et-2" aria-controls="demo" aria-selected="false" tabindex="-1"><span class="n2">Étape 2</span><b>Fill produit</b><span class="info"><span><p>Rédaction, visuel, mise en page, selon vos gabarits et votre ton : la même annonce, déclinée pour chaque canal.</p><em>Courantes en 1 à 2 jours ouvrés, créations en 5 jours ouvrés</em></span></span></button>
-          <button type="button" class="et4-b" role="tab" id="et-3" aria-controls="demo" aria-selected="false" tabindex="-1"><span class="n2">Étape 3</span><b>Vous validez</b><span class="info"><span><p>Une épreuve à relire, reçue par courriel : vous répondez « D’accord » depuis votre téléphone, sans vous connecter. Rien n’est publié sans l’accord de la personne désignée.</p><em>Deux allers-retours compris</em></span></span></button>
-          <button type="button" class="et4-b" role="tab" id="et-4" aria-controls="demo" aria-selected="false" tabindex="-1"><span class="n2">Étape 4</span><b>C’est publié</b><span class="info"><span><p>Fill publie lui-même sur vos comptes (réseaux, site, newsletter), à la date et à l’heure prévues, ou au meilleur moment pour votre public. L’imprimé vous est remis prêt à imprimer.</p><em>Les fichiers sources vous restent</em></span></span></button>
-        </div>
-      </div>
-      <div class="mm-v" id="demo" role="tabpanel" aria-label="Exemple d’une demande, de l’envoi à la publication">
-        <div class="scene4"><div class="piece-w"><div class="piece" data-f="brut" aria-hidden="true"></div><div class="epreuve" aria-hidden="true"></div></div></div>
-        <div class="dests" aria-hidden="true" hidden></div>
-      </div>
-      <div class="mm-b"><a class="ec-cta" href="/espace/#ouverture"><span class="ec-tx"><small>Votre espace client</small><b>Créer mon espace Fill</b><span class="t">Déposez vos demandes, suivez-les et relisez vos livrables en ligne. Ouverture en trois minutes.</span></span><span class="ec-go">Ouvrir mon espace <span class="f" aria-hidden="true"><svg class="i"><use href="#ar"/></svg></span></span></a></div>
-    </div>
-  </div>
-</section>
-
-<section class="sec feuille dk aubergine eq-f" id="equipe" aria-labelledby="t-eq">
-  <div class="w eq-g">
-    <div class="eq-txt">
-      <h2 class="d" id="t-eq">Plusieurs accès, <span class="it">un référent qui <span class="nw">les gère</span>.</span></h2>
-    </div>
-    <div class="eq-x">
-      <p class="lead"><span data-pour="c">Service communication, accueil, élus, associations municipales&nbsp;: chacun dépose ses demandes <span class="nw">lui-même</span>. Le référent de la commune reste le seul à gérer l’équipe, ses accès et son budget.</span><span data-pour="e" hidden>Chaque responsable dépose ses sujets <span class="nw">lui-même</span>. Le dirigeant, référent de l’espace, reste le seul à gérer l’équipe, ses accès et son budget.</span></p>
-      <div class="etapes">
-        <div class="et"><h3>Le référent invite</h3><p>Depuis la page Équipe de l’espace client&nbsp;: le nom, le courriel et le rôle de chaque collègue.</p></div>
-        <div class="et"><h3>Chacun a son accès</h3><p>La personne invitée reçoit un courriel pour choisir son mot de passe, puis se connecte avec son propre accès.</p></div>
-        <div class="et"><h3>Le référent garde la main</h3><p>Il change un rôle, ajuste un plafond, donne son accord au-delà, retire un accès&nbsp;: à tout moment.</p><p class="qd">Jusqu’à 25 personnes, sans surcoût</p></div>
-      </div>
-    </div>
-    <figure class="eq-maq" aria-label="Aperçu de la page Équipe de l’espace client">
-      <div class="eq-app">
-        <div class="eq-h"><span><small><span data-pour="c">Commune de Saint-Ivenec</span><span data-pour="e" hidden>Maison Blé</span></small><b>Équipe</b></span><span class="eq-bt" aria-hidden="true"><svg class="i"><use href="#pl"/></svg>Inviter</span></div>
-        <ul class="eq-l" data-pour="c">
-          <li style="--k:0"><i class="av a1">ML</i><span class="t"><b>Marion Le Bihan</b><small>Directrice générale des services</small></span><em class="rl rf">Référente</em></li>
-          <li style="--k:1"><i class="av a2">YC</i><span class="t"><b>Yannick Coat</b><small>Service culture</small><span class="jg" aria-hidden="true"><i style="--v:.66"></i></span><small class="jg-t">4 unités sur 6 ce mois</small></span><em class="rl ct">Contributeur</em></li>
-          <li style="--k:2"><i class="av a3">GR</i><span class="t"><b>Gaëlle Riou</b><small>Maire adjointe à la culture</small></span><em class="rl lc">Lecture seule</em></li>
-          <li class="nouv" style="--k:3"><i class="av a4">CL</i><span class="t"><b>Claire Le Goff</b><small>Accueil de la mairie · invitée à l’instant</small></span><em class="rl ct">Contributrice</em></li>
-        </ul>
-        <ul class="eq-l" data-pour="e" hidden>
-          <li style="--k:0"><i class="av a1">LC</i><span class="t"><b>Léa Cadoret</b><small>Gérante</small></span><em class="rl rf">Référente</em></li>
-          <li style="--k:1"><i class="av a2">HM</i><span class="t"><b>Hugo Morvan</b><small>Responsable de la boutique</small><span class="jg" aria-hidden="true"><i style="--v:.5"></i></span><small class="jg-t">3 unités sur 6 ce mois</small></span><em class="rl ct">Contributeur</em></li>
-          <li style="--k:2"><i class="av a3">JP</i><span class="t"><b>Jeanne Prigent</b><small>Associée</small></span><em class="rl lc">Lecture seule</em></li>
-          <li class="nouv" style="--k:3"><i class="av a4">TK</i><span class="t"><b>Tanguy Kerneis</b><small>Chef de cuisine · invité à l’instant</small></span><em class="rl ct">Contributeur</em></li>
-        </ul>
-      </div>
-      <div class="eq-acc" aria-hidden="true"><small>Accord demandé</small><b><span data-pour="c">Yannick dépasse son plafond de 2&nbsp;unités</span><span data-pour="e" hidden>Hugo dépasse son plafond de 2&nbsp;unités</span></b><span class="eq-acc-b"><span>Refuser</span><span class="on">Accorder</span></span></div>
-      <div class="eq-toast" aria-hidden="true"><svg class="i"><use href="#ok"/></svg><span data-pour="c">Invitation envoyée à Claire</span><span data-pour="e" hidden>Invitation envoyée à Tanguy</span></div>
-    </figure>
-  </div>
-  <div class="w">
-      <ul class="eq-r lig" aria-label="Les trois rôles">
-        <li><em class="rl rf">Référent</em><p>Gère l’équipe et le budget : invite, choisit les droits, fixe les plafonds, valide les livrables et commande les unités.</p></li>
-        <li><em class="rl ct">Contributeur</em><p>Dépose ses demandes et relit les livrables, dans la limite du plafond mensuel fixé par le référent.</p></li>
-        <li><em class="rl lc">Lecture seule</em><p>Suit les demandes et les livrables, sans en déposer.</p></li>
-      </ul>
-  </div>
-</section>
-
-<section class="sec feuille sable" id="regles" aria-labelledby="t-rg">
-  <div class="w">
-    <div class="sec-t"><h2 class="d" id="t-rg">Ce qui est écrit <span class="it">d’avance.</span></h2></div>
-    <ul class="chiffres" aria-label="Les engagements principaux">
-      <li><b>24 h</b><span>ouvrées pour confirmer une demande</span></li>
-      <li><b>1 à 2 j</b><span>ouvrés pour une demande courante, selon la formule</span></li>
-      <li><b>5 j</b><span>ouvrés pour une création</span></li>
-      <li><b>2</b><span>allers-retours de corrections par livrable</span></li>
-    </ul>
-    <details class="qa tab-d"><summary>Le tableau complet, par formule</summary><div>
-    <div class="tab-wrap">
-      <table class="tab">
-        <thead><tr><th scope="col"></th><th scope="col">Essentiel</th><th scope="col">Régulier</th><th scope="col">Soutenu</th><th scope="col">Relais</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Confirmation d’une demande</th><td>24 h ouvrées</td><td>24 h ouvrées</td><td>24 h ouvrées</td><td>24 h ouvrées</td></tr>
-          <tr><th scope="row">Demandes courantes<small>publication, actualité, agenda, visuel sur gabarit, communiqué</small></th><td>2 jours ouvrés</td><td>2 jours ouvrés</td><td>1 jour ouvré</td><td>1 jour ouvré</td></tr>
-          <tr><th scope="row">Créations<small>affiche, flyer, newsletter, page de site</small></th><td colspan="4">5 jours ouvrés</td></tr>
-          <tr><th scope="row">Bulletin ou magazine</th><td colspan="4">Rétroplanning fixé ensemble, éléments à fournir trois semaines avant parution</td></tr>
-          <tr><th scope="row">Reportage photo</th><td colspan="4">Date convenue ensemble, au moins une semaine à l’avance</td></tr>
-          <tr><th scope="row">Urgences (24 h ouvrées)</th><td>+1 unité</td><td>+1 unité</td><td>2 par mois incluses</td><td>Sans majoration</td></tr>
-          <tr><th scope="row">Point de suivi</th><td>Trimestriel</td><td>Mensuel</td><td>Tous les 15 jours</td><td>Hebdomadaire</td></tr>
-          <tr><th scope="row">Corrections</th><td colspan="4">Deux allers-retours par livrable</td></tr>
-          <tr><th scope="row">Jours ouvrés</th><td colspan="4">Du lundi au vendredi, hors jours fériés</td></tr>
-        </tbody>
-      </table>
-    </div></div></details>
-    <div class="pts t3" style="margin-top:14px" tabindex="0" role="region" aria-label="Disponibilités de Fill">
-      <div class="pt"><h3>À tout moment</h3><p>Vos demandes se déposent quand vous le souhaitez, par l’espace ou par mail. Chacune est confirmée sous 24 h ouvrées.</p></div>
-      <div class="pt"><h3>Toute l’année</h3><p>Aucune période de fermeture : le service continue pendant l’été et les vacances scolaires.</p></div>
-      <div class="pt"><h3>Les périodes sensibles</h3><p>Avant une élection, les contenus d’une collectivité sont relus avec les règles de la période, et signalés quand un doute existe.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="sec feuille nuit dk" id="donnees" aria-labelledby="t-dn">
-  <div class="w duo">
-    <div class="sec-t"><h2 class="d" id="t-dn">Ce qui vous <span class="it">appartient.</span></h2></div>
-    <div class="qas">
-      <details class="qa"><summary>Les fichiers sources</summary><div><p>Tous les fichiers produits vous sont remis dans un dossier partagé, au fil de l’eau : visuels, fichiers de mise en page, gabarits, textes. Les droits d’usage sont cédés pour vos supports, sans limite de durée.</p></div></details>
-      <details class="qa"><summary>Les accès</summary><div><p>Fill utilise des accès que vous créez et que vous pouvez retirer à tout moment. Fill n’est jamais l’unique administrateur d’un de vos outils.</p></div></details>
-      <details class="qa"><summary>Les données personnelles</summary><div><p>Quand Fill traite des données personnelles pour vous (fichier d’abonnés à une newsletter, par exemple), c’est en sous-traitant au sens du RGPD : une clause précise ce qui est traité, pour quoi, et comment c’est supprimé en fin de contrat.</p></div></details>
-      <details class="qa"><summary>La fin du contrat</summary><div><p>À la fin du contrat, un dossier de restitution vous est remis : accès, fichiers, gabarits, calendrier, liste des publications. Une heure de passation est comprise si quelqu’un prend la suite. Les données de l’Espace Fill sont ensuite supprimées dans les trois mois, sauf les factures, conservées dix ans.</p></div></details>
-      <details class="qa"><summary>La facturation</summary><div><p>Pour une entreprise, l’abonnement est réglé chaque mois à l’avance, au choix par virement automatique (un virement permanent que vous programmez depuis votre banque, d’après l’échéancier envoyé par Fill ; l’IBAN figure sur la facture) ou par carte en ligne, avec le lien de paiement personnel indiqué sur chaque facture. L’abonnement démarre le jour du premier règlement (dès le paiement par carte, ou à réception du virement) : ce jour devient sa date anniversaire. Les unités de la première période sont créditées à ce règlement, puis celles de chaque période mensuelle à la même date, une fois la mensualité réglée. Pour une collectivité, l’abonnement démarre à la validation du bon de commande ; la facture mensuelle est émise à terme échu, à la fin de chaque période, déposée sur Chorus Pro et payée à 30 jours. TVA non applicable à ce jour (article 293 B du CGI).</p></div></details>
-    </div>
-  </div>
-</section>
-
-<section class="sec feuille rouge" aria-labelledby="t-go">
-  <div class="w">
-    <div class="sec-t"><h2 class="d" id="t-go">Le reste se dit <span class="it">en 30 minutes.</span></h2></div>
-    <div class="fin">
-      <a class="ca" href="../formules/"><b>Les formules</b><span>Prix, volumes, inclus et exclus.</span><span class="go"><svg class="i"><use href="#ar"/></svg></span></a>
-      <a class="ca" href="../conditions/"><b>Les conditions</b><span>Le texte complet, à relire avant de signer.</span><span class="go"><svg class="i"><use href="#ar"/></svg></span></a>
-      <a class="ca pr" href="../contact/" data-cal><b>Un <span class="nw">rendez-vous</span></b><span>30 minutes en visio, sans engagement.</span><span class="go" aria-hidden="true"><svg class="i"><use href="#ca"/></svg></span></a>
-    </div>
-  </div>
-</section>
-
+<section class="pg fn"><div class="w"><div class="fn-t"><h1>Un circuit court<span class="re">quatre messages</span></h1><p class="pg-l">Vous envoyez l’information, vous relisez, vous répondez « D’accord ». Rien à installer, rien à apprendre.</p></div><ol class="mas"><li class="ma v ap0"><header><i aria-hidden="true">A</i><p><b>Accueil de la mairie</b><span>Horaires d’été</span></p><time>lun. 9 h 12</time></header><p>Lundi prochain on passe aux horaires d’été. Tous les ans, des gens trouvent porte close. Il faudrait que ça se voie.</p></li><li class="ma f ap0"><header><i aria-hidden="true"><svg viewBox="500 60 860 660"><path class="lg-l1" d="M560 655C590 540 672 260 732 144C762 74 854 59 860 120C866 234 800 400 660 570C630 620 640 668 710 664C750 662 763 640 788 600"/><path class="lg-l2" d="M788 600C818 540 900 260 960 144C990 74 1082 59 1088 120C1094 234 1028 400 888 570C858 620 868 668 938 664C1038 660 1088 615 1188 612C1258 610 1288 600 1318 575"/></svg></i><p><b>Fill</b><span>Horaires d’été</span></p><time>lun. 9 h 40</time></header><p>Bien reçu. Une publication : <b>1 unité</b>, prête mercredi. Quelqu’un peut photographier la porte de la mairie ?</p></li><li class="ma f ap0"><header><i aria-hidden="true"><svg viewBox="500 60 860 660"><path class="lg-l1" d="M560 655C590 540 672 260 732 144C762 74 854 59 860 120C866 234 800 400 660 570C630 620 640 668 710 664C750 662 763 640 788 600"/><path class="lg-l2" d="M788 600C818 540 900 260 960 144C990 74 1082 59 1088 120C1094 234 1028 400 888 570C858 620 868 668 938 664C1038 660 1088 615 1188 612C1258 610 1288 600 1318 575"/></svg></i><p><b>Fill</b><span>À relire</span></p><time>mer. 11 h 05</time></header><button type="button" class="vo " data-n="lz-horaires" aria-label="Voir en grand : Horaires d’été de la mairie, publication"><span class="fe web"><img src="../assets/n/i/lz-horaires.webp" width="760" height="950" alt="Horaires d’été : la porte bleue de la mairie, son nom peint sur le bois" decoding="async" loading=lazy></span></button><p>Voici l’épreuve. Si tout va bien, répondez « D’accord ».</p></li><li class="ma v ap0"><header><i aria-hidden="true">A</i><p><b>Accueil de la mairie</b><span>À relire</span></p><time>mer. 11 h 20</time></header><p>D’accord !</p></li><li class="ma-z ap0"><b>Publié</b><span>Jeudi 1<sup>er</sup> juillet à 8 h, sur Facebook, Instagram et le site de la commune.</span></li></ol></div></section>
+<section class="sh e" id=demarrer><div class="w"><div class="sh-h ap0"><h2>Démarrer<span class="re">en quatre étapes</span></h2><div class="fx"><button type="button" data-d="-1" aria-label="Précédent"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button type="button" data-d="1" aria-label="Suivant"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div><div class="hz quatre" tabindex="0" role="group"><article class="ca a"><span class="ca-j">Jour 1</span><h3>Un échange</h3><p>30 minutes sur votre situation, vos canaux, votre volume. Rien à préparer.</p></article><article class="ca s"><span class="ca-j">Sous 48 h ouvrées</span><h3>Une proposition écrite</h3><p>Formule, mois type, prix et dates : de quoi signer, ou établir un bon de commande.</p></article><article class="ca s"><span class="ca-j">Opérationnel sous 24 h</span><h3>Votre accord</h3><p>Vous ouvrez votre espace, indiquez vos accès et envoyez votre logo. Une personne valide de votre côté.</p></article><article class="ca s"><span class="ca-j">Dès la première demande</span><h3>Le premier mois</h3><p>Les demandes circulent. Un premier point fait le bilan en fin de mois, et vous décidez de continuer.</p></article></div><p class="apr"><a class="bt" href="../espace/?demo">Essayer l’espace client <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p></div></section>
+<section class="sh a" id=equipe><div class="w"><div class="sh-h ap0"><h2>Chacun demande<span class="re">une seule personne décide</span></h2><div class="fx"><button type="button" data-d="-1" aria-label="Précédent"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button type="button" data-d="1" aria-label="Suivant"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div><div class="hz trio" tabindex="0" role="group"><article class="ca e"><h3>Référent</h3><p class="ca-n"><b>Marion, directrice des services</b></p><p>Gère l’équipe et le budget : invite, fixe les plafonds, valide et commande les unités.</p></article><article class="ca s"><h3>Contributeur</h3><p class="ca-n"><b>Yannick, service culture</b>4 unités sur 6 ce mois</p><p>Dépose ses demandes et relit ses supports, dans la limite de son plafond mensuel.</p></article><article class="ca s"><h3>Lecture seule</h3><p class="ca-n"><b>Gaëlle, élue à la culture</b></p><p>Suit les demandes et les supports, sans en déposer.</p></article></div><p class="apr">Jusqu’à 25 personnes, sans surcoût. Chacun a son propre accès, que le référent change ou retire à tout moment.</p></div></section>
+<section class="sh l" id=regles><div class="w"><div class="sh-h ap0"><h2>Les délais<span class="re">écrits d’avance</span></h2></div><div class="se"><div class="se-h" aria-hidden="true"><span>lun.</span><span>mar.</span><span>mer.</span><span>jeu.</span><span>ven.</span><span>lun.</span></div><div class="se-r"><h3>Une publication<span>1 unité</span></h3><ol><li class="se-p" style="grid-column:1"><b>Vous demandez</b><span>le matin</span></li><li class="se-p" style="grid-column:2"><b>C’est confirmé</b><span>unités et date</span></li><li class="se-p d" style="grid-column:3"><b>Vous relisez</b><span>et c’est publié</span></li></ol></div><div class="se-r"><h3>Une affiche<span>4 unités</span></h3><ol><li class="se-p" style="grid-column:1"><b>Vous demandez</b><span>le matin</span></li><li class="se-p" style="grid-column:2"><b>C’est confirmé</b><span>unités et date</span></li><li class="se-p" style="grid-column:3 / 6"><b>Fill compose</b><span>une idée, une mise en page</span></li><li class="se-p d" style="grid-column:6"><b>Vous relisez</b><span>deux corrections comprises</span></li></ol></div></div><p class="apr se-a">Délais d’Essentiel et de Régulier, en jours ouvrés. Avec Soutenu ou Relais : 1 jour pour une publication, 3 pour une affiche.</p><div class="qr"><details><summary>Les délais, formule par formule</summary><div><div class="df" data-f="1"><div class="pu" role="group" aria-label="Formule"><button type="button" aria-pressed="false" data-k="0">Essentiel</button><button type="button" aria-pressed="true" data-k="1">Régulier</button><button type="button" aria-pressed="false" data-k="2">Soutenu</button><button type="button" aria-pressed="false" data-k="3">Relais</button></div><dl><div><dt>Demandes courantes</dt><dd data-k="0">2 jours ouvrés</dd><dd data-k="1">2 jours ouvrés</dd><dd data-k="2">1 jour ouvré</dd><dd data-k="3">1 jour ouvré</dd></div><div><dt>Créations</dt><dd data-k="0">5 jours ouvrés</dd><dd data-k="1">5 jours ouvrés</dd><dd data-k="2">3 jours ouvrés</dd><dd data-k="3">3 jours ouvrés</dd></div><div><dt>Urgences, sous 24 h ouvrées</dt><dd data-k="0">+1 unité</dd><dd data-k="1">+1 unité</dd><dd data-k="2">2 par mois incluses</dd><dd data-k="3">sans majoration</dd></div><div><dt>Point de suivi</dt><dd data-k="0">chaque trimestre</dd><dd data-k="1">chaque mois</dd><dd data-k="2">tous les 15 jours</dd><dd data-k="3">chaque semaine</dd></div><div><dt>Confirmation d’une demande</dt><dd>24 h ouvrées</dd></div><div><dt>Reportage photo</dt><dd>date convenue une semaine avant</dd></div><div><dt>Bulletin ou magazine</dt><dd>rétroplanning fixé ensemble, éléments trois semaines avant parution</dd></div></dl><p>Jours ouvrés : du lundi au vendredi, hors jours fériés.</p></div></div></details><details><summary>Pendant l’été et les vacances</summary><div><p>Aucune période de fermeture : le service continue toute l’année.</p></div></details><details><summary>Avant une élection</summary><div><p>Les contenus d’une collectivité sont relus avec les règles de la période, et signalés quand un doute existe.</p></div></details></div></div></section>
+<section class="fi" id="contact"><div class="w"><div class="fi-t"><h2>À vous d’écrire<span class="re">trois lignes suffisent</span></h2><p>Un seul interlocuteur vous répond, sous 48&nbsp;h ouvrées, avec un prix.</p></div>
+<form class="fm" novalidate action="https://nfnbseonwgmtouxsaajd.supabase.co/functions/v1/formulaire" method="post"><header><span class="fm-l"><svg viewBox="0 0 1376 720" role="img" aria-hidden="true"><g class="lg-fi"><path d="M100 700V262C100 158 168 90 274 90H300V214H282C246 214 224 236 224 274V700Z"/><rect x="18" y="330" width="282" height="104" rx="8"/><rect x="360" y="330" width="124" height="370" rx="8"/><circle cx="422" cy="178" r="72"/></g><g class="lg-ll" fill="none" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"><path class="lg-l1" pathLength="1" d="M560 655C590 540 672 260 732 144C762 74 854 59 860 120C866 234 800 400 660 570C630 620 640 668 710 664C750 662 763 640 788 600"/><path class="lg-l2" pathLength="1" d="M788 600C818 540 900 260 960 144C990 74 1082 59 1088 120C1094 234 1028 400 888 570C858 620 868 668 938 664C1038 660 1088 615 1188 612C1258 610 1288 600 1318 575"/></g></svg></span><p><b>À Fill</b><span>contact@studioes.fr</span></p></header>
+<p class="fm-q" id="fm-q">De quoi avez-vous besoin&nbsp;?</p><div class="pu" data-pour="c"><button type="button" aria-pressed="false" data-t="une affiche">Une affiche</button><button type="button" aria-pressed="false" data-t="les réseaux sociaux">Les réseaux sociaux</button><button type="button" aria-pressed="false" data-t="le bulletin municipal">Le bulletin</button><button type="button" aria-pressed="false" data-t="un remplacement">Un remplacement</button><button type="button" aria-pressed="false" data-t="toute la communication">Toute la communication</button></div><div class="pu" data-pour="e" hidden><button type="button" aria-pressed="false" data-t="une affiche">Une affiche</button><button type="button" aria-pressed="false" data-t="les réseaux sociaux">Les réseaux sociaux</button><button type="button" aria-pressed="false" data-t="une lettre aux clients">Une lettre aux clients</button><button type="button" aria-pressed="false" data-t="un remplacement">Un remplacement</button><button type="button" aria-pressed="false" data-t="toute la communication">Toute la communication</button></div>
+<label class="sr" for="fm-m">Votre message</label><textarea id="fm-m" name="message" rows="3"></textarea>
+<div class="fm-c"><label><span>Votre nom</span><input name="nom" autocomplete="name" maxlength="120"></label><label><span>Votre adresse mail</span><input name="email" type="email" autocomplete="email" maxlength="160"></label></div><label class="miel" aria-hidden="true">Ne pas remplir <input name="_honey" tabindex="-1" autocomplete="off"></label><p class="fm-er" role="alert" hidden></p>
+<div class="fm-b"><p>Vos informations servent uniquement à vous répondre. <a href="../mentions-legales/#donnees">Données personnelles</a></p><button type="submit" class="bt pl">Envoyer <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></form>
+<ul class="fi-a"><li><a href="../contact/#rdv"><b>Réserver 30 minutes</b><span>En visio ou au téléphone</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="../diagnostic/"><b>Estimer mon besoin</b><span>Quelques questions, une formule</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="tel:+33651222107"><b>06&nbsp;51&nbsp;22&nbsp;21&nbsp;07</b><span>En semaine</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li></ul></div></section>
 </main>
-
-<footer class="ft dk">
-  <div class="w">
-    <div class="ft-a">
-      <a class="lg" href="../" aria-label="Fill, accueil"><svg viewBox="0 0 1376 720" role="img" aria-hidden="true"><g class="lg-fi"><path d="M100 700V262C100 158 168 90 274 90H300V214H282C246 214 224 236 224 274V700Z"/><rect x="18" y="330" width="282" height="104" rx="8"/><rect x="360" y="330" width="124" height="370" rx="8"/><circle cx="422" cy="178" r="72"/></g><g class="lg-ll" fill="none" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"><path class="lg-l1" pathLength="1" d="M560 655C590 540 672 260 732 144C762 74 854 59 860 120C866 234 800 400 660 570C630 620 640 668 710 664C750 662 763 640 788 600"/><path class="lg-l2" pathLength="1" d="M788 600C818 540 900 260 960 144C990 74 1082 59 1088 120C1094 234 1028 400 888 570C858 620 868 668 938 664C1038 660 1088 615 1188 612C1258 610 1288 600 1318 575"/></g></svg></a>
-      <p>La communication courante des communes, collectivités et PME, sans perdre le fil.<br>Un service <a href="https://studioes.fr" rel="noopener">Studio ES</a>, en Bretagne.</p>
-      <a class="bt ft-bt" href="/espace/">Espace client <span class="ar"><svg class="i"><use href="#ar"/></svg></span></a>
-    </div>
-    <div><p class="h5">L’offre</p><ul><li><a href="../formules/">Formules et tarifs</a></li><li><a href="../relais/">Relais, renfort temporaire</a></li><li><a href="../diagnostic/">Estimer mon besoin</a></li><li><a href="../simulateur/#etape-3">Composer mon mois</a></li><li><a href="../calendrier/">Votre trimestre</a></li><li><a href="../simulateur/">Simulateur de prix</a></li></ul></div>
-    <div><p class="h5">Pour qui</p><ul><li><a href="../collectivites/">Collectivités</a></li><li><a href="../entreprises/">Entreprises</a></li><li><a href="../fonctionnement/">Fonctionnement</a></li><li><a href="../questions/">Questions fréquentes</a></li><li><a href="../dossier/">Dossier de présentation</a></li><li><a href="../guide/">Guide pour les communes</a></li><li><a href="../ressources/">Ressources</a></li></ul></div>
-    <div><p class="h5">Contact</p><ul><li><a href="mailto:contact@studioes.fr">contact@studioes.fr</a></li><li><a href="tel:+33651222107">06 51 22 21 07</a></li><li><a href="../contact/" data-cal>Prendre rendez-vous</a></li></ul><div class="rs"><span>Suivre Fill</span><a href="https://www.instagram.com/fill.communication/" target="_blank" rel="noopener" aria-label="Fill sur Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg></a><a href="https://www.linkedin.com/company/fill-communication/" target="_blank" rel="noopener" aria-label="Fill sur LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.2 9h3.4v11H4.2zM5.9 3.6a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM9.7 9h3.3v1.5h.05c.46-.87 1.58-1.8 3.26-1.8 3.5 0 4.14 2.3 4.14 5.28V20h-3.4v-5.3c0-1.27-.03-2.9-1.77-2.9-1.77 0-2.04 1.38-2.04 2.8V20H9.7z"/></svg></a></div></div>
-    <div class="bas"><span>© 2026 Studio ES</span><span><a href="../conditions/">Conditions</a><a href="../mentions-legales/">Mentions légales</a></span></div>
-  </div>
-</footer>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="rdv" id="rdv" role="dialog" aria-modal="true" aria-labelledby="rdv-t" aria-hidden="true" inert>
-  <div class="rdv-f" data-ferme></div>
-  <div class="rdv-b">
-    <div class="rdv-h"><div><b id="rdv-t">Prendre rendez-vous</b><small>30 minutes en visio ou au téléphone, sans engagement</small></div><button type="button" class="ic" data-ferme aria-label="Fermer"><svg class="i"><use href="#x"/></svg></button></div>
-    <div style="position:relative"><p class="rdv-c">Chargement du calendrier…</p><div class="rdv-z" aria-label="Calendrier de réservation"></div></div>
-    <p class="rdv-p"><span>Le calendrier ne s’affiche pas ? <a href="https://cal.com/studioes/30min" target="_blank" rel="noopener">Ouvrez-le dans un nouvel onglet</a></span><span>Ou écrivez à <a href="mailto:contact@studioes.fr">contact@studioes.fr</a></span></p>
-  </div>
-</div>
-<script src="../assets/offre.js?v=19" defer></script>
-<script src="../assets/t.js?v=37" defer></script>
-<script src="/assets/blackweek.js?v=7" defer></script>
+<footer class="nf"><div class="nwr"><div class="ng"><svg viewBox="0 60 1376 680" aria-hidden="true"><g class="ng-f"><path d="M100 700V262C100 158 168 90 274 90H300V214H282C246 214 224 236 224 274V700Z"/><rect x="18" y="330" width="282" height="104" rx="8"/><rect x="360" y="330" width="124" height="370" rx="8"/><circle cx="422" cy="178" r="72"/></g><g class="ng-l"><path class="ng-1" pathLength="1" d="M560 655C590 540 672 260 732 144C762 74 854 59 860 120C866 234 800 400 660 570C630 620 640 668 710 664C750 662 763 640 788 600"/><path class="ng-2" pathLength="1" d="M788 600C818 540 900 260 960 144C990 74 1082 59 1088 120C1094 234 1028 400 888 570C858 620 868 668 938 664C1038 660 1088 615 1188 612C1258 610 1288 600 1318 575"/></g></svg><button type="button" class="ng-b" aria-label="Tirer sur le fil"></button></div>
+<nav aria-label="Pied de page"><a href="../formules/">Formules</a><a href="../relais/">Relais</a><a href="../exemples/">Créations</a><a href="../fonctionnement/">Méthode</a><a href="../collectivites/">Collectivités</a><a href="../entreprises/">Entreprises</a><a href="../ressources/">Ressources</a><a href="../espace/">Espace client</a></nav>
+<p class="nf-b"><span>Un service de <a href="https://studioes.fr">Studio ES</a>, en Bretagne</span><a href="../questions/">Questions</a><a href="../outils-en-ligne/">Outils</a><a href="../conditions/">Conditions</a><a href="../mentions-legales/">Mentions légales</a></p></div></footer>
+<dialog class="vw" aria-label="Support en grand"><button type="button" class="vw-x" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="vw-f"><div class="vw-r"><img alt=""></div><div class="vw-v"><b></b><p></p></div></div><div class="vw-l"><p><b></b><span></span></p><button type="button" class="vw-t" aria-pressed="false">Voir la demande de départ</button></div></dialog>
+<script type="application/json" id="dn">{"p": {"lz-horaires": ["Horaires d’été de la mairie", "Publication", 1, "Horaires d’été : la porte bleue de la mairie, son nom peint sur le bois", 760, 950, 1, "Accueil de la mairie", "Lundi on passe aux horaires d’été. Tous les ans, des gens trouvent porte close. Il faudrait que ça se voie."]}, "b": {}}</script>
+<script src="../assets/n/chrome.js?v=16" defer></script><script src="../assets/n/n.js?v=16" defer></script>
 </body>
 </html>

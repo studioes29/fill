@@ -2,6 +2,7 @@
 titre: Pendant les fêtes
 titre_seo: Communication pendant les fêtes : qui publie quand l'équipe est en congés ?
 relance: qui publie à votre place ?
+titre_page: Communication pendant les fêtes : qui publie ?
 categorie: Constat
 cible: tous
 date: 2026-12-11
@@ -9,7 +10,7 @@ post: 2026-12-17-constat-fetes
 dossier_post: constat-fetes
 couverture: p01.jpg
 couverture_alt: Couverture « Pendant les fêtes, qui publie à votre place ? » : un bureau vide avec un sapin décoré au premier plan.
-description: Entre Noël et le jour de l'an, on cherche vos horaires et personne ne répond. Ce qui manque le plus souvent pendant les congés, et ce qu'il suffit de préparer avant de partir.
+description: Entre Noël et le jour de l'an, on cherche vos horaires et personne ne répond. Ce qui manque pendant les congés, et ce qu'il suffit de préparer avant de partir.
 chapo: Entre le 21 décembre et le 3 janvier, tout change : jours fériés, horaires réduits, fermetures exceptionnelles. C'est le moment de l'année où l'on cherche le plus une information pratique, et celui où la personne qui publie est en congés. Le résultat se voit sur le site, sur la fiche Google et sous les dernières publications. Presque tout peut pourtant se régler avant le départ.
 ---
 

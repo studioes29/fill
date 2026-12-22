@@ -8,7 +8,7 @@ post: 2027-01-05-semaine-com
 dossier_post: semaine-com
 couverture: p01.jpg
 couverture_alt: Couverture « Une semaine de com dans une commune de 3 000 habitants » : la façade d'une mairie et les cinq jours de la semaine.
-description: Du lundi au vendredi, ce qui arrive sur le bureau de la personne qui tient la communication d'une petite commune, souvent au secrétariat de mairie. Et trois gestes qui changent la semaine.
+description: Du lundi au vendredi, ce qui arrive sur le bureau de la personne qui tient la communication d’une petite commune. Et trois gestes qui changent la semaine.
 chapo: Dans une commune de 3 000 habitants, il n'y a presque jamais de chargé de communication. Les publications, le site et les affiches reviennent le plus souvent au secrétariat de mairie, entre l'état civil et l'urbanisme. Voici une semaine type, reconstituée à partir de situations courantes : rien d'exceptionnel, et c'est justement le sujet.
 ---
 
