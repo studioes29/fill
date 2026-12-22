@@ -10,6 +10,7 @@ Ce dossier n'est pas publié (voir `_config.yml`). Il fabrique les pages du site
 - `build.py` : le contenu de chaque page. `base/` garde les pages d'avant : on y reprend les balises de tête et les textes
   juridiques, le simulateur, la demande, l'estimation et la note.
 - `n.css` + `p.css` (pages refaites), `chrome.css` (en-tête, menu, retour, pied), `reste.css` (pages qui utilisent encore t.css).
+- `dossier.py` et `dossier.css` : le dossier de présentation, page et PDF (`--pdf`), seize pages.
 - `couvertures.py` : dessins des couvertures des ressources (assets/n/i/r-<slug>.webp).
 - `apercu.py` et `apercu.js` : version d'essai privée, chemins à adapter.
 
