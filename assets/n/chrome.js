@@ -3,7 +3,7 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const dit=t=>{const m=document.createElement('p');m.className='dit';m.setAttribute('role','status');m.textContent=t;document.body.append(m);requestAnimationFrame(()=>m.classList.add('vu'));setTimeout(()=>{m.classList.remove('vu');setTimeout(()=>m.remove(),500)},2600)};window.dit=dit;
-{const h=$('.nb'),f=()=>h.classList.toggle('po',scrollY>260);addEventListener('scroll',f,{passive:true});f();
+{const h=$('.nb');let dem=0;const f=()=>{dem=0;h.classList.toggle('po',scrollY>260);const r=h.getBoundingClientRect();let s=false;for(const e of document.elementsFromPoint(r.left+r.width/2,r.top+r.height/2)){if(e.closest('.nb,.nr,.dit'))continue;const c=(getComputedStyle(e).backgroundColor.match(/[\d.]+/g)||[]).map(Number);if(c.length<3||c.length>3&&c[3]<.5)continue;s=c[0]*.3+c[1]*.59+c[2]*.11<95;break}h.classList.toggle('inv',s)},g=()=>{if(!dem)dem=requestAnimationFrame(f)};addEventListener('scroll',g,{passive:true});addEventListener('resize',g);addEventListener('load',g);g();
 const m=$('.nmn'),b=$('.nb');b.addEventListener('click',()=>{m.classList.remove('sort');m.showModal();b.setAttribute('aria-expanded','true')});
 const ferme=()=>{if(!m.open)return;if(calme){m.close();return}m.classList.add('sort');setTimeout(()=>{m.close();m.classList.remove('sort')},320)};
 m.addEventListener('close',()=>{b.setAttribute('aria-expanded','false')});m.addEventListener('cancel',e=>{e.preventDefault();ferme()});

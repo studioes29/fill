@@ -79,9 +79,9 @@ html[data-cible=e] :is(.nh,.nb,.nr,.nmn,.nf,.dit){--ac:#FF8A6B;--ac-p:#FFE0D5;--
 /* téléphone : le menu et le retour sont sous le pouce, en bas de l'écran */
 @media(max-width:900px){
 .nb,.nr,.nm-x{--bs:calc(max(16px,env(safe-area-inset-bottom)) + var(--bas,0px))}
-.nb,.nb.po{top:auto;bottom:var(--bs);right:16px;width:60px;height:60px;background:var(--encre);color:var(--sable);box-shadow:0 0 0 3px var(--sable),0 14px 26px -8px rgba(26,26,26,.6)}
+.nb,.nb.po{top:auto;bottom:var(--bs);right:16px;width:60px;height:60px;background:var(--encre);color:var(--sable);box-shadow:0 12px 24px -10px rgba(26,26,26,.55)}
 .nb svg,.nm-x svg{width:28px;height:28px}
-.nr,.nr.po{top:auto;bottom:var(--bs);left:16px;right:auto;height:60px;min-width:60px;border-radius:30px;padding:0 22px 0 18px!important;background:var(--sable);color:var(--encre)!important;box-shadow:0 0 0 1.5px rgba(26,26,26,.16),0 14px 26px -10px rgba(26,26,26,.55)}
+.nr,.nr.po{top:auto;bottom:var(--bs);left:16px;right:auto;height:60px;min-width:60px;border-radius:30px;padding:0 22px 0 18px!important;background:#fff;color:var(--encre)!important;box-shadow:0 12px 24px -10px rgba(26,26,26,.55)}
 .nr.po{padding:0 18px!important;justify-content:center}
 .nr svg{width:24px;height:24px}
 .nmn .nm-x{position:fixed;top:auto;bottom:var(--bs);right:16px;width:60px;height:60px;border-radius:50%;background:var(--sable);color:var(--encre)}
@@ -99,3 +99,7 @@ body:has(.recap-mob:not([hidden])) :is(.nb,.nr){bottom:calc(var(--bs) + 74px)}
 html:has(.bl0):not([data-cible=e]) .nh .lg-l1,html[data-cible=e]:has(.bl0) .nh .lg-l2{stroke:#fff!important}
 
 @media(max-width:900px){.nr,.nr.po{width:60px;padding:0!important;justify-content:center;border-radius:50%}.nr span{display:none}}
+
+/* jamais de contour : le bouton du menu s'inverse quand il passe sur un fond sombre */
+.nb.po{box-shadow:0 12px 24px -10px rgba(26,26,26,.55)}
+.nb.inv,.nb.po.inv{background:var(--sable);color:var(--encre)}
