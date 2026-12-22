@@ -312,6 +312,7 @@
       + '<div class="dx-a"><a class="bt" href="../contact/" data-cal>Prendre rendez-vous <span class="ar"><svg class="i"><use href="#ca"/></svg></span></a>'
       + '<a class="bt cl" href="../diagnostic/">Affiner mon besoin <span class="ar"><svg class="i"><use href="#ar"/></svg></span></a>'
       + '<a class="lien" href="' + f.lien + '">' + esc(f.lienT) + ' <svg class="i"><use href="#ar"/></svg></a></div></div>';
+    if (window.FILL_MOIS) html += window.FILL_MOIS(d, estPublic(d.profil));
     html += mailForm(d, false);
     html += '<p class="note">Lien de ce bilan valable 60 jours.</p>';
     res.innerHTML = html;
