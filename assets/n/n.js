@@ -44,7 +44,7 @@ const N_=7;
 for(let i=0;i<N_;i++){const b=document.createElement('button');b.type='button';b.className='pc';b.innerHTML='<span class="fe"><img alt="" draggable="false"></span>';b.append(point());lay.append(b);pcs.push({el:b,im:b.querySelector('img'),th:0,om:0,c:null,x:0,i})}
 const EC=[1,.92,1.13,.98,1.1,.9,1.06];
 function habille(p){const n=D.b[cible][p.i],q=D.p[n];p.c=cible;p.im.src=IMG+n+'.webp';p.im.alt=q[3];p.el.setAttribute('aria-label','Voir en grand : '+q[0]+', '+q[1].toLowerCase());p.el.dataset.n=n;p.el.firstChild.className='fe'+(q[6]?' web':'');p.r=q[4]/q[5];taille(p)}
-function taille(p){let h=Hb*EC[p.i],w=h*p.r;const wm=vw*(vw<700?.56:.3);if(w>wm){w=wm;h=w/p.r}p.w=w;p.h=h;p.el.style.width=w+'px';p.el.style.marginLeft=-w/2+'px';p.l=Math.max(120,h*.62)}
+function taille(p){let h=Hb*EC[p.i],w=h*p.r;const wm=Math.min(vw*(vw<700?.56:.3),p.r>1?Hb*.92:1e4);if(w>wm){w=wm;h=w/p.r}p.w=w;p.h=h;p.el.style.width=w+'px';p.el.style.marginLeft=-w/2+'px';p.l=Math.max(120,h*.62)}
 function mesure(){const r=be.getBoundingClientRect(),hh=r.height;const petit=vw<700;
   haut=petit?Math.max(12,hh*.05):Math.max(16,hh*.03);pente=petit?6:16;sag=petit?Math.min(34,hh*.09):Math.min(66,hh*.14);Hb=(hh-haut-pente*2-sag*1.25-(petit?14:62)+HP())/1.13;Hb=Math.max(130,Math.min(Hb,petit?330:430));
   let s=0;pcs.forEach(p=>{if(!p.c)habille(p);else taille(p)});
@@ -254,9 +254,15 @@ $$('.cl').forEach(z=>{const g=$('.cl-g',z),its=$$('.vo',g);couture(g,its,R=>{con
 if($('.mas')){const z=$('.mas'),its=$$('.ma,.ma-z',z);couture(z,its,R=>its.map((e,i)=>{const c=e.getBoundingClientRect(),y=c.top-R.top+c.height/2,x=i%4===0||i===3?c.left-R.left+c.width*.5:c.left-R.left+c.width*.5;if(!i)return[x,y,0,1];const a=its[i-1].getBoundingClientRect(),ax=a.left-R.left+a.width*.5,ay=a.top-R.top+a.height/2,s=i%2?1:-1;return[x,y,[ax+s*R.width*.85,ay+30,x-s*R.width*.85,y-30]]}))}
 document.fonts?.ready.then(()=>coutures.forEach(c=>c.mesure()));addEventListener('load',()=>coutures.forEach(c=>c.mesure()));addEventListener('cible',()=>coutures.forEach(c=>c.mesure()));{let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>coutures.forEach(c=>c.mesure()),160)})}
 if($('.se')){const e=$('.se');if(calme)e.classList.add('vu');else{const o=new IntersectionObserver(q=>{if(q[0].isIntersecting){o.disconnect();e.classList.add('vu')}},{threshold:.25});o.observe(e)}}
-$$('.mur .vo,.gds .vo').forEach(v=>v.append(point()));
+$$('.mur .vo').forEach(v=>v.append(point()));
 /* ---------------------------------------------------------------- exemples : filtrer le mur */
-$$('.fil button').forEach(b=>b.addEventListener('click',()=>{const f=()=>{$$('.fil button').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('.mur .mu-t').forEach(t=>t.hidden=!!b.dataset.f&&t.dataset.k!==b.dataset.f)};if(calme||!document.startViewTransition)f();else document.startViewTransition(f)}));
+/* une feuille plus haute que l'écran se lit jusqu'en bas avant d'être recouverte */
+if($('.pan')){const f=()=>$$('.pan').forEach(e=>e.style.top=Math.min(0,innerHeight-e.offsetHeight)+'px');f();document.fonts?.ready.then(f);addEventListener('load',f);addEventListener('resize',f)}
+/* deux ou trois vraies colonnes : les colonnes CSS se coupent sous Safari */
+if($('.mur')){const z=$('.mur'),T=$$('.mu-t',z);let C=0;const range=f=>{const k=C=vw<=900?2:3,co=[...Array(k)].map(()=>{const d=document.createElement('div');d.className='mu-c';return[d,0]}),l=T.filter(t=>!f||t.dataset.k===f);l.forEach(t=>{const c=co.reduce((a,b)=>b[1]<a[1]-.02?b:a),i=$('img',t);c[0].append(t);c[1]+=i.getAttribute('height')/i.getAttribute('width')+.42});z.classList.add('ok');z.replaceChildren(...co.map(c=>c[0]))};let F='';
+  range();addEventListener('resize',()=>{if((innerWidth<=900?2:3)!==C)range(F)});
+  $$('.fil button').forEach(b=>b.addEventListener('click',()=>{const f=()=>{$$('.fil button').forEach(x=>x.setAttribute('aria-pressed',x===b));range(F=b.dataset.f)};if(calme||!document.startViewTransition)f();else document.startViewTransition(f)}))}
+if($('#unites')){const o=()=>{if(location.hash==='#unites'){$('#unites').open=true;$('#unites').scrollIntoView()}};o();addEventListener('hashchange',o)}
 /* ---------------------------------------------------------------- rendez-vous : le calendrier Cal.com dans la page */
 if($('#rdv')){const d=$('#rdv'),z=$('.rdv-z',d);let etat=0;const charge=()=>{if(etat)return;etat=1;
 (function(C,A,L){const p=(a,ar)=>a.q.push(ar),dc=C.document;C.Cal=C.Cal||function(){const cal=C.Cal,ar=arguments;if(!cal.loaded){cal.ns={};cal.q=cal.q||[];dc.head.appendChild(dc.createElement('script')).src=A;cal.loaded=true}if(ar[0]===L){const api=function(){p(api,arguments)},ns=ar[1];api.q=api.q||[];if(typeof ns==='string'){cal.ns[ns]=cal.ns[ns]||api;p(cal.ns[ns],ar);p(cal,['initNamespace',ns])}else p(cal,ar);return}p(cal,ar)}})(window,'https://app.cal.com/embed/embed.js','init');
