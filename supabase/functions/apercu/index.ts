@@ -1,4 +1,4 @@
-// Générateur d'aperçu de site Studio ES (formule Essentiel, sur la base du site Pierceval Tattoo).
+// Générateur d'aperçu de site Studio ES (formule Vitrine, sur la base du site Pierceval Tattoo).
 //
 // GET  ?a=<id>                 lecture d'un aperçu (page studioes.fr/apercu/voir/), 410 s'il a expiré
 // POST {action:"chercher"}     fiches Google correspondant au nom et à la ville (Text Search centré sur la commune)
@@ -477,7 +477,7 @@ function mailTextes(nom: string, activite: string, ville: string, exp: string) {
   return {
     objet: `${nom} : l’aperçu de votre site est prêt`,
     intro: `Merci d’avoir testé l’aperçu. Voici celui de ${nom} : il reprend votre fiche Google (horaires, avis, photos) dans une mise en page ${pour}.`,
-    suite: `C’est une première version. Pour la mise en ligne, je reprends avec vous les textes et les photos, puis j’ajoute ce qui manque. La formule Essentiel est à 490 €, en une fois ou en 6 ou 12 mensualités : textes rédigés, référencement local, mise en ligne et une heure de prise en main compris. Le site est en ligne sous 10 jours.`,
+    suite: `C’est une première version. Pour la mise en ligne, je reprends avec vous les textes et les photos, puis j’ajoute ce qui manque. La formule Vitrine est à 490 €, en une fois ou en 6 ou 12 mensualités : textes rédigés, référencement local, mise en ligne et une heure de prise en main compris. Le site est en ligne sous 10 jours.`,
     appel: `Si l’aperçu vous parle, répondez simplement à ce message ou réservez un échange de 30 minutes : nous verrons ensemble ce que vous voulez garder ou changer.`,
     duree: `L’aperçu reste en ligne jusqu’au ${exp}.`,
   };

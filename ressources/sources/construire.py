@@ -34,7 +34,9 @@ RACINE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SRC = os.path.join(RACINE, "ressources", "sources")
 SORTIE = os.path.join(RACINE, "ressources")
 SITE = "https://fill.studioes.fr"
-V_CSS = "3"
+V_CSS = "4"
+# version des fichiers de assets/n/ (en-tête, menu, pied) : toujours celle de la page Conditions
+V_N = re.search(r"assets/n/reste\.css\?v=(\d+)", open(os.path.join(RACINE, "conditions", "index.html"), encoding="utf-8").read()).group(1)
 CATEGORIES = {"Guide": "Guides", "Constat": "Constats", "Récit": "Récits", "Étude": "Études"}
 CIBLES = {"collectivites": "Collectivités", "entreprises": "Entreprises", "tous": "Collectivités et entreprises"}
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
@@ -270,12 +272,13 @@ def rendre_corps(art):
     return html, som
 
 
-# ---------------------------------------------------------------- gabarit commun (repris de la page Guide)
+# ---------------------------------------------------------------- gabarit commun (repris de la page Conditions)
 def gabarit():
-    s = open(os.path.join(RACINE, "guide", "index.html"), encoding="utf-8").read()
+    s = open(os.path.join(RACINE, "conditions", "index.html"), encoding="utf-8").read()
     csp = re.search(r'<meta http-equiv="Content-Security-Policy"[^>]+>', s).group(0)
     tete_js = re.search(r'<script>\(function\(h\).*?</script>', s, re.S).group(0)
     debut = s[s.index('<a class="evite"'):s.index('<main id="contenu">')]
+    debut = debut.replace('<a href="../ressources/">Ressources</a>', '<a href="../ressources/" aria-current=page>Ressources</a>', 1)
     fin = s[s.index("</main>") + len("</main>"):s.index("</body>")]
     fin = re.sub(r'\s*<script src="[^"]*"[^>]*></script>', "", fin).rstrip() + "\n"
     return csp, tete_js, debut, fin
@@ -321,15 +324,17 @@ def tete(art_ou_page, csp, tete_js, n, jsonld):
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{img}">
 <link rel="alternate" type="application/rss+xml" title="Ressources de Fill" href="{SITE}/ressources/flux.xml">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/assets/icon-96.png" sizes="96x96" type="image/png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="/assets/icon-96.png?v=3" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="{rel}assets/f/br.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{rel}assets/f/it.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{rel}assets/t.css?v=37">
+<link rel="stylesheet" href="{rel}assets/t.css?v=41">
 <link rel="stylesheet" href="{rel}assets/ressources.css?v={V_CSS}">
+<link rel="stylesheet" href="{rel}assets/famille.css?v=5">
+<link rel="stylesheet" href="{rel}assets/n/chrome.css?v={V_N}"><link rel="stylesheet" href="{rel}assets/n/reste.css?v={V_N}">
 {tete_js}
 <noscript><style>.js-only{{display:none!important}}</style></noscript>
 <script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False, separators=(',', ':'))}</script>
@@ -339,7 +344,7 @@ def tete(art_ou_page, csp, tete_js, n, jsonld):
 
 def pied_scripts(n):
     rel = "../" * n
-    return f'<script src="{rel}assets/offre.js?v=19" defer></script>\n<script src="{rel}assets/t.js?v=37" defer></script>\n<script src="{rel}assets/ressources.js?v={V_CSS}" defer></script>\n</body>\n</html>\n'
+    return f'<script src="{rel}assets/offre.js?v=20" defer></script>\n<script src="{rel}assets/t.js?v=40" defer></script>\n<script src="{rel}assets/ressources.js?v={V_CSS}" defer></script>\n<script src="{rel}assets/n/chrome.js?v={V_N}" defer></script>\n</body>\n</html>\n'
 
 
 ORG = {"@type": "Organization", "@id": SITE + "/#fill", "name": "Fill", "url": SITE + "/",
@@ -359,18 +364,52 @@ def titre_plein(a):
     return a["titre"] + " : " + r
 
 
-def carte(a, rel, h="h3", grande=False):
-    return f"""<article class="ra-carte t-{slugifier(a['categorie'])}{' une' if grande else ''}" data-cat="{esc(a['categorie'])}">
-  <a class="ra-carte-l" href="{rel}{a['slug']}/">
-    <span class="ra-carte-i"><img src="{rel}{a['slug']}/img/{os.path.splitext(a['couverture'])[0]}-720.webp" width="720" height="900" alt="" loading="lazy" decoding="async"></span>
-    <span class="ra-carte-c">
-      <span class="ra-meta"><span class="ra-cat c-{slugifier(a['categorie'])}">{esc(a['categorie'])}</span><span>{esc(date_fr(a['d']))}</span><span>{a['lecture']}{NBSP}min</span>{'<span class="ra-resv">Suite réservée</span>' if a.get('reserve') else ''}</span>
-      <{h} class="ra-carte-t">{esc(typo(a['titre']))} <span class="it">{esc(typo(a['relance']))}</span></{h}>
-      <span class="ra-carte-d">{esc(typo(a['description']))}</span>
-      <span class="ra-carte-a">Lire l’article <svg class="i" aria-hidden="true"><use href="#ar"/></svg></span>
-    </span>
-  </a>
-</article>"""
+# ---------------------------------------------------------------- couvertures dessinées
+# Une couverture propre à l'article se range dans assets/n/i/r-<slug>.webp (720 x 900). À défaut, un dessin au fil
+# est composé ici : « dessin: » dans l'en-tête choisit le motif (liste ci-dessous), sinon la catégorie décide.
+DESSINS = {
+    "loupe": "M122 96C98 124 48 114 40 78C32 40 66 14 98 20C134 27 146 66 122 96C132 116 152 132 178 152",
+    "boucles": "M-60 118C34 124 66 24 46 20C24 18 26 122 62 122C104 122 126 24 106 20C84 18 86 122 122 122C164 122 186 24 166 20C144 18 146 122 260 118",
+    "noeud": "M14 96C34 18 124 8 134 62C142 104 62 124 56 78C52 34 150 26 162 84C170 132 92 152 82 106C76 70 142 58 186 118",
+    "coche": "M30 88C48 98 60 114 72 134C92 84 126 40 172 22",
+    "oeil": "M12 84C48 30 152 30 188 84C152 134 48 134 12 84|M100 64C124 64 124 102 100 102C76 102 76 64 100 64",
+    "euro": "M152 38C92 8 52 44 52 82C52 124 98 150 150 124|M26 72C56 66 88 74 118 69|M26 98C54 92 82 100 108 95",
+    "liste": "M74 38C104 32 142 44 176 37|M74 82C104 76 142 88 176 81|M74 126C98 120 122 132 146 125|M30 38v.1|M30 82v.1|M30 126v.1",
+    "envoi": "M20 136C62 138 60 78 108 74C136 72 154 54 172 28|M126 32C142 32 158 28 174 26C174 42 170 58 170 74",
+    "feuille": "M52 22C82 16 118 26 150 20C146 58 154 98 149 138C116 132 82 142 50 136C55 98 46 58 52 22|M76 74C92 70 108 78 126 73",
+}
+MOTIF = {"Guide": "liste", "Constat": "loupe", "Récit": "boucles", "Étude": "oeil"}
+TEINTES = [("#B8A4FF", "#1A1A1A"), ("#FF8A6B", "#1A1A1A"), ("#1A1A1A", "#B8A4FF"), ("#E9E1FF", "#5B3F9C"), ("#FFE0D5", "#9A3D2A"), ("#1A1A1A", "#FF8A6B")]
+
+
+def couverture(a):
+    """Chemin, depuis la racine, de la couverture affichée dans les cartes et en tête d'article."""
+    base = os.path.join(RACINE, "assets", "n", "i", "r-" + a["slug"])
+    if os.path.isfile(base + ".webp"):
+        return "assets/n/i/r-%s.webp" % a["slug"]
+    if not os.path.isfile(base + ".svg") or "--images" in sys.argv:
+        fond, trait = TEINTES[sum(map(ord, a["slug"])) % len(TEINTES)]
+        motif = a.get("dessin") if a.get("dessin") in DESSINS else MOTIF[a["categorie"]]
+        traces = "".join('<path d="%s"/>' % d for d in DESSINS[motif].split("|"))
+        open(base + ".svg", "w", encoding="utf-8").write(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" width="720" height="900"><rect width="720" height="900" fill="%s"/>'
+            '<g transform="translate(90 190) scale(2.7)" fill="none" stroke="%s" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">%s</g></svg>' % (fond, trait, traces))
+    return "assets/n/i/r-%s.svg" % a["slug"]
+
+
+def lie(t):
+    """Les petits mots restent sur la même ligne que le mot suivant (textes des cartes et des titres)."""
+    return re.sub(r"(?<![\w’'-])((?:à|a|de|du|la|le|les|un|une|et|en|on|au|aux|ou|ne|se|ce|y|si|sa|son|par|sur|sous|des|dès|vos|nos|il|n°)) (?=\S)",
+                  lambda m: m.group(1) + NBSP, t, flags=re.I)
+
+
+def carte(a, rel, h="h2", grande=False):
+    """rel : chemin vers la racine du site."""
+    return (f'<a class="rc{" une" if grande else ""}" data-c="{esc(a["categorie"])}" href="{rel}ressources/{a["slug"]}/"><span class="rc-i">'
+            f'<img src="{rel}{couverture(a)}" width="720" height="900" alt="" {"" if grande else "loading=lazy "}decoding="async"></span>'
+            f'<span class="rc-t"><{h}>{lie(esc(typo(a["titre"])))}<span class="re">{lie(esc(typo(a["relance"]).rstrip(".")))}</span></{h}>'
+            f'<small>{esc(a["categorie"])}, {a["lecture"]}{NBSP}min</small>'
+            f'{"<span class=rc-d>" + lie(esc(typo(a["description"]))) + "</span>" if grande else ""}</span></a>')
 
 
 CTA = {
@@ -388,6 +427,7 @@ CTA = {
 
 def page_article(a, tous, csp, tete_js, debut, fin):
     corps, som = rendre_corps(a)
+    corps = re.sub(r'<div class="ra-figs.*?</figure></div>', '', corps, flags=re.S)  # plus de pages de posts dans les articles
     preparer_couverture(a)
     url = f"{SITE}/ressources/{a['slug']}/"
     og = f"{url}img/partage.jpg" if os.path.isfile(os.path.join(SORTIE, a["slug"], "img", "partage.jpg")) else f"{url}img/couverture.jpg"
@@ -405,7 +445,10 @@ def page_article(a, tous, csp, tete_js, debut, fin):
             {"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"},
             {"@type": "ListItem", "position": 2, "name": "Ressources", "item": SITE + "/ressources/"},
             {"@type": "ListItem", "position": 3, "name": typo(a["titre"]), "item": url}]}]}
-    page = {"titre_page": typo(titre_p) + " · Fill", "description_page": typo(a["description"]), "url": url, "og_type": "article",
+    court = a.get("titre_page") or titre_p
+    if len(court) > 55 or len(a["description"]) > 160:
+        print("À raccourcir pour Google (%s) : titre %d signes (55 au plus, champ titre_page), description %d (160 au plus)" % (a["slug"], len(court), len(a["description"])))
+    page = {"titre_page": typo(court) + " · Fill", "description_page": typo(a["description"]), "url": url, "og_type": "article",
             "image": og, "image_alt": typo(a.get("couverture_alt", a["titre"])),
             "og_extra": f'\n<meta property="article:published_time" content="{a["d"].isoformat()}T09:00:00+01:00">'
                         f'\n<meta property="article:modified_time" content="{a["dm"].isoformat()}T09:00:00+01:00">'
@@ -415,24 +458,12 @@ def page_article(a, tous, csp, tete_js, debut, fin):
     autres = autres[:3]
     cta = CTA.get(a["cible"], CTA["tous"])
     sommaire = "".join(f'<li><a href="#{i}">{inline(t)}</a></li>' for i, t in som)
-    maj = f'<span>Mis à jour le {esc(date_fr(a["dm"]))}</span>' if a["dm"] != a["d"] else ""
-    cov720 = "img/%s-720.webp" % os.path.splitext(a["couverture"])[0]
-    cov480 = "img/%s-480.webp" % os.path.splitext(a["couverture"])[0]
+    maj = f'<br>Mis à jour le {esc(date_fr(a["dm"]))}' if a["dm"] != a["d"] else ""
     h = tete(page, csp, tete_js, 2, jsonld)
     h += '<body data-rub="ressources" data-parent="../" data-parent-l="Ressources">\n'
     h += profondeur(debut, 2)
     h += f"""<main id="contenu" class="ra t-{slugifier(a['categorie'])}">
-<section class="ph court ra-h">
-  <div class="w ra-h-g">
-    <div class="ra-h-t">
-      <p class="ariane"><a href="../../">Accueil</a><span aria-hidden="true">/</span><a href="../">Ressources</a><span aria-hidden="true">/</span><span>{esc(CATEGORIES[a['categorie']])}</span></p>
-      <p class="ra-meta"><span class="ra-cat c-{slugifier(a['categorie'])}">{esc(a['categorie'])}</span><span>{esc(CIBLES[a['cible']])}</span></p>
-      <h1 class="d">{esc(typo(a['titre']))} <span class="it">{esc(typo(a['relance']))}</span></h1>
-      <p class="ra-date"><time datetime="{a['d'].isoformat()}">Publié le {esc(date_fr(a['d']))}</time>{maj}<span>{a['lecture']}{NBSP}min de lecture</span></p>
-    </div>
-    <figure class="ra-h-i"><img src="{cov720}" srcset="{cov480} 480w, {cov720} 720w" sizes="(min-width: 900px) 340px, 60vw" width="720" height="900" alt="{esc(typo(a.get('couverture_alt', '')))}" fetchpriority="high"></figure>
-  </div>
-</section>
+<section class="ph ra-n"><div class="w"><div><h1 class="d">{lie(esc(typo(a['titre'])))} <span class="it">{lie(esc(typo(a['relance']).rstrip('.')))}</span></h1><p>{esc(a['categorie'])}, {a['lecture']}{NBSP}min<br><time datetime="{a['d'].isoformat()}">Publié le {esc(date_fr(a['d']))}</time>{maj}</p></div><img src="../../{couverture(a)}" width="720" height="900" alt="" fetchpriority="high"></div></section>
 <section class="sec serre ra-s">
   <div class="w ra-g">
     <nav class="ra-som" aria-label="Sommaire de l’article">
@@ -449,7 +480,7 @@ def page_article(a, tous, csp, tete_js, debut, fin):
         <p class="ra-cta-t d">{esc(cta[0])}</p>
         <p>{esc(cta[1])}</p>
         <p class="ra-cta-b"><a class="bt" href="{cta[2]}">{esc(cta[3])} <span class="ar"><svg class="i"><use href="#ar"/></svg></span></a><a class="bt cl" href="../../contact/" data-cal>Prendre rendez-vous <span class="ar"><svg class="i"><use href="#ar"/></svg></span></a></p>
-        <p class="ra-cta-d">Votre site est-il à jour ? <a class="lien" href="../../diagnostic-express/">Diagnostic express, en 30 secondes <svg class="i"><use href="#ar"/></svg></a></p>
+        <p class="ra-cta-d">Votre site est-il à jour ? <a class="lien" href="../../diagnostic-express/">Le bilan de votre communication, en une minute <svg class="i"><use href="#ar"/></svg></a></p>
       </aside>
       <p class="ra-retour"><a href="../">Toutes les ressources</a></p>
     </article>
@@ -457,8 +488,8 @@ def page_article(a, tous, csp, tete_js, debut, fin):
 </section>
 """
     if autres:
-        h += '<section class="sec ra-aussi" aria-labelledby="ra-aussi-t"><div class="w"><h2 class="d ra-aussi-t" id="ra-aussi-t">À lire aussi</h2><div class="ra-grille">'
-        h += "".join(carte(x, "../") for x in autres)
+        h += '<section class="sec ra-aussi" aria-labelledby="ra-aussi-t"><div class="w"><h2 class="d ra-aussi-t" id="ra-aussi-t">À lire aussi</h2><div class="rs-g">'
+        h += "".join(carte(x, "../../", "h3") for x in autres)
         h += "</div></div></section>\n"
     h += "</main>\n" + profondeur(fin, 2) + pied_scripts(2)
     os.makedirs(os.path.join(SORTIE, a["slug"]), exist_ok=True)
@@ -466,7 +497,7 @@ def page_article(a, tous, csp, tete_js, debut, fin):
     return som
 
 
-def page_index(arts, csp, tete_js, debut, fin):
+def page_index(arts):
     url = SITE + "/ressources/"
     cats = [c for c in CATEGORIES if any(a["categorie"] == c for a in arts)]
     jsonld = {"@context": "https://schema.org", "@graph": [
@@ -479,44 +510,19 @@ def page_index(arts, csp, tete_js, debut, fin):
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"},
             {"@type": "ListItem", "position": 2, "name": "Ressources", "item": url}]}]}
-    page = {"titre_page": "Ressources : guides et repères pour la communication des communes et des entreprises · Fill",
-            "description_page": "Guides pratiques, constats chiffrés et récits de terrain pour tenir la communication d’une commune ou d’une entreprise : calendrier, budget, site internet, réseaux sociaux, accessibilité.",
-            "url": url, "og_type": "website", "image": SITE + "/assets/og.png", "image_alt": "Logo Fill et accroche « Votre communication, sans perdre le fil. »"}
-    h = tete(page, csp, tete_js, 1, jsonld)
-    h += '<body data-rub="ressources" data-parent="../" data-parent-l="Accueil">\n' + debut
-    filtres = '<button type="button" aria-pressed="true" data-f="">Tout</button>' + "".join(
-        f'<button type="button" aria-pressed="false" data-f="{esc(c)}">{esc(CATEGORIES[c])}</button>' for c in cats)
-    h += f"""<main id="contenu" class="ra">
-<section class="ph court ra-ih">
-  <div class="w">
-    <p class="ariane"><a href="../">Accueil</a><span aria-hidden="true">/</span><span>Ressources</span></p>
-    <h1 class="d">Ressources <span class="it">pour tenir sa communication.</span></h1>
-    <p class="lead">Guides pratiques, constats chiffrés et récits de terrain, pour les communes comme pour les entreprises. Libres de lecture et de partage.</p>
-  </div>
-</section>
-<section class="sec serre ra-is">
-  <div class="w">
-    <div class="ra-filtres js-only" role="group" aria-label="Filtrer par type">{filtres}</div>
-    <div class="ra-grille ra-tout">
-"""
-    h += "\n".join(carte(a, "", "h2", grande=(i == 0)) for i, a in enumerate(arts))
-    h += f"""
-      <aside class="ra-suivre{' pleine' if (len(arts) - 1) % 3 == 0 else ''}" aria-label="Suivre les ressources">
-        <p class="ra-suivre-t d">Suivre les ressources <span class="it">là où vous lisez.</span></p>
-        <p>Chaque guide et chaque constat paraît aussi sur Instagram et LinkedIn, en version courte.</p>
-        <ul>
-          <li><a href="https://www.instagram.com/fill.communication/" target="_blank" rel="noopener">Instagram</a></li>
-          <li><a href="https://www.linkedin.com/company/fill-communication/" target="_blank" rel="noopener">LinkedIn</a></li>
-          <li><a href="flux.xml">Flux RSS</a></li>
-        </ul>
-      </aside>
-    </div>
-  </div>
-</section>
-</main>
-"""
-    h += fin + pied_scripts(1)
-    open(os.path.join(SORTIE, "index.html"), "w", encoding="utf-8").write(h)
+    filtres = '<div class="pu rs-f" role="group" aria-label="Filtrer"><button type="button" aria-pressed="true" data-f="">Tout</button>' + "".join(
+        f'<button type="button" aria-pressed="false" data-f="{esc(c)}">{esc(CATEGORIES[c])}</button>' for c in cats) + "</div>"
+    liste = '<div class="rs-g">' + "".join(carte(a, "../", "h2", grande=(i == 0)) for i, a in enumerate(arts)) + "</div>"
+    p = os.path.join(SORTIE, "index.html")
+    s = open(p, encoding="utf-8").read()
+    for nom, contenu in (("filtres", filtres), ("liste", liste)):
+        s, n = re.subn(r"<!-- %s -->.*?<!-- /%s -->" % (nom, nom), lambda m: "<!-- %s -->%s<!-- /%s -->" % (nom, contenu, nom), s, flags=re.S)
+        if n != 1:
+            raise SystemExit("Repère « %s » introuvable dans ressources/index.html" % nom)
+    s, n = re.subn(r'<script type="application/ld\+json">.*?</script>', lambda m: '<script type="application/ld+json">' + json.dumps(jsonld, ensure_ascii=False, separators=(",", ":")) + "</script>", s, count=1, flags=re.S)
+    if n != 1:
+        raise SystemExit("Données structurées introuvables dans ressources/index.html")
+    open(p, "w", encoding="utf-8").write(s)
 
 
 def flux(arts):
@@ -579,15 +585,15 @@ def images_partage(arts):
         b = pw.chromium.launch(executable_path="/usr/bin/google-chrome")
         pg = b.new_page(viewport={"width": 1200, "height": 630})
         for a in arts:
-            cov = "file://" + os.path.join(SORTIE, a["slug"], "img", "couverture.jpg")
+            cov = "file://" + os.path.join(RACINE, couverture(a))
             fond = {"Constat": "#FFE0D5", "Étude": "#FFE0D5"}.get(a["categorie"], "#E9E1FF")
-            accent = "#9A4232" if fond == "#FFE0D5" else "#5B3F9C"
+            logo = re.search(r'<svg viewBox="0 0 1376 720".*?</svg>', open(os.path.join(RACINE, "conditions", "index.html"), encoding="utf-8").read(), re.S).group(0)
             contenu = (f"""<html><head><meta charset="utf-8"><style>
-@font-face{{font-family:B;src:url({f}/br.woff2)}}@font-face{{font-family:U;font-style:italic;src:url({f}/ur-i.woff2)}}@font-face{{font-family:I;src:url({f}/it.woff2)}}
-body{{margin:0;width:1200px;height:630px;background:{fond};display:grid;grid-template-columns:1fr 404px;gap:56px;padding:0 64px 0 72px;box-sizing:border-box;align-items:center;font-family:I;color:#1A1A1A}}
-.c{{display:grid;gap:22px}}.k{{font:600 20px I;letter-spacing:.02em;color:{accent}}}h1{{margin:0;font:650 64px/1 B;letter-spacing:-.03em}}h1 i{{display:block;font:300 44px/1.1 U;letter-spacing:-.015em;margin-top:8px}}
-.f{{font:600 22px I;color:rgba(26,26,26,.7)}}img{{width:404px;height:505px;object-fit:cover;border-radius:22px;box-shadow:0 18px 40px rgba(26,26,26,.14)}}</style></head>
-<body><div class="c"><span class="k">{esc(CATEGORIES[a['categorie']])} · Ressources</span><h1>{esc(typo(a['titre']))}<i>{esc(typo(a['relance']))}</i></h1><span class="f">fill.studioes.fr</span></div><img src="{cov}"></body></html>""")
+@font-face{{font-family:B;font-weight:200 800;src:url({f}/br.woff2)}}@font-face{{font-family:U;font-style:italic;font-weight:100 900;src:url({f}/ur-i.woff2)}}@font-face{{font-family:I;font-weight:100 900;src:url({f}/it.woff2)}}
+body{{margin:0;width:1200px;height:630px;background:{fond};position:relative;font-family:I;color:#1A1A1A}}.l{{position:absolute;left:66px;top:62px}}.l svg{{display:block;height:88px;width:auto;overflow:visible}}.lg-l1,.lg-l2{{fill:none;stroke-width:96;stroke-linecap:round;stroke-linejoin:round;stroke:#B8A4FF}}.lg-l2{{stroke:#FF8A6B}}
+h1{{position:absolute;left:66px;bottom:58px;width:610px;margin:0;font:800 72px/.98 B;letter-spacing:-.055em;text-wrap:balance}}h1 i{{display:block;font:300 56px/1.08 U;letter-spacing:-.04em;margin-top:10px}}
+.v{{position:absolute;right:64px;top:62px;width:405px;height:506px;border-radius:44px;overflow:hidden}}img{{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.012)}}</style></head>
+<body><div class="l">{logo}</div><h1>{esc(typo(a['titre']))}<i>{esc(typo(a['relance']).rstrip('.'))}</i></h1><div class="v"><img src="{cov}"></div></body></html>""")
             tmp = os.path.join(SORTIE, a["slug"], "img", "_partage.html")
             open(tmp, "w", encoding="utf-8").write(contenu)
             pg.goto("file://" + tmp, wait_until="load")
@@ -622,7 +628,7 @@ def main():
             os.remove(page)
     for a in arts:
         page_article(a, arts, csp, tete_js, debut, fin)
-    page_index(arts, csp, tete_js, debut, fin)
+    page_index(arts)
     flux(arts)
     sitemap(arts)
     llms(arts)

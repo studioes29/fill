@@ -10,7 +10,7 @@ def date(rel):
 L = []
 for f in sorted(glob.glob(os.path.join(R, '*/index.html'))) + [os.path.join(R, 'index.html')]:
     rel = os.path.relpath(f, R)
-    if rel.startswith(('espace', 'supabase', 'outils')): continue
+    if rel.startswith(('espace', 'supabase', 'outils/')): continue
     h = open(f, encoding='utf8').read()
     if 'http-equiv="refresh"' in h or re.search(r'<meta name="robots" content="[^"]*noindex', h): continue
     d = os.path.dirname(rel)

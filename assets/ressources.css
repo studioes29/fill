@@ -196,3 +196,16 @@
 .ra-resv{color:var(--lav-f);font-weight:600}
 @media (max-width:640px){.ra-porte{top:104px;padding:22px 20px 20px}.ra-res{min-height:600px}.ra-res-c{max-height:720px}}
 @media print{.ra-res-c{filter:none;max-height:none;opacity:1}.ra-porte{display:none}}
+
+/* documents de référence : le dossier de présentation et le guide pour les communes, rangés en tête de la rubrique */
+.ra-docs{display:grid;gap:clamp(16px,2vw,24px);margin-bottom:clamp(28px,4vw,48px)}
+@media (min-width:860px){.ra-docs{grid-template-columns:1fr 1fr}}
+.ra-doc{display:grid;align-content:space-between;gap:22px;padding:clamp(24px,2.6vw,32px);border-radius:var(--r);background:var(--lav-c)}
+.ra-doc+.ra-doc{background:var(--cor-c)}
+.ra-doc-k{font-size:13px;font-weight:600;color:var(--lav-f)}
+.ra-doc+.ra-doc .ra-doc-k{color:var(--cor-f)}
+.ra-doc-t{margin-top:10px;font-family:var(--d);font-weight:650;font-size:clamp(23px,2.1vw,28px);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
+.ra-doc-t .it{display:block;font-size:.86em;margin-top:2px}
+.ra-doc-d{margin-top:12px;max-width:34em;font-size:15px;line-height:1.5;color:var(--mu)}
+.ra-doc-a{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.ra-doc-pdf{font-size:14.5px;font-weight:600;border-bottom:1.5px solid currentColor;padding-bottom:1px}
