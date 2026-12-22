@@ -4,6 +4,7 @@
 // Commandes Studio ES en plusieurs fois (abonnements Stripe) : chaque échéance payée, refusée, ou l'arrêt de l'abonnement
 // prévient Studio ES par mail (facture Indy par échéance, relance en cas de refus).
 import { CLE_ENVOI, envoyerSmtp } from "../_partage/smtp.ts";
+import { gabarit } from "../_partage/courriel.ts";
 import Stripe from "npm:stripe@17.7.0";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
@@ -80,21 +81,21 @@ Deno.serve(async (req) => {
     if (!cle) { console.error("boîte d'envoi non réglée (CONTACT_SMTP_*) : reprise non envoyée", a.id); return new Response("ok"); }
     const prenom = String(a.nom ?? "").trim().split(/\s+/)[0].replace(/[<>&"]/g, "");
     const lien = `https://studioes.fr/?reprendre=${a.id}`;
-    const p = "margin:0 0 16px;font:400 16px/1.6 Arial,Helvetica,sans-serif;color:#2A2926";
     await envoyerSmtp({
       method: "POST", headers: { "api-key": cle, "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify({
-        sender: { name: "Ewen Soupault, Studio ES", email: Deno.env.get("EXPEDITEUR_EMAIL") ?? "contact@studioes.fr" },
+        sender: { name: "Studio ES", email: Deno.env.get("EXPEDITEUR_EMAIL") ?? "contact@studioes.fr" },
         replyTo: { email: "contact@studioes.fr", name: "Ewen Soupault, Studio ES" },
         to: [{ email: a.email, name: a.nom ?? undefined }],
         subject: `Votre commande Studio ES, devis n° ${a.devis}`,
-        htmlContent: `<!doctype html><html lang="fr"><body style="margin:0;padding:32px 16px;background:#F0EEE9"><div style="max-width:560px;margin:0 auto;background:#fff;border-radius:22px;padding:36px 32px">` +
-          `<p style="${p}">Bonjour${prenom ? " " + prenom : ""},</p>` +
-          `<p style="${p}">Votre commande (devis n° ${String(a.devis).replace(/[<>&"]/g, "")}) n'a pas été réglée : la page de paiement a expiré. Vos choix sont gardés : ce lien rouvre la commande telle que vous l'aviez laissée.</p>` +
-          `<p style="margin:26px 0"><a href="${lien}" style="display:inline-block;padding:15px 28px;border-radius:999px;background:#141414;color:#F0EEE9;font:700 16px Arial,Helvetica,sans-serif;text-decoration:none">Reprendre ma commande</a></p>` +
-          `<p style="${p}">Le lien reste valable 14 jours. Pour une question ou un ajustement, il suffit de répondre à ce message.</p>` +
-          `<p style="${p}">Bien cordialement<br>Ewen Soupault<br><span style="color:#65615A">Studio ES · studioes.fr</span></p>` +
-          `<p style="margin:24px 0 0;font:400 13px/1.5 Arial,Helvetica,sans-serif;color:#97928A">Vous recevez ce message unique parce que vous avez commencé une commande sur studioes.fr. Aucun autre rappel ne suivra.</p></div></body></html>`,
+        htmlContent: gabarit({
+          marque: "studio", titre: "Votre commande", suite: "vous attend",
+          texte: [`Bonjour${prenom ? " " + prenom : ""},`, "La page de paiement a expiré avant le règlement. Vos choix sont gardés : ce lien rouvre la commande telle que vous l’aviez laissée."],
+          lignes: [["Devis", String(a.devis).replace(/[<>&"]/g, "")], ["Valable", "14 jours"]],
+          bouton: { libelle: "Reprendre ma commande", lien },
+          apres: ["Une question ou un ajustement ? Répondez à ce message."],
+          pied: "Vous recevez ce message unique parce que vous avez commencé une commande sur studioes.fr. Aucun autre rappel ne suivra.",
+        }),
         tags: ["reprise-commande"],
       }),
     }).catch((e) => console.error("courriel", String(e)));

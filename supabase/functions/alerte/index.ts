@@ -67,8 +67,8 @@ Deno.serve(async (req) => {
     texte: [
       `L’espace de ${echap(o.nom)} est ouvert.`,
       o.type === "collectivite"
-        ? "Je vous appelle sous 24 h ouvrées pour caler avec vous le volume d’unités, puis je vous envoie le devis et le bon de commande. Vos unités sont créditées dès réception du bon signé, à déposer dans votre espace."
-        : "Vos unités sont créditées dès le premier règlement, à faire en ligne depuis l’accueil de votre espace. Je vous appelle aussi pour caler le volume avec vous.",
+        ? "On vous appelle sous 24 h ouvrées pour caler avec vous le volume d’unités, puis on vous envoie le devis et le bon de commande. Vos unités sont créditées dès réception du bon signé, à déposer dans votre espace."
+        : "Vos unités sont créditées dès le premier règlement, à faire en ligne depuis l’accueil de votre espace. On vous appelle aussi pour caler le volume avec vous.",
       "<b>Pour bien démarrer, trois gestes :</b>"
     ],
     etapes: [

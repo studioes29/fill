@@ -5,6 +5,7 @@
 //   _dest ("studio" par défaut, ou "pierceval"), _replyto, _autoresponse (bons de commande), _type et _fin (résiliation d'un suivi), _template et _captcha ignorés.
 // Réponse JSON {success:"true"} comme FormSubmit, ou redirection 303 vers _next pour un formulaire HTML classique.
 import { CLE_ENVOI, envoyerSmtp } from "../_partage/smtp.ts";
+import { gabarit } from "../_partage/courriel.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
 const lire = (nom: string) => {
@@ -39,8 +40,13 @@ ACCUSES["https://fill.studioes.fr"] = accuser("Fill", "#EDE7F8", "fill.studioes.
   "En attendant, vous pouvez parcourir l’espace client sur une commune fictive, sans créer de compte : https://fill.studioes.fr/espace/?demo",
   `Vous préférez en parler de vive voix ? Réservez un appel de 30 minutes : ${RDV}`,
 ]);
-const lien = (t: string) => t.replace(/https:\/\/[^\s]+/g, (u) => `<a href="${u}" style="color:#1A1A1A">${u.replace("https://", "")}</a>`);
-const accuseHtml = (a: Accuse) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Votre demande est bien arrivée</title></head><body style="margin:0;padding:24px;background:#FFFFFF"><table role="presentation" style="max-width:560px;width:100%;margin:0 auto;font:16px/1.6 Arial,Helvetica,sans-serif;color:#1A1A1A"><tr><td><p style="margin:0 0 16px">Bonjour,</p>${a.lignes.map((l) => `<p style="margin:0 0 16px">${lien(l)}</p>`).join("")}<p style="margin:0 0 24px">Bien cordialement,</p><table role="presentation" style="width:100%;background:${a.fond};border-radius:14px"><tr><td style="padding:18px 20px;font:15px/1.5 Arial,Helvetica,sans-serif;color:#1A1A1A"><b>Ewen Soupault</b><br>${a.marque} · <a href="https://${a.site}" style="color:#1A1A1A">${a.site}</a></td></tr></table></td></tr></table></body></html>`;
+const accuseHtml = (a: Accuse, titre = "Demande reçue", suite = "on vous répond vite") => gabarit({
+  marque: a.marque === "Fill" ? "fill" : "studio", titre, suite,
+  texte: a.lignes.filter((l) => !l.includes(RDV) && !l.includes("?demo")),
+  bouton: titre === "Demande reçue" ? { libelle: "Réserver un appel", lien: RDV } : undefined,
+  apres: titre === "Demande reçue" ? ["Trente minutes, par téléphone ou en visio, si vous préférez en parler de vive voix.",
+    ...(a.marque === "Fill" ? ['En attendant, l’espace client se visite sans compte, sur <a href="https://fill.studioes.fr/espace/?demo">une commune fictive</a>.'] : [])] : undefined,
+});
 const MAX_PJ = 8 * 1024 * 1024;
 const MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -118,8 +124,12 @@ Deno.serve(async (req) => {
 
   const email = visibles.find(([k]) => /^(email|e-mail|mail|courriel)$/i.test(k))?.[1] ?? champs._replyto;
   const nom = visibles.find(([k]) => /^(nom|name|prenom|structure)$/i.test(k))?.[1];
-  const lignes = visibles.map(([k, v]) => `<tr><th align="left" valign="top" style="padding:6px 12px 6px 0;font:600 14px Arial;color:#3D3A36;white-space:nowrap">${esc(k)}</th><td style="padding:6px 0;font:14px/1.5 Arial;color:#3D3A36;white-space:pre-wrap">${esc(v)}</td></tr>`).join("");
-  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(sujet)}</title></head><body style="margin:0;padding:24px;background:#F0EEE9"><table style="max-width:640px;width:100%;background:#fff;border-radius:12px;padding:20px"><tr><td><p style="font:700 18px Arial;color:#1E1C1A;margin:0 0 12px">${esc(sujet)}</p><table>${lignes}</table><p style="font:12px Arial;color:#8A857E;margin:16px 0 0">Envoyé depuis ${esc(origine)} le ${new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}.</p></td></tr></table></body></html>`;
+  // le formulaire d'un client (Pierceval) reste sans marque Studio ES
+  const html = cle === "pierceval"
+    ? `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(sujet)}</title></head><body style="margin:0;padding:24px;font:16px/1.55 Arial,Helvetica,sans-serif;color:#1C1A19"><p style="margin:0 0 18px;font-size:21px;font-weight:bold">${esc(sujet)}</p>${visibles.map(([k, v]) => `<p style="margin:0 0 14px"><b>${esc(k)}</b><br>${esc(v).replace(/\n/g, "<br>")}</p>`).join("")}</body></html>`
+    : gabarit({ marque: origine.includes("fill.") ? "fill" : "studio", interne: true, titre: esc(sujet),
+    lignes: visibles.map(([k, v]) => [esc(k), esc(v).replace(/\n/g, "<br>")]),
+    apres: [`Envoyé depuis ${esc(origine)} le ${new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}.`] });
   const texte = visibles.map(([k, v]) => `${k}: ${v}`).join("\n");
   const expediteur = Deno.env.get("EXPEDITEUR_EMAIL") ?? "contact@studioes.fr";
 
@@ -139,7 +149,8 @@ Deno.serve(async (req) => {
       sender: { name: "Studio ES", email: expediteur },
       to: [{ email }], replyTo: { email: "contact@studioes.fr", name: "Ewen Soupault, Studio ES" },
       subject: sujet, textContent: ar,
-      htmlContent: `<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body style="font:15px/1.6 Arial;color:#3D3A36;white-space:pre-wrap">${esc(ar)}</body></html>`,
+      htmlContent: gabarit({ marque: /\bfill\b|relais/i.test(sujet) ? "fill" : "studio", titre: "Commande reçue", suite: "merci",
+        texte: ar.split(/\n{2,}/).map((x) => esc(x).replace(/\n/g, "<br>")) }),
     });
   }
   // Accusé de réception au visiteur (studioes.fr et fill.studioes.fr) : texte fixe, sans reprise de la saisie,
@@ -162,7 +173,7 @@ Deno.serve(async (req) => {
       to: [{ email }], replyTo: { email: "contact@studioes.fr", name: `Ewen Soupault, ${r.marque}` },
       subject: "Résiliation de votre suivi : demande reçue",
       textContent: r.texte,
-      htmlContent: accuseHtml(r).replace("<title>Votre demande est bien arrivée</title>", "<title>Résiliation de votre suivi : demande reçue</title>"),
+      htmlContent: accuseHtml(r, "Résiliation reçue", "on s’occupe du transfert"),
     });
   } else if (accuse && cle === "studio" && email && MAIL.test(email)) {
     await courriel({

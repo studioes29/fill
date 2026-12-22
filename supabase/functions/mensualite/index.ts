@@ -8,6 +8,7 @@
 // POST {action:"attente", organisations:[{id, periode}], toujours:[{id, periode}]} (jeton pilote, appelé chaque jour
 //      par traiter_echeances quand une période s'ouvre sans être réglée) : récapitulatif à Fill
 import { CLE_ENVOI, envoyerSmtp } from "../_partage/smtp.ts";
+import { gabarit } from "../_partage/courriel.ts";
 import Stripe from "npm:stripe@17.7.0";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
@@ -70,22 +71,6 @@ const echap = (t: unknown) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": 
 const vers = (etat: string, extra: Record<string, string> = {}) =>
   new Response(null, { status: 302, headers: { Location: `${PAGE}?${new URLSearchParams({ etat, ...extra })}`, "Cache-Control": "no-store" } });
 
-const P = "margin:0 0 16px;font:400 16px/1.6 Arial,Helvetica,sans-serif;color:#4A4540";
-const gabarit = (c: { titre: string; texte: string[]; bouton?: { libelle: string; lien: string } }) => `<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${c.titre}</title></head>
-<body style="margin:0;padding:0;background:#F8F5F2">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F8F5F2"><tr><td align="center" style="padding:32px 16px">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
-    <tr><td style="padding:0 8px 22px"><img src="https://fill.studioes.fr/assets/mail/fill.png" width="88" height="46" alt="Fill" style="display:block;border:0"></td></tr>
-    <tr><td style="background:#FFFFFF;border-radius:22px;padding:36px 32px 30px">
-      <h1 style="margin:0 0 18px;font:700 24px/1.25 Arial,Helvetica,sans-serif;color:#1A1A1A">${c.titre}</h1>
-      ${c.texte.map((t) => `<p style="${P}">${t}</p>`).join("\n      ")}
-      ${c.bouton ? `<p style="margin:24px 0 0"><a href="${c.bouton.lien}" style="display:inline-block;padding:14px 26px;font:700 15px Arial,Helvetica,sans-serif;color:#F8F5F2;background:#1A1A1A;text-decoration:none;border-radius:999px">${c.bouton.libelle}</a></p>` : ""}
-    </td></tr>
-  </table>
-</td></tr></table>
-</body></html>`;
-
 const envoyer = async (sujet: string, titre: string, texte: string[], bouton?: { libelle: string; lien: string }) => {
   const cle = CLE_ENVOI;
   if (!cle) return false;
@@ -96,7 +81,7 @@ const envoyer = async (sujet: string, titre: string, texte: string[], bouton?: {
       sender: { name: "Fill", email: Deno.env.get("EXPEDITEUR_EMAIL") ?? "contact@studioes.fr" },
       to: [{ email: Deno.env.get("ALERTE_EMAIL") ?? "contact@studioes.fr" }],
       subject: sujet,
-      htmlContent: gabarit({ titre, texte, bouton }),
+      htmlContent: gabarit({ titre, texte, bouton, interne: true }),
     }),
   });
   return r.ok;
