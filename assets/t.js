@@ -797,8 +797,6 @@
      temps forts. Le calcul simule chaque mois : unités incluses,
      report reçu du mois précédent, unités utilisées, hors forfait.
      ================================================================ */
-  const cal = $('#cal');
-  if (cal) {
     // jour, temps fort, ensemble de prestations (voir PACKS)
     /* @calendrier-type:mois:debut (repère lu par espace-src/construire.mjs : après modification, relancer npm run construire dans espace-src) */
     const D = {
@@ -816,6 +814,9 @@
         11: [[4, 'Retour d’expérience client', 'pa'], [18, 'Vœux de fin d’année', 'vx'], [25, 'Lettre clients', 'news']], 12: [[5, 'Bilan de l’année', 'pa'], [12, 'Vœux aux clients', 'news'], [19, 'Fermeture des fêtes', 'pub']] }
     };
     /* @calendrier-type:mois:fin */
+  window.FILL_TF = D; // repris par assets/mois.js
+  const cal = $('#cal');
+  if (cal) {
     const uPack = k => unitesPanier(PACKS[k].p);
     const g = $('.cal-g', cal), som = $('.cal-s', cal), go = $('[data-cal-go]', cal), lienB = $('[data-cal-lien]', cal);
     let choix = (etat.cal && etat.cal.v === 1) ? etat.cal : { v: 1, coche: {}, ajouts: [] };
@@ -1649,11 +1650,13 @@
     const ok = $('[data-ok]', pf), err = $('[data-err]', pf), bPr = $('[data-pr]', pf), bSv = $('[data-sv]', pf), recap = $('[data-recap]', pf), ctx = $('[data-ctx]', pf);
     const N = ecr.length; let n = 1;
     // la dernière sélection validée, relue à chaque affichage
-    const selActuelle = () => { const e2 = relit(); return e2.selection ? reconstruit(e2.selection, false) : null; };
+    const Q = new URLSearchParams(location.search), qB = ({ abonnement: 'Un abonnement mensuel', relais: 'Un remplacement (Relais)', veille: 'Relais en veille' })[Q.get('besoin')] || '', bilan = (Q.get('bilan') || '').replace(/[^a-z0-9]/g, '').slice(0, 16);
+    const selActuelle = () => { if (qB) return null; const e2 = relit(); return e2.selection ? reconstruit(e2.selection, false) : null; };
     const canauxL = () => { const e2 = relit(); let c = e2.canaux || []; if (!c.length && e2.est && e2.est.rep) c = e2.est.rep.canaux || []; if (c.includes('conseil')) return 'à conseiller'; const L = { site: 'site', facebook: 'Facebook', instagram: 'Instagram', linkedin: 'LinkedIn', news: 'newsletter', presse: 'presse', bulletin: 'bulletin', appli: 'application ou panneau', print: 'affiches et flyers' }; return c.map(x => L[x]).filter(Boolean).join(', '); };
     // reprise des réponses déjà saisies
     const c0 = etat.contact || {};
     $$('input,textarea', form).forEach(el => { if (!el.name || el.closest('.miel')) return; if (el.type === 'radio') { if (c0[el.name]) el.checked = el.value === c0[el.name]; } else if (c0[el.name]) el.value = c0[el.name]; });
+    if (qB) { const rb = $$('input[name=besoin]', form).find(x => x.value === qB); if (rb) rb.checked = true; }
     form.addEventListener('input', ev => { const el = ev.target; if (!el.name || el.closest('.miel')) return; const cc = Object.assign({}, etat.contact); cc[el.name] = String(el.value).slice(0, 2000); etat.contactT = Date.now(); maj('contact', cc); compte(mode === 'demande' ? 'demande-debut' : 'message-debut', true); });
     const ligne = (a, b) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`;
     const rendCtx = () => {
@@ -1702,7 +1705,7 @@
       if (s) delete fd.besoin;
       const type = (relit().est && relit().est.rep && relit().est.rep.type) || (cible === 'e' ? 'pme' : 'collectivité');
       const champs = mode === 'demande'
-        ? Object.assign({ _subject: `${SITE.nom} · Demande de proposition · ${fd.structure || fd.nom}`, _replyto: fd.email, 'Type': type, 'Sélection': s ? s.titre : 'Aucune', 'Estimation': s ? (s.prix || '') : '', 'Détail': s ? (s.lignes || []).join(' ; ') : '', 'Canaux souhaités': canauxL() || 'non précisé', 'Synthèse': s && s.synthese ? s.synthese : '', 'Lien de la sélection': s ? lienPartage('demande/', s) : '' }, fd)
+        ? Object.assign({ _subject: `${SITE.nom} · Demande de proposition · ${fd.structure || fd.nom}`, _replyto: fd.email, 'Type': type, 'Sélection': s ? s.titre : 'Aucune', 'Estimation': s ? (s.prix || '') : '', 'Détail': s ? (s.lignes || []).join(' ; ') : '', 'Canaux souhaités': canauxL() || 'non précisé', 'Synthèse': s && s.synthese ? s.synthese : '', 'Lien de la sélection': s ? lienPartage('demande/', s) : '', 'Note à transmettre': s ? lienPartage('note/', s) : '', 'Bilan en ligne': bilan ? new URL(U('diagnostic-express/') + '?d=' + bilan, location.href).href : '' }, fd)
         : Object.assign({ _subject: `${SITE.nom} · Message · ${fd.structure || fd.nom}`, _replyto: fd.email }, fd);
       if (T.preview) { apercuEnvoi(form, [`Sélection : ${s ? s.titre + (s.prix ? ' · ' + s.prix : '') : 'aucune'}`].concat(lignesForm(form))); return; }
       if (piege(form)) { err.hidden = false; return; }
@@ -1734,18 +1737,20 @@
       const pubT = !s.type || ['commune', 'interco', 'public'].includes(s.type), pub = pubT || s.relais;
       const auj = new Date();
       const f = s.formule ? FORM.find(x => x.id === s.formule) : null;
-      const lignesCout = s.relais ? `<tr><td>${esc(s.titre)}</td><td class="r">${esc(s.prix)}</td></tr>`
-        : (!s.mensuel ? `<tr><td>${esc(s.titre)}</td><td class="r">${esc(s.prix || 'Sur étude')}</td></tr>` : (() => { const c = couts(s.mensuel, f); return `<tr><td>Abonnement mensuel (${esc(s.titre)})</td><td class="r">${eur(s.mensuel)} €</td></tr><tr><td>Premier mois sans engagement : arrêt possible à son terme, sans autre somme due</td><td class="r">${eur(s.mensuel)} €</td></tr><tr><td>Engagement minimum de ${O.engagement_mois} mois</td><td class="r">${eur(c.six)} €</td></tr><tr><th>Première année</th><th class="r">${eur(c.an)} €</th></tr>`; })());
+      const cEsc = f && s.mensuel ? couts(s.mensuel, f) : null;
+      const chiffres = s.relais ? [[s.prix, 'pour toute la durée'], ['24 h', 'pour démarrer après l’accord'], ['0 €', 'd’abonnement']]
+        : cEsc ? [[`${eur(s.mensuel)} €`, 'par mois'], [`${eur(cEsc.an)} €`, 'la première année'], ['1 mois', 'pour essayer, sans engagement']] : [[s.prix || 'Sur étude', 'après un échange']];
+      doc.classList.add('nm');
       doc.innerHTML = `
-        <div class="ent"><div><p class="n">Note de présentation</p><h1>Externaliser la communication courante</h1></div><div style="text-align:right;font-size:13px;color:var(--fa)">${esc(fdate(auj))} ${auj.getFullYear()}<br><span contenteditable="true" spellcheck="false" style="border-bottom:1px dashed var(--ln2)">${esc(ct.structure || 'Nom de la structure')}</span></div></div>
-        <section><h2>1. Le besoin</h2><p>${s.synthese ? 'Situation décrite lors du diagnostic en ligne. ' : ''}${esc(s.synthese || 'La structure doit assurer une communication régulière (site, réseaux sociaux, supports) sans disposer du temps ou de la personne dédiée pour la tenir dans la durée.')}</p>
-        ${s.priorites ? `<ul style="margin-top:8px;padding-left:18px;list-style:disc">${s.priorites.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}</section>
-        <section><h2>2. La solution étudiée</h2><p>${s.relais ? 'Relais : prise en charge de la communication pendant l’absence ou le recrutement, avec passation à l’arrivée ou au retour de l’agent.' : (!f ? 'Un forfait sur mesure, à définir lors d’un échange : le volume dépasse les formules publiques.' : `Abonnement ${esc(f.nom)} : ${s.capacite} unités de production par mois, délai de traitement de ${esc(f.delai)}, ${esc(f.suivi.toLowerCase())}.`)} Prestataire : ${esc(SITE.nom)}, service de ${esc(SITE.maison)} (entrepreneur individuel, SIRET ${esc(SITE.siret)}).</p>
-        <p style="margin-top:6px"><b>Contenu mensuel envisagé :</b> ${esc((s.lignes || []).join(', '))}.</p></section>
-        <section><h2>3. Le coût</h2><table>${lignesCout}</table><p style="font-size:13px;color:var(--fa);margin-top:6px">TVA non applicable à ce jour, article 293 B du CGI. ${s.relais ? (pubT ? 'Facturation mensuelle à terme échu, déposée sur Chorus Pro, payable à 30 jours.' : 'Réglé à l’avance, chaque mois ou chaque semaine, par virement automatique (IBAN sur la facture) ou par carte en ligne, avec le lien de paiement personnel indiqué sur chaque facture.') : (pubT ? 'Facturation mensuelle à terme échu, déposée sur Chorus Pro, payée à 30 jours.' : 'Abonnement réglé chaque mois à l’avance, par virement automatique (virement permanent programmé depuis votre banque, IBAN sur la facture) ou par carte en ligne, avec le lien de paiement personnel indiqué sur chaque facture ; l’abonnement démarre le jour du premier règlement, qui fixe sa date anniversaire : les unités de la première période sont créditées à ce règlement, puis chaque mois à la même date.')}</p></section>
-        ${pub ? `<section><h2>4. Le cadre d’achat</h2><p>Pour les services, un acheteur public peut conclure sans publicité ni mise en concurrence préalables un marché dont la valeur estimée reste inférieure à 60 000 € HT (seuil en vigueur depuis le 1<sup>er</sup> avril 2026). Cette valeur s’apprécie sur la durée totale du besoin et l’ensemble des prestations de même nature, pas seulement sur ce devis. Il revient à l’acheteur d’évaluer son besoin, de choisir une offre pertinente, de faire une bonne utilisation des deniers publics et de ne pas contracter systématiquement avec le même prestataire lorsque plusieurs offres peuvent y répondre. Des tarifs publics ne dispensent pas de ces vérifications : à confirmer avec votre service des marchés.</p></section>` : ''}
-        <section><h2>${pub ? 5 : 4}. Le fonctionnement</h2><ul style="padding-left:18px;list-style:disc;display:grid;gap:4px"><li>Un référent unique transmet les demandes et valide les publications.</li><li>Chaque demande est confirmée sous 24 h ouvrées, avec son nombre d’unités et sa date de livraison.</li><li>Deux allers-retours de corrections par livrable ; les fichiers sources sont remis.</li><li>${s.relais ? 'Durée définie à la commande, prolongeable par période d’une semaine ou d’un mois.' : `Engagement de ${O.engagement_mois} mois, puis résiliable chaque mois avec un mois de préavis.`}</li><li>Aucune unité hors forfait n’est facturée sans accord écrit préalable.</li></ul></section>
-        <p class="pdp">Estimation indicative établie le ${esc(fdate(auj))} à partir d’une simulation sur ${esc(location.host || String(SITE.domaine || '').replace(/^https?:\/\//, ''))} : elle ne vaut ni devis ni engagement. Contact : ${esc(SITE.email)}, ${esc(SITE.telephone)}.</p>`;
+        <div class="ent"><div><h1>${pubT ? 'Note au maire' : 'Note à la direction'}</h1><p>Confier la communication courante à ${esc(SITE.nom)}</p></div><div style="text-align:right;font-size:13px;color:var(--fa)">${esc(fdate(auj))} ${auj.getFullYear()}<br><span contenteditable="true" spellcheck="false" style="border-bottom:1px dashed var(--ln2)">${esc(ct.structure || 'Nom de la structure')}</span></div></div>
+        <section><h2>La question</h2><p>${esc(s.synthese || (s.relais ? 'La personne chargée de la communication est absente, ou le poste est vide. Qui tient le site, les réseaux et les supports en attendant ?' : 'Le site, les réseaux et les supports demandent du temps chaque semaine, et personne n’en dispose assez en interne. Faut-il les confier à un prestataire ?'))}</p></section>
+        <section><h2>Ce qui est proposé</h2><p>${s.relais ? 'Relais : la communication est tenue à distance pendant l’absence, puis un dossier complet est remis à la personne qui arrive ou revient.' : f ? `La formule ${esc(f.nom)} : ${s.capacite} unités par mois, à répartir selon les besoins (une publication compte pour une unité).` : 'Un forfait sur mesure, à définir lors d’un échange.'}</p>${(s.lignes || []).length && s.src !== 'formule' ? `<p>${s.relais ? '' : 'Par exemple, chaque mois : '}${esc((s.lignes || []).slice(0, 7).join(', '))}.</p>` : ''}</section>
+        <div class="nm-c">${chiffres.map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div>
+        <section><h2>Ce que cela change</h2><ul><li>Une personne transmet les demandes et valide : rien ne paraît sans son accord.</li><li>Chaque demande reçoit son prix en unités et sa date sous 24 h ouvrées.</li><li>Les fichiers sources et les accès restent à ${pubT ? 'la collectivité' : 'l’entreprise'}.</li><li>Aucune somme supplémentaire sans accord écrit.</li></ul></section>
+        <section><h2>L’engagement</h2><p>${s.relais ? 'La durée est fixée à la commande et se prolonge à la semaine ou au mois.' : `Le premier mois peut rester sans suite. Au-delà, l’engagement est de ${O.engagement_mois} mois${cEsc ? ` (${eur(cEsc.six)} €)` : ''}, premier mois compris, puis résiliable avec un mois de préavis.`} ${pubT ? 'Facturation à terme échu sur Chorus Pro, payable à 30 jours.' : 'Règlement à l’avance, par virement ou par carte.'} TVA non applicable, article 293 B du CGI.</p></section>
+        ${pubT ? '<section><h2>La règle d’achat</h2><p>Un marché de services dont la valeur estimée est inférieure à 60 000 € HT peut être conclu sans publicité ni mise en concurrence (seuil en vigueur depuis le 1<sup>er</sup> avril 2026). La valeur s’apprécie sur la durée totale et sur l’ensemble des prestations de même nature. L’acheteur veille à choisir une offre pertinente, à la bonne utilisation des deniers publics et à ne pas contracter systématiquement avec le même prestataire : à confirmer avec le service des marchés.</p></section>' : ''}
+        <section><h2>La décision</h2><p class="nm-d"><span>${s.relais ? 'Lancer le relais' : 'Essayer un mois'}</span><span>En parler avant, 30 minutes</span><span>Ne pas donner suite</span></p></section>
+        <p class="pdp">Estimation indicative, sans valeur de devis. ${esc(SITE.nom)} est un service de ${esc(SITE.maison)}, entrepreneur individuel, SIRET ${esc(SITE.siret)}. ${esc(SITE.email)}, ${esc(SITE.telephone)}.</p>`;
       const pr = $('[data-imprime]', note); if (pr) pr.addEventListener('click', () => { compte('note-imprimee'); window.print(); });
       const li = $('[data-lien]', note); if (li) li.addEventListener('click', () => copie(lienPartage('note/', s)));
     }

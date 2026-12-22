@@ -347,7 +347,8 @@ function resultat(row: Record<string, any>) {
   const f = (row.faits ?? {}) as Record<string, any>;
   return { id: row.id, le: row.cree, site: row.site, url: row.url_lue, profil: row.profil, habitants: row.habitants, objectif: row.objectif, vacant: row.vacant,
     titre: row.titre, nom: f._nom ?? null, constats: row.constats, priorites: row.priorites ?? [], formule: { id: row.formule, raison: f._raison ?? "" },
-    rattrapage: Boolean(f._rattrapage), reponses: row.reponses ?? {}, envoye: Boolean(row.email) };
+    rattrapage: Boolean(f._rattrapage), reponses: row.reponses ?? {}, envoye: Boolean(row.email),
+    couleurs: f._couleurs ?? [], evenements: f._evenements ?? [] };
 }
 
 function calculer(row: Record<string, any>, rep: Rep) {
@@ -356,6 +357,53 @@ function calculer(row: Record<string, any>, rep: Rep) {
   const fo = formule(row.profil, row.habitants, row.objectif ?? "", row.vacant);
   const rattrapage = !row.vacant && cs.find((c) => c.cle === "actu")?.etat === "alerte";
   return { constats: cs, priorites: priorites(cs), formule: fo.id, faits: { ...f, _raison: fo.raison, _rattrapage: rattrapage } };
+}
+
+/* ---------- premier mois : couleurs et événements relevés sur le site ---------- */
+// mêmes règles que la fonction SQL charte_couleurs : teintes franches, les plus fréquentes, distinctes entre elles
+export function couleurs(txt: string): string[] {
+  const n = new Map<string, number>();
+  const ajoute = (h: string) => n.set(h, (n.get(h) ?? 0) + 1);
+  for (const m of txt.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-f])/gi)) ajoute(m[1].length === 3 ? [...m[1].toLowerCase()].map((c) => c + c).join("") : m[1].toLowerCase());
+  for (const m of txt.matchAll(/rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/gi)) ajoute([m[1], m[2], m[3]].map((v) => Math.min(255, +v).toString(16).padStart(2, "0")).join(""));
+  const rvb = (h: string) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const garde: string[] = [];
+  for (const [h] of [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) {
+    const c = rvb(h), mx = Math.max(...c), mi = Math.min(...c), l = (mx + mi) / 510;
+    const s = mx === mi ? 0 : (mx - mi) / (mx + mi > 255 ? 510 - mx - mi : mx + mi);
+    if (s < 0.28 || l < 0.14 || l > 0.82) continue;
+    if (garde.some((g) => rvb(g).reduce((t, v, i) => t + Math.abs(v - c[i]), 0) < 70)) continue;
+    garde.push(h);
+    if (garde.length === 4) break;
+  }
+  return garde.map((h) => "#" + h);
+}
+// événements à venir : uniquement ceux que le site déclare lui-même (données structurées schema.org), jamais devinés
+export function evenements(pages: string[], depuisLe: string): { titre: string; date: string }[] {
+  const out = new Map<string, { titre: string; date: string }>();
+  const visite = (o: any, p = 0) => {
+    if (!o || typeof o !== "object" || p > 6) return;
+    if (Array.isArray(o)) { o.slice(0, 200).forEach((x) => visite(x, p + 1)); return; }
+    if (/Event$/.test([o["@type"]].flat().join(" ")) && typeof o.name === "string" && /^\d{4}-\d{2}-\d{2}/.test(o.startDate ?? "")) {
+      const date = o.startDate.slice(0, 10), titre = str(entites(o.name.replace(/<[^>]+>/g, " ")), 70);
+      if (date >= depuisLe && titre.length > 3) out.set(date + titre, { titre, date });
+    }
+    Object.values(o).forEach((v) => visite(v, p + 1));
+  };
+  for (const h of pages) for (const m of h.matchAll(/<script[^>]+ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) { try { visite(JSON.parse(m[1])); } catch { /* bloc illisible */ } }
+  return [...out.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 12);
+}
+async function styles(html: string, base: string): Promise<string> {
+  const h = new URL(base).hostname, liens: URL[] = [];
+  for (const m of html.matchAll(/<link\b[^>]*>/gi)) {
+    if (!/stylesheet/i.test(m[0]) || /(bootstrap|font-?awesome|dashicons|block-library|jquery|swiper|cookie)/i.test(m[0])) continue;
+    const l = m[0].match(/href=["']([^"']+)/i)?.[1];
+    try { const u = new URL((l ?? "").replace(/&amp;/g, "&"), base); if (l && /^https?:$/.test(u.protocol) && u.hostname === h && !u.port) liens.push(u); } catch { /* lien ignoré */ }
+  }
+  const t = await Promise.all(liens.slice(0, 4).map(async (u) => {
+    try { const r = await fetch(u.href, { headers: UA, redirect: "error", signal: AbortSignal.timeout(4000) }); return r.ok ? (await r.text()).slice(0, 400_000) : (await r.body?.cancel(), ""); } catch { return ""; }
+  }));
+  return t.join("\n") + (html.match(/<style[\s\S]*?<\/style>/gi) ?? []).join("\n").slice(0, 300_000);
 }
 
 /* ---------- mail du bilan ---------- */
@@ -537,6 +585,8 @@ Deno.serve(async (req) => {
       if (d) { B.annee = +d.slice(0, 4); B.mois = +d.slice(5, 7); B.jour = +d.slice(8, 10); }
     }
     delete B.aDater;
+    const css = await styles(page.html, page.url).catch(() => "");
+    const evts = evenements(pages.map((x) => x.html), auj().toISOString().slice(0, 10));
 
     const hote = new URL(page.url).hostname.replace(/^www\./, "");
     const { data: v } = await sb.from("vivier").select("id, nom, type, habitants").ilike("site", `%${hote}%`).limit(1).maybeSingle();
@@ -547,7 +597,7 @@ Deno.serve(async (req) => {
     const titre = str(entites(f.titre ?? ""), 160) || hote;
     const nom = v?.nom && profil === "commune" && v.type === "commune" ? v.nom : null;
     const row: Record<string, any> = { ...base, habitants, url_lue: page.url, titre, vid: v?.id ?? null, cree: new Date().toISOString(),
-      faits: { ...f, actus: a ? { page: lien, ...a } : undefined, _nom: nom, _lettre: lettre(pages.map((x) => x.html)), _bulletin: B, _articles: lus[0] ?? (arts.length ? { lus: arts.length } : undefined) } };
+      faits: { ...f, actus: a ? { page: lien, ...a } : undefined, _nom: nom, _lettre: lettre(pages.map((x) => x.html)), _bulletin: B, _couleurs: couleurs(css), _evenements: evts, _articles: lus[0] ?? (arts.length ? { lus: arts.length } : undefined) } };
     const k = calculer(row, {});
     Object.assign(row, { constats: k.constats, priorites: k.priorites, formule: k.formule, faits: k.faits, reponses: {} });
     await sb.from("diagnostic").insert(row);
