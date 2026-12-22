@@ -1,0 +1,12 @@
+# Ce que GitHub Pages ne doit pas publier : sources, notices et pièces à usage interne.
+# (Le dépôt n'a plus de .nojekyll : c'est ce fichier qui fixe la liste.)
+exclude:
+  - supabase
+  - espace-src
+  - outils
+  - ressources/sources
+  - assets/pj/cv-ewen-soupault.pdf
+  - README.md
+  - node_modules
+  - package.json
+  - package-lock.json

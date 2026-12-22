@@ -287,7 +287,7 @@ var donneesDemo = () => {
     let b = g({
       organisationId: `kerlan`,
       auteurId: `yannick`,
-      titre: `Programme des vacances de la Toussaint`,
+      titre: `Programme des vacances, accueil de loisirs`,
       lignes: h([`affiche`, 1]),
       creee: r(t(-6), 10, 12),
       unites: 4,
@@ -299,6 +299,8 @@ var donneesDemo = () => {
         [`confirmee`, r(t(-5), 9), `ewen`],
         [`production`, r(t(-4), 9), `ewen`],
         [`a_valider`, r(t(-1), 16), `ewen`],
+        [`validee`, r(t(-1), 17, 10), `marion`],
+        [`livree`, r(e, 8, 15), `ewen`],
       ],
     });
     (v(b, r(t(-1), 16), [
@@ -324,6 +326,8 @@ var donneesDemo = () => {
         [`confirmee`, r(ajouterJours(s, 4), 9), `ewen`],
         [`production`, r(t(-8), 10), `ewen`],
         [`a_valider`, r(t(-1), 18, 20), `ewen`],
+        [`validee`, r(e, 8, 5), `marion`],
+        [`livree`, r(e, 8, 20), `ewen`],
       ],
     });
     (v(
@@ -337,7 +341,7 @@ var donneesDemo = () => {
           legende: `30 photos retouchées · 4 en aperçu`,
         },
       ],
-      `Sélection de 30 photos, retouchées. Les quatre premières sont celles que je conseille pour la une du bulletin.`,
+      `Sélection de 30 photos, retouchées. Les quatre premières sont recommandées pour la une du bulletin.`,
     ),
       m({
         organisationId: `kerlan`,
@@ -351,7 +355,7 @@ var donneesDemo = () => {
     let S = g({
       organisationId: `kerlan`,
       auteurId: `marion`,
-      titre: `Newsletter de novembre`,
+      titre: `Lettre d’information du mois`,
       lignes: h([`news`, 1]),
       creee: r(t(-4), 9, 15),
       unites: 3,
@@ -374,7 +378,7 @@ var donneesDemo = () => {
           src: Eo,
           legende: `Saint-Ivenec, la lettre · Forum des associations : 42 clubs réunis`,
           contenu: {
-            titre: `Saint-Ivenec, la lettre · novembre`,
+            titre: `Saint-Ivenec, la lettre du mois`,
             chapo: `Les nouvelles de la commune, une fois par mois. Ce mois-ci : le forum des associations, le budget participatif, le marché de Noël et les nouveaux horaires de la médiathèque.`,
             sections: [
               {
@@ -419,6 +423,8 @@ var donneesDemo = () => {
         [`confirmee`, r(t(-2), 8, 40), `ewen`],
         [`production`, r(t(-2), 14), `ewen`],
         [`a_valider`, r(t(-1), 12), `ewen`],
+        [`validee`, r(t(-1), 14, 30), `marion`],
+        [`livree`, r(t(-1), 15), `ewen`],
       ],
     });
     (v(
@@ -525,7 +531,7 @@ Vous avez deux heures à donner le 13 ou le 14 décembre ? Inscription en mairie
     let T = g({
       organisationId: `kerlan`,
       auteurId: `yannick`,
-      titre: `Affiche : concert du bagad à la Sainte-Barbe`,
+      titre: `Affiche : concert du bagad`,
       lignes: h([`affiche`, 1]),
       creee: r(ajouterJours(s, 20), 14),
       unites: 4,
@@ -535,6 +541,8 @@ Vous avez deux heures à donner le 13 ou le 14 décembre ? Inscription en mairie
         [`confirmee`, r(ajouterJours(s, 21), 9), `ewen`],
         [`production`, r(t(-5), 9), `ewen`],
         [`a_valider`, r(t(-2), 15), `ewen`],
+        [`validee`, r(t(-2), 17, 40), `marion`],
+        [`livree`, r(t(-1), 9), `ewen`],
       ],
     });
     (v(
@@ -572,14 +580,14 @@ Vous avez deux heures à donner le 13 ou le 14 décembre ? Inscription en mairie
         g({
           organisationId: `kerlan`,
           auteurId: `marion`,
-          titre: `Commémoration du 11 Novembre`,
+          titre: `Journée citoyenne : appel à participer`,
           lignes: h([`post`, 2]),
           creee: r(t(-2), 14, 40),
           unites: 2,
           livraison: n(2),
           parution: t(12),
-          brief: `Deux publications : l’annonce de la cérémonie (horaires, lieu, dépôt de gerbes) et un rappel la veille. Ton sobre.`,
-          pieces: [`deroule-ceremonie.pdf`],
+          brief: `Deux publications : l’annonce de la journée (horaires, lieux, matériel à apporter) et un rappel la veille.`,
+          pieces: [`deroule-journee.pdf`],
           parcours: [
             [`confirmee`, r(t(-1), 8, 50), `ewen`],
             [`production`, r(e, 9), `ewen`],
@@ -596,11 +604,10 @@ Vous avez deux heures à donner le 13 ou le 14 décembre ? Inscription en mairie
       unites: 5,
       livraison: n(5),
       parution: t(16),
-      brief: `Samedi 6 décembre à 12 h, salle polyvalente. Inscriptions en mairie avant le 25 novembre. Affiche pour les commerces et une publication.`,
+      brief: `Un samedi à 12 h, salle polyvalente. Inscriptions en mairie jusqu’à la semaine précédente. Affiche pour les commerces et une publication.`,
       parcours: [[`confirmee`, r(e, 8, 30), `pilote`]],
     });
-    ((ee.historique.at(-1).detail = `Par le pilote automatique`),
-      (ee.brouillon = {
+    ((ee.brouillon = {
         date: r(e, 8, 31),
         fichiers: premierJet(ee, c[0]),
         essais: 1,
@@ -612,8 +619,8 @@ Vous avez deux heures à donner le 13 ou le 14 décembre ? Inscription en mairie
         organisationId: `kerlan`,
         auteurId: `marion`,
         unites: 20,
-        prixUnitaire: 55,
-        total: 1100,
+        prixUnitaire: 39,
+        total: 780,
         statut: `a_facturer`,
         date: r(ajouterJours(a, 13), 10),
       },
