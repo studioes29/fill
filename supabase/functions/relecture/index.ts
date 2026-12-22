@@ -13,7 +13,7 @@
 // Secrets : clés Supabase, CONTACT_SMTP_USER et CONTACT_SMTP_PASS (_partage/smtp.ts), EXPEDITEUR_EMAIL, SITE_URL.
 import { CLE_ENVOI, envoyerSmtp } from '../_partage/smtp.ts';
 import { CLE_PUBLIABLE, CLE_SECRETE, cors, SITE } from '../_partage/cles.ts';
-import { gabarit } from '../_partage/courriel.ts';
+import { gabarit, prenomDe } from '../_partage/courriel.ts';
 import { DUREE_JOURS, JETON, empreinte, invitation, lienPage, mailInvitation, mailRetour, nouveauJeton, peutInviter, reponse } from '../_partage/regles/relecture.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
         to: m.a,
         replyTo: m.repondreA ?? { email: "contact@studioes.fr", name: "Ewen Soupault, Fill" },
         subject: `${org?.essai ? "[Test] " : ""}${m.sujet}`,
-        htmlContent: gabarit({ titre: m.titre, texte: m.texte, bouton: m.bouton, apres: m.apres }),
+        htmlContent: gabarit({ titre: m.titre, suite: m.suite, texte: m.texte, bouton: m.bouton, apres: m.apres, bonjour: m.a.length === 1 ? echap(prenomDe(m.a[0].name)) : "" }),
       }),
     }).catch(() => null);
     return Boolean(r?.ok);
@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
       a: [{ email: v.email, name: v.nom }],
       repondreA: de?.email ? { email: de.email, name: de.nom } : void 0,
       sujet: mailInvitation({ usage: v.usage, demandeur: de?.nom ?? o.nom, organisation: o.nom, titre: d.titre }).sujet,
-      titre: t.titre, texte: t.texte, apres: t.apres,
+      titre: t.titre, suite: t.suite, texte: t.texte, apres: t.apres,
       bouton: { libelle: t.bouton, lien: lienPage(SITE, l.jeton) },
     });
     if (!parti) {
@@ -142,13 +142,13 @@ Deno.serve(async (req) => {
       }).catch(() => null);
       if (vue.usage === "delegation" && ref?.email) {
         const t = mailRetour({ usage: "delegation", qui, reponse: v.reponse, remarque: echap(v.remarque ?? ""), titre: echap(d.titre) });
-        await envoyer(o, { a: [{ email: ref.email, name: ref.nom }], sujet: mailRetour({ usage: "delegation", qui: vue.nom, reponse: v.reponse, titre: d.titre }).sujet, titre: t.titre, texte: t.texte, bouton: { libelle: "Voir la demande", lien: `${SITE}/#demande-${d.id}` } });
+        await envoyer(o, { a: [{ email: ref.email, name: ref.nom }], sujet: mailRetour({ usage: "delegation", qui: vue.nom, reponse: v.reponse, titre: d.titre }).sujet, titre: t.titre, suite: t.suite, texte: t.texte, bouton: { libelle: "Voir la demande", lien: `${SITE}/#demande-${d.id}` } });
       }
     } else if (ref?.email) {
       // un avis : le référent reçoit la réponse et un nouveau lien pour décider
       const l = await creer(d.id, "referent", ref.nom, null, ref.email, ref.id, vue.lien);
       const t = mailRetour({ usage: "avis", qui, reponse: v.reponse, remarque: echap(v.remarque ?? ""), titre: echap(d.titre) });
-      await envoyer(o, { a: [{ email: ref.email, name: ref.nom }], sujet: mailRetour({ usage: "avis", qui: vue.nom, reponse: v.reponse, titre: d.titre }).sujet, titre: t.titre, texte: t.texte, bouton: { libelle: t.bouton, lien: l.jeton ? lienPage(SITE, l.jeton) : `${SITE}/#demande-${d.id}` } });
+      await envoyer(o, { a: [{ email: ref.email, name: ref.nom }], sujet: mailRetour({ usage: "avis", qui: vue.nom, reponse: v.reponse, titre: d.titre }).sujet, titre: t.titre, suite: t.suite, texte: t.texte, bouton: { libelle: t.bouton, lien: l.jeton ? lienPage(SITE, l.jeton) : `${SITE}/#demande-${d.id}` } });
     }
     return json({ ok: true, decision: r.decision, statut: r.statut, usage: vue.usage });
   }

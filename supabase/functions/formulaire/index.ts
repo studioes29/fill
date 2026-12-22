@@ -6,6 +6,8 @@
 // Réponse JSON {success:"true"} comme FormSubmit, ou redirection 303 vers _next pour un formulaire HTML classique.
 import { CLE_ENVOI, envoyerSmtp } from "../_partage/smtp.ts";
 import { gabarit } from "../_partage/courriel.ts";
+// l'accusé de réception est le même modèle que celui du suivi de projet (dépôt « dossiers »), montré tel quel dans Hors-champ
+import { mailDe, prenom } from "https://raw.githubusercontent.com/studioes29/dossiers/b5a093f8c36631c50301f86f673ada088bf5ed6d/outils/projet/mails.js";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
 const lire = (nom: string) => {
@@ -23,30 +25,12 @@ const DEST: Record<string, { to: string; nom: string; origines: string[] }> = {
   studio: { to: Deno.env.get("ALERTE_EMAIL") ?? "contact@studioes.fr", nom: "Formulaire Studio ES", origines: ORIGINES.slice(0, 4) },
   pierceval: { to: Deno.env.get("PIERCEVAL_EMAIL") ?? "piercevaltattoo@gmail.com", nom: "Site Pierceval Tattoo", origines: ORIGINES.slice(4) },
 };
-const RDV = "https://cal.com/studioes/30min";
-type Accuse = { marque: string; fond: string; site: string; lignes: string[]; texte: string };
-const accuser = (marque: string, fond: string, site: string, lignes: string[]): Accuse => ({
-  marque, fond, site, lignes,
-  texte: ["Bonjour,", ...lignes, "Bien cordialement,", `Ewen Soupault\n${marque} · ${site}`].join("\n\n"),
-});
-const ACCUSES: Record<string, Accuse> = {};
-ACCUSES["https://studioes.fr"] = ACCUSES["https://www.studioes.fr"] = accuser("Studio ES", "#F4F1E8", "studioes.fr", [
-  "Votre demande est bien arrivée chez Studio ES. Vous recevrez une réponse sous 48 heures, avec un devis détaillé si votre projet s’y prête.",
-  `Pour aller plus vite, vous pouvez réserver un appel de 30 minutes, en visio ou au téléphone : ${RDV}`,
-  "Pour compléter votre demande, il suffit de répondre à ce message.",
-]);
-ACCUSES["https://fill.studioes.fr"] = accuser("Fill", "#EDE7F8", "fill.studioes.fr", [
-  "Votre demande est bien arrivée chez Fill. Vous recevrez une réponse écrite sous 48 heures ouvrées.",
-  "En attendant, vous pouvez parcourir l’espace client sur une commune fictive, sans créer de compte : https://fill.studioes.fr/espace/?demo",
-  `Vous préférez en parler de vive voix ? Réservez un appel de 30 minutes : ${RDV}`,
-]);
-const accuseHtml = (a: Accuse, titre = "Demande reçue", suite = "on vous répond vite") => gabarit({
-  marque: a.marque === "Fill" ? "fill" : "studio", titre, suite,
-  texte: a.lignes.filter((l) => !l.includes(RDV) && !l.includes("?demo")),
-  bouton: titre === "Demande reçue" ? { libelle: "Réserver un appel", lien: RDV } : undefined,
-  apres: titre === "Demande reçue" ? ["Trente minutes, par téléphone ou en visio, si vous préférez en parler de vive voix.",
-    ...(a.marque === "Fill" ? ['En attendant, l’espace client se visite sans compte, sur <a href="https://fill.studioes.fr/espace/?demo">une commune fictive</a>.'] : [])] : undefined,
-});
+// marque de l'accusé envoyé au visiteur, selon le site d'où vient le message
+const MARQUE: Record<string, "studio" | "fill"> = { "https://studioes.fr": "studio", "https://www.studioes.fr": "studio", "https://fill.studioes.fr": "fill" };
+const NOM = { studio: "Studio ES", fill: "Fill" };
+// ce que l'accusé reprend de la saisie : un prénom et un lieu courts, sans adresse web (il part vers une adresse non vérifiée)
+const sage = (t: unknown, n: number) => { const x = String(t ?? "").trim(); return x.length <= n && !/https?:|www\.|\/\/|@|\.[a-z]{2,}(\/|$)/i.test(x) ? x : ""; };
+const enTexte = (h: string) => h.replace(/<style[\s\S]*?<\/style>|<title>[\s\S]*?<\/title>|<div style="display:none[\s\S]*?<\/div>/g, "").replace(/<a href="(https:[^"]+)"[^>]*>(?:(?!<\/a>)[\s\S])*?<img[\s\S]*?<\/a>/g, "").replace(/<a href="(https:[^"]+)"[^>]*>([\s\S]*?)<\/a>/g, "$2 : $1").replace(/<br>|<\/(p|h1|tr)>/g, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&rarr;/g, "").replace(/&amp;/g, "&").replace(/[ \t]+/g, " ").replace(/ ?\n[ \n]*/g, "\n\n").trim();
 const MAX_PJ = 8 * 1024 * 1024;
 const MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -153,35 +137,32 @@ Deno.serve(async (req) => {
         texte: ar.split(/\n{2,}/).map((x) => esc(x).replace(/\n/g, "<br>")) }),
     });
   }
-  // Accusé de réception au visiteur (studioes.fr et fill.studioes.fr) : texte fixe, sans reprise de la saisie,
-  // pour qu'il garde une trace de sa demande et puisse réserver un appel sans attendre la réponse.
-  const accuse = ACCUSES[origine];
-  // Résiliation d'un suivi (page /resilier/ de studioes.fr, champ _type = "resiliation") : l'accusé confirme la réception
-  // et la date de fin, calculée ici (un mois de préavis, ou la date demandée si elle est plus tardive).
-  if (champs._type === "resiliation" && accuse && cle === "studio" && origine.endsWith("studioes.fr") && !origine.includes("fill.") && email && MAIL.test(email)) {
-    const fin = new Date(); fin.setMonth(fin.getMonth() + 1);
-    const voulue = new Date(propre(champs._fin, 10) + "T12:00:00Z");
-    const date = (!isNaN(voulue.getTime()) && voulue > fin ? voulue : fin).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" }).replace(/^1 /, "1er ");
-    const contrat = visibles.find(([k]) => /^contrat$/i.test(k))?.[1] ?? "";
-    const r = accuser(accuse.marque, accuse.fond, accuse.site, [
-      `Votre demande de résiliation du suivi${contrat ? " (" + contrat.slice(0, 120) + ")" : ""} a bien été reçue le ${new Date().toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" }).replace(/^1 /, "1er ")}.`,
-      `Le suivi prend fin le ${date}. Jusqu’à cette date, l’hébergement et la maintenance sont assurés comme aujourd’hui.`,
-      "Nous vous écrivons avant cette date pour le transfert de votre site. Pour toute question, il suffit de répondre à ce message.",
-    ]);
+  // Accusé de réception au visiteur (studioes.fr et fill.studioes.fr) : il garde une trace de sa demande et peut réserver
+  // un appel sans attendre la réponse. La fiche de suivi vient d'être créée par la base : l'accusé reprend le devis choisi.
+  const marque = MARQUE[origine];
+  if (marque && cle === "studio" && email && MAIL.test(email)) {
+    let sujetA = "Votre demande est bien arrivée", htmlA = "";
+    if (champs._type === "resiliation" && marque === "studio") {
+      // Résiliation d'un suivi (page /resilier/ de studioes.fr) : l'accusé confirme la réception et la date de fin,
+      // calculée ici (un mois de préavis, ou la date demandée si elle est plus tardive).
+      const jour = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" }).replace(/^1 /, "1er ");
+      const fin = new Date(); fin.setMonth(fin.getMonth() + 1);
+      const voulue = new Date(propre(champs._fin, 10) + "T12:00:00Z");
+      const contrat = sage(visibles.find(([k]) => /^contrat$/i.test(k))?.[1], 80);
+      sujetA = "Résiliation de votre suivi : demande reçue";
+      htmlA = gabarit({ marque, titre: "C’est noté", suite: "votre suivi s’arrête", bonjour: esc(prenom({ contact: sage(nom, 60) })),
+        texte: ["Votre demande de résiliation est bien arrivée. Merci pour le temps passé ensemble."],
+        lignes: [...(contrat ? [["Contrat", esc(contrat)]] : []), ["Reçue", `le ${jour(new Date())}`], ["Fin", `le ${jour(!isNaN(voulue.getTime()) && voulue > fin ? voulue : fin)}`]],
+        apres: ["Jusqu’à cette date, l’hébergement et la maintenance sont assurés comme aujourd’hui. Je vous écris avant pour vous transmettre votre site.", "Une question, ou un changement d’avis ? Répondez à ce message."] });
+    } else {
+      const { data: p } = ligne ? await sb.from("projet").select("marque, proc, contact, structure, objet, devis, suivi, type_client").eq("ref", "form:" + ligne.id).maybeSingle() : { data: null };
+      const c = { marque, proc: p?.proc ?? "message", contact: sage(p?.contact ?? nom, 60), structure: "", objet: p?.objet, type_client: p?.type_client, devis: (p?.devis?.lignes ?? []).every((x: any) => sage(x.l, 90)) ? p?.devis ?? null : null, suivi: { date: p?.suivi?.date ?? null, lieu: sage(p?.suivi?.lieu, 80) } };
+      htmlA = mailDe("accuse", c)!.html;
+    }
     await courriel({
-      sender: { name: r.marque, email: expediteur },
-      to: [{ email }], replyTo: { email: "contact@studioes.fr", name: `Ewen Soupault, ${r.marque}` },
-      subject: "Résiliation de votre suivi : demande reçue",
-      textContent: r.texte,
-      htmlContent: accuseHtml(r, "Résiliation reçue", "on s’occupe du transfert"),
-    });
-  } else if (accuse && cle === "studio" && email && MAIL.test(email)) {
-    await courriel({
-      sender: { name: accuse.marque, email: expediteur },
-      to: [{ email }], replyTo: { email: "contact@studioes.fr", name: `Ewen Soupault, ${accuse.marque}` },
-      subject: "Votre demande est bien arrivée",
-      textContent: accuse.texte,
-      htmlContent: accuseHtml(accuse),
+      sender: { name: NOM[marque], email: expediteur },
+      to: [{ email }], replyTo: { email: "contact@studioes.fr", name: `Ewen Soupault, ${NOM[marque]}` },
+      subject: sujetA, textContent: enTexte(htmlA), htmlContent: htmlA,
     });
   }
   if (ligne) await sb.from("formulaire_message").update({ envoye: ok }).eq("id", ligne.id);

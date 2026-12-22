@@ -179,7 +179,6 @@ export const troisChiffres = (d) => [
     : { valeur: String(d.unites.reportees), libelle: `${pluriel(d.unites.reportees, "unité")} ${pluriel(d.unites.reportees, "reportée")} sur la période suivante` },
 ];
 
-const CHIFFRE = "font:700 24px/1.5 Arial,Helvetica,sans-serif;color:#1A1A1A";
 const NORMAL = "font-size:16px;color:#4A4540";
 
 // le mail du référent : trois chiffres, le lien du bilan, les suggestions
@@ -206,15 +205,15 @@ export const mailMensuel = ({ donnees: d, lien, site }) => {
   } else if (s && s.disponible > 0) {
     apres.push(`<span style="${NORMAL}">Pour la période qui commence, vous disposez de ${unites(s.disponible)}${report}.${attente}</span>`);
   }
-  apres.push("Le bilan s’ouvre sans compte ni mot de passe&nbsp;: ce lien se transmet tel quel.");
+  apres.push("Le bilan s’ouvre sans compte ni mot de passe&nbsp;: vous pouvez transmettre ce message tel quel à vos élus ou à votre équipe.");
   return {
     sujet: `Votre mois avec Fill : ${periode}`,
-    titre: "Votre mois avec Fill",
+    titre: "Votre mois avec Fill", suite: periode, prix: true,
     aperçu: `${echap(d.organisation.nom)}, ${periode}.`,
     texte: [
-      `${echap(d.organisation.nom)}, ${periode}.`,
-      troisChiffres(d).map((c) => `<span style="${CHIFFRE}">${echap(c.valeur)}</span>&nbsp; ${echap(c.libelle)}`).join("<br>"),
+      "Voici ce que l’on a fait ensemble sur cette période. Merci pour vos demandes et vos relectures.",
     ],
+    lignes: troisChiffres(d).map((c) => [echap(c.libelle.charAt(0).toUpperCase() + c.libelle.slice(1)), echap(c.valeur)]),
     bouton: { libelle: "Voir le bilan", lien },
     apres,
   };

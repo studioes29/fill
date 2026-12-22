@@ -50,12 +50,12 @@ export const peutInviter = (profil, organisationId, aujourdhui) =>
 // textes des e-mails
 export const mailInvitation = ({ usage, demandeur, organisation, titre }) => ({
   sujet: usage === "avis" ? `${demandeur} vous demande votre avis : ${titre}` : `${demandeur} vous confie une validation : ${titre}`,
-  titre: usage === "avis" ? `${demandeur} vous demande votre avis` : `${demandeur} vous confie une validation`,
+  titre: usage === "avis" ? "Votre avis compte" : "On vous confie la décision", suite: `« ${titre} »`,
   texte: [
     usage === "avis"
-      ? `${organisation} prépare « ${titre} ». ${demandeur} souhaite votre avis avant de valider.`
+      ? `${organisation} prépare « ${titre} », et ${demandeur} aimerait votre avis avant de valider.`
       : `${organisation} prépare « ${titre} ». ${demandeur} vous confie la validation de cette version : votre réponse lance la suite.`,
-    "La relecture se fait depuis ce lien, sans compte ni mot de passe : « D’accord » si tout est bon, « À corriger » sinon.",
+    "Deux minutes suffisent, sans compte ni mot de passe : « D’accord » si tout vous va, « À corriger » sinon.",
   ],
   bouton: "Relire la version",
   apres: [
@@ -69,14 +69,14 @@ export const mailRetour = ({ usage, qui, reponse: r, remarque, titre }) => {
   return usage === "avis"
     ? {
         sujet: `Avis de ${qui} : ${titre}`,
-        titre: `${qui} a donné son avis : ${verdict}`,
-        texte: [`Sur « ${titre} ».`, remarque ? `<i>${remarque}</i>` : "", "La décision vous revient : vous pouvez valider ou demander des corrections depuis ce lien."].filter(Boolean),
+        titre: `L’avis de ${qui}`, suite: verdict,
+        texte: [`Sur « ${titre} ».`, remarque ? `<i>${remarque}</i>` : "", "À vous de décider : validez, ou demandez des corrections depuis ce lien."].filter(Boolean),
         bouton: "Décider",
       }
     : {
         sujet: `${r === "accord" ? "Validée" : "Corrections demandées"} par ${qui} : ${titre}`,
         titre: r === "accord" ? `${qui} a validé la version` : `${qui} demande des corrections`,
-        texte: [`Sur « ${titre} », par délégation.`, remarque ? `<i>${remarque}</i>` : "", r === "accord" ? "Fill prend la suite. Vous n’avez rien à faire." : "Fill reprend la version et vous en remet une nouvelle à relire."].filter(Boolean),
+        texte: [`Sur « ${titre} », par délégation.`, remarque ? `<i>${remarque}</i>` : "", r === "accord" ? "On prend la suite, vous n’avez rien à faire." : "On reprend la version et on vous en remet une nouvelle à relire."].filter(Boolean),
         bouton: null,
       };
 };

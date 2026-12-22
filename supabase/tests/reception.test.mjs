@@ -877,7 +877,7 @@ await test('de bout en bout : le transfert Outlook devient une demande déposée
   const [accuse] = m.envois;
   assert.equal(m.envois.length, 1);
   assert.deepEqual([accuse.a[0].email, accuse.sujet, accuse.essai, accuse.enReponseA], [s.ref.email, 'Bien reçu : Marché de Noël du 12 décembre', false, item.MessageId]);
-  assert.equal(accuse.texte[0], '« Marché de Noël du 12 décembre » : publication sur les réseaux sociaux et actualité sur le site, 2 unités, à publier le samedi 5 décembre 2026, 1 pièce jointe.');
+  assert.equal(accuse.texte[0], 'Merci pour votre mail. Voici ce que l’on a compris : publication sur les réseaux sociaux et actualité sur le site, 2 unités, à publier le samedi 5 décembre 2026, 1 pièce jointe.');
   assert.deepEqual(accuse.bouton, { libelle: 'Voir la demande', lien: `https://fill.studioes.fr/espace/#demande-${r.demande}` });
   const recu = await un(`select issue, demande_id, repondu_le is not null as repondu from mail_recu where message_id = $1`, [item.MessageId]);
   assert.deepEqual(recu, { issue: 'deposee', demande_id: r.demande, repondu: true });
@@ -1010,7 +1010,7 @@ await test('de bout en bout : contenus hostiles échappés dans la réponse ; ma
   const r = await passer(item, m);
   assert.equal(r.issue, 'deposee');
   assert.equal(m.envois[0].sujet, 'Bien reçu : <script>alert(1)</script> "Concert" & bagad');          // objet du mail : texte brut
-  const html = [m.envois[0].titre, ...m.envois[0].texte, ...m.envois[0].apres].join('\n');
+  const html = [m.envois[0].titre, m.envois[0].suite, ...m.envois[0].texte, ...m.envois[0].apres].join('\n');
   assert.ok(!/<script|<img/.test(html) && html.includes('&lt;script&gt;alert(1)&lt;/script&gt; &quot;Concert&quot; &amp; bagad') && html.includes('&lt;img src=x&gt;.exe'));
   for (const x of M.malFormes().slice(0, 6)) assert.deepEqual(await passer(x, m), { issue: 'illisible' });
   assert.equal(m.envois.length, 1);

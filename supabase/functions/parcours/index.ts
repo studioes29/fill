@@ -8,6 +8,8 @@
 // envoyée par la fonction « envoi » depuis la boîte de prospection, sous son plafond quotidien.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { envoiPret, envoyerSmtp } from "../_partage/smtp.ts";
+import { gabarit, prenomDe } from "../_partage/courriel.ts";
+import { mailAvisFill, mailAvisStudio, mailFinRelais, mailRelanceRelais, mailRestitution } from "../_partage/regles/mails.ts";
 
 const lire = (nom: string) => {
   const v = Deno.env.get(nom);
@@ -38,7 +40,6 @@ const auj = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Par
 const jours = (a: string, b: string) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a.slice(0, 10) + "T12:00:00Z")) / 864e5);
 const dateFr = (s: string) => new Date(s + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 const echap = (t: unknown) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as Record<string, string>)[c]);
-const prenom = (nom?: string) => (nom ?? "").trim().split(/\s+/)[0] || "";
 const structure = (nom: string) => {
   const m = nom.match(/^(Commune|Ville|Mairie|Communauté de communes|Communauté d’agglomération|Communauté d'agglomération|Syndicat|Office de tourisme)\b/);
   return m ? "la " + m[1].charAt(0).toLowerCase() + nom.slice(1) : nom;
@@ -62,19 +63,8 @@ const envoyer = async (m: { a: { email: string; name?: string }[]; sujet: string
   if (!r.ok) throw new Error(`Envoi ${r.status} : ${(await r.text()).slice(0, 200)}`);
 };
 
-const cache = new Map<string, string>();
-const modele = async (nom: string, params: Record<string, string>, avecAvis = true) => {
-  let h = cache.get(nom);
-  if (!h) {
-    const r = await fetch(`${MODELES}/${nom}.html?v=${Date.now()}`);
-    if (!r.ok) throw new Error(`Modèle ${nom} introuvable`);
-    h = await r.text(); cache.set(nom, h);
-  }
-  let out = h.replace(/\{\{\s*params\.(\w+)\s*\}\}/g, (_, k) => echap(params[k] ?? ""));
-  if (!avecAvis) out = out.replace(/<!--avis-->[\s\S]*?<!--\/avis-->/g, "");
-  out = out.replace(/<a href="\{\{ mirror \}\}"[^>]*>Voir en ligne<\/a>/g, "");
-  return out;
-};
+const E = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "string" ? echap(v) : v])) as any;
+const habiller = (m: any, nom: string | undefined, marque: "fill" | "studio" = "fill") => gabarit({ ...m, marque, bonjour: echap(prenomDe(nom)) });
 
 const dejaAvis = async (email: string) => Boolean((await sb.from("avis_google").select("email").eq("email", email).maybeSingle()).data);
 const stop = async (email: string) => Boolean((await sb.from("mail_stop").select("email").eq("email", email).maybeSingle()).data);
@@ -127,7 +117,7 @@ async function quotidien(simuler: boolean): Promise<Ligne[]> {
           const sdl = (pred: (p: string) => boolean) => (lignes ?? []).filter((l) => livrees.some((d) => d.id === l.demande_id) && pred(l.prestation)).reduce((s, l) => s + l.quantite, 0);
           const mois = Math.max(1, Math.round(jours(o.debut, o.fin) / 30.4));
           const params = {
-            prenom: prenom(ref.nom), structure: structure(o.nom), date_fin: dateFr(o.fin), duree: duree(mois),
+            structure: structure(o.nom), date_fin: dateFr(o.fin), duree: duree(mois),
             nb_semaines: String(Math.max(1, Math.ceil(jours(o.debut, o.fin) / 7))), nb_livrables: String(livrees.length),
             nb_demandes: String(ds.filter((d) => d.statut !== "annulee").length),
             nb_publications: String(sdl((p) => p === "post")), nb_creations: String(sdl((p) => CREATIONS.includes(p))),
@@ -136,7 +126,7 @@ async function quotidien(simuler: boolean): Promise<Ligne[]> {
           const sujet = type === "fin_relais" ? "Fin du relais : votre dossier de passation est prêt" : "Fin d’abonnement : votre dossier de restitution est prêt";
           if (!simuler) {
             try {
-              await envoyer({ a: [{ email, name: ref.nom }], sujet, html: await modele(type === "fin_relais" ? "relais" : "restitution", params, avec), tags: [type] });
+              await envoyer({ a: [{ email, name: ref.nom }], sujet, html: habiller((type === "fin_relais" ? mailFinRelais : mailRestitution)(E({ ...params, avis: avec })), ref.nom), tags: [type] });
               if (deja) await sb.from("mail_envoi").delete().eq("cle", cle);
               await journal({ cle, type, email, organisation_id: o.id, statut: "envoye", avec_avis: avec });
             } catch (e) { bilan.push({ quoi: sujet, qui: `${o.nom} (${ref.nom})`, statut: "erreur", detail: String(e) }); continue; }
@@ -160,7 +150,7 @@ async function quotidien(simuler: boolean): Promise<Ligne[]> {
       if (!simuler) {
         try {
           await envoyer({ a: [{ email, name: ref.nom }], sujet: "Trois mois après le relais", tags: ["relance_relais"],
-            html: await modele("relance", { prenom: prenom(ref.nom), structure: structure(o.nom), date_fin: dateFr(o.fin), lien_stop: await lien("stop", email) }) });
+            html: habiller(mailRelanceRelais(E({ structure: structure(o.nom), date_fin: dateFr(o.fin), lien_stop: await lien("stop", email) })), ref.nom) });
           await journal({ cle, type: "relance_relais", email, organisation_id: o.id, statut: "envoye" });
         } catch (e) { bilan.push({ quoi: "Relance à trois mois", qui: `${o.nom} (${ref.nom})`, statut: "erreur", detail: String(e) }); continue; }
       }
@@ -180,7 +170,7 @@ async function quotidien(simuler: boolean): Promise<Ligne[]> {
     const cle = `avis_fill:${email}:${j.slice(0, 4)}`;
     if (!simuler) {
       try {
-        await envoyer({ a: [{ email, name: ref.nom }], sujet: "Deux minutes pour un avis sur Fill ?", html: await modele("avis", { prenom: prenom(ref.nom), livrable: derniere.d.titre }), tags: ["avis_fill"] });
+        await envoyer({ a: [{ email, name: ref.nom }], sujet: "Deux minutes pour un avis sur Fill ?", html: habiller(mailAvisFill(E({ livrable: derniere.d.titre })), ref.nom), tags: ["avis_fill"] });
         await journal({ cle, type: "avis_fill", email, organisation_id: o.id, statut: "envoye", detail: derniere.d.titre });
       } catch (e) { bilan.push({ quoi: "Demande d’avis", qui: `${o.nom} (${ref.nom})`, statut: "erreur", detail: String(e) }); continue; }
     }
@@ -191,17 +181,11 @@ async function quotidien(simuler: boolean): Promise<Ligne[]> {
 
 async function recap(bilan: Ligne[]) {
   if (!bilan.length || !envoiPret()) return;
-  const rangs = await Promise.all(bilan.map(async (b) => `<tr><td style="padding:12px 0;border-top:1px solid #EFEAE4;font:400 15px/1.5 Arial,sans-serif;color:#1A1A1A">
-    <b>${echap(b.quoi)}</b> · ${echap(b.statut)}<br>${echap(b.qui)}${b.detail ? `<br><span style="color:#6B6560">${echap(b.detail)}</span>` : ""}
-    ${b.avisRecu ? `<br><a href="${await lien("avis_recu", b.avisRecu)}" style="color:#7052B3">Son avis est en ligne : ne plus le lui demander</a>` : ""}</td></tr>`));
+  const lignes = await Promise.all(bilan.map(async (b) => [`${echap(b.quoi)}<br>${echap(b.statut)}`, `${echap(b.qui)}${b.detail ? `<br><span style="font:400 15px/1.45 'Inter Tight',Arial,sans-serif;letter-spacing:0;color:#57514B">${echap(b.detail)}</span>` : ""}${b.avisRecu ? `<br><a href="${await lien("avis_recu", b.avisRecu)}" style="font:400 15px/1.45 'Inter Tight',Arial,sans-serif;letter-spacing:0">Son avis est en ligne : ne plus le demander</a>` : ""}`]));
   await envoyer({
     a: [{ email: POUR_EWEN }], sujet: `Parcours du ${dateFr(auj())} : ${bilan.length} mail${bilan.length > 1 ? "s" : ""}`, tags: ["parcours_recap"],
-    html: `<!doctype html><html lang="fr"><body style="margin:0;background:#F8F5F2"><table role="presentation" width="100%"><tr><td align="center" style="padding:28px 16px">
-      <table role="presentation" width="100%" style="max-width:560px;background:#fff;border-radius:22px"><tr><td style="padding:32px 32px 24px">
-      <p style="margin:0 0 14px;font:700 22px/1.2 Arial,sans-serif;color:#1A1A1A">Mails de parcours du jour</p>
-      <table role="presentation" width="100%">${rangs.join("")}</table>
-      <p style="margin:18px 0 0;font:400 13px/1.5 Arial,sans-serif;color:#8A847D">Envoyé par l’espace Fill. Les règles : fin de mission le jour de la fin du contrat ; relance unique trois mois après un Relais ; avis vers le troisième mois, après un livrable, une fois par an au plus, jamais à qui en a déjà laissé un.</p>
-      </td></tr></table></td></tr></table></body></html>`,
+    html: gabarit({ interne: true, titre: "Mails de parcours", suite: `le ${dateFr(auj())}`, lignes,
+      apres: ["Les règles : fin de mission le jour de la fin du contrat ; une relance, trois mois après un Relais ; avis vers le troisième mois, après un livrable, une fois par an au plus, jamais à qui en a déjà laissé un."] }),
   });
 }
 
@@ -357,7 +341,7 @@ Deno.serve(async (req) => {
     if (frein) return json({ envoye: false, raison: frein });
     const cle = `avis_studio:${e}:${auj().slice(0, 4)}`;
     await envoyer({ a: [{ email: e, name: corps.nom ?? undefined }], marque: "studio", sujet: "Votre avis sur Studio ES ?", tags: ["avis_studio"],
-      html: await modele("ses_avis", { prenom: corps.prenom ?? prenom(corps.nom), projet: corps.projet }) });
+      html: habiller(mailAvisStudio(E({ projet: String(corps.projet) })), corps.prenom ?? corps.nom, "studio") });
     await journal({ cle, type: "avis_studio", email: e, statut: "envoye", detail: corps.projet });
     if (!corps.sans_recap) await recap([{ quoi: "Demande d’avis Studio ES", qui: `${corps.nom ?? e}`, statut: "envoyé", detail: `projet « ${corps.projet} »`, avisRecu: e }]);
     return json({ envoye: true });

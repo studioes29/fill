@@ -1,6 +1,7 @@
 import { CLE_ENVOI, envoyerSmtp } from '../_partage/smtp.ts';
 import { CLE_PUBLIABLE, CLE_SECRETE, cors, SITE } from '../_partage/cles.ts';
-import { gabarit } from '../_partage/courriel.ts';
+import { gabarit, prenomDe } from '../_partage/courriel.ts';
+import { mailAcces, mailCredit, mailDeposee, mailEtape, mailMessage, mailReponse } from '../_partage/regles/mails.ts';
 import { issue } from '../_partage/regles/cycle.ts';
 import { DUREE_JOURS, empreinte, lienPage, nouveauJeton } from '../_partage/regles/relecture.ts';
 import { adresseTransfert, phraseConfirmee } from '../_partage/regles/transfert.ts';
@@ -42,13 +43,7 @@ Deno.serve(async (req) => {
     const { data: r } = await admin.from("registre").select("unites, motif, date").eq("organisation_id", o.id).in("type", ["credit", "ajustement"]).gt("unites", 0).order("date", { ascending: false }).limit(1).maybeSingle();
     if (!r || !recent(r.date, 10)) return new Response("Rien à signaler", { status: 409, headers: cors });
     const ref = (await profils(o.id)).find((p) => p.role === "referent");
-    if (ref) mails.push({
-      a: [{ email: ref.email, name: ref.nom }],
-      sujet: `${r.unites} unités créditées sur votre espace Fill`,
-      titre: `${r.unites} unités créditées`,
-      texte: [evenement === "paiement" ? "Votre paiement est bien reçu, merci." : `${echap(r.motif ?? "Unités ajoutées par Fill")}.`, `Les ${r.unites} unités sont disponibles dès maintenant dans l’espace de ${echap(o.nom)} : vos demandes peuvent partir.`],
-      bouton: { libelle: "Déposer une demande", lien: `${SITE}/#nouvelle` }
-    });
+    if (ref) mails.push({ a: [{ email: ref.email, name: ref.nom }], ...mailCredit({ unites: r.unites, organisation: echap(o.nom), paiement: evenement === "paiement", motif: echap(r.motif ?? "Unités ajoutées par Fill"), lien: `${SITE}/#nouvelle` }) });
     if (evenement === "paiement") mails.push({ a: [{ email: pourFill }], sujet: `Paiement reçu : ${o.nom}`, titre: `Paiement reçu : ${echap(o.nom)}`, texte: [`${r.unites} unités créditées automatiquement (${echap(r.motif ?? "")}).`], bouton: { libelle: "Ouvrir le pilotage", lien: `${SITE}/#pilotage` } });
   } else if (evenement === "acces") {
     const NOMS = { facebook: "Page Facebook", instagram: "Instagram", linkedin: "Page LinkedIn", site: "Site internet", newsletter: "Newsletter", google: "Fiche Google" };
@@ -69,13 +64,7 @@ Deno.serve(async (req) => {
       });
     } else if (a.statut === "a_donner" && a.note && estFill) {
       const ref = (await profils(o.id)).find((p) => p.role === "referent");
-      if (ref) mails.push({
-        a: [{ email: ref.email, name: ref.nom }],
-        sujet: `Accès à redonner : ${nomC}`,
-        titre: `L’accès à votre ${nomC} ne fonctionne pas`,
-        texte: [`<i>${echap(extrait(a.note, 300))}</i>`, "Tant que l’accès manque, Fill vous remet les contenus de ce canal prêts à publier."],
-        bouton: { libelle: "Redonner l’accès", lien: `${SITE}/#comptes` }
-      });
+      if (ref) mails.push({ a: [{ email: ref.email, name: ref.nom }], ...mailAcces({ canal: nomC, note: echap(extrait(a.note, 300)), lien: `${SITE}/#comptes` }) });
     } else return new Response("Rien à signaler", { status: 409, headers: cors });
   } else {
     const { data: d } = await admin.from("demande").select("*").eq("id", demandeId).single();
@@ -125,22 +114,13 @@ Deno.serve(async (req) => {
       // une demande arrivée par l'adresse de transfert a déjà reçu sa réponse (fonction reception)
       const parMail = (await admin.from("mail_recu").select("id").eq("demande_id", d.id).limit(1)).data?.length;
       if (!auto && auteur && !parMail && auteur.mails_etapes !== false) {
-        mails.push({
-          a: destClient([auteur]),
-          sujet: `Demande reçue : ${d.titre}`,
-          titre: `${nom} est bien reçue`,
-          texte: [
-            `${d.unites} unité${d.unites > 1 ? "s" : ""}${d.parution ? `, parution souhaitée le ${jour(d.parution)}${quand}` : ""}. Fill la confirme avec sa date de livraison.`,
-            "D’ici là, rien n’est engagé : vous pouvez encore l’annuler depuis votre espace."
-          ],
-          bouton: { libelle: "Suivre la demande", lien: lienDemande }
-        });
+        mails.push({ a: destClient([auteur]), sujet: `Demande reçue : ${d.titre}`, ...mailDeposee({ titre: nom, unites: d.unites, parution: d.parution ? `${jour(d.parution)}${quand}` : "", lien: lienDemande }) });
       }
     } else if (evenement === "message") {
       const { data: msg } = await admin.from("message").select("texte, auteur_id, creee, systeme").eq("demande_id", d.id).order("creee", { ascending: false }).limit(1).maybeSingle();
       if (!msg || msg.systeme || !recent(msg.creee, 3) || moi && msg.auteur_id !== moi.id) return new Response("Rien à signaler", { status: 409, headers: cors });
       if (estFill) {
-        mails.push({ a: destClient([auteur, referent]), sujet: `Message de Fill : ${d.titre}`, titre: `Message de Fill sur ${nom}`, texte: [`<i>${echap(extrait(msg.texte, 600))}</i>`], bouton: { libelle: "Répondre dans l’espace", lien: lienDemande } });
+        mails.push({ a: destClient([auteur, referent]), sujet: `Message de Fill : ${d.titre}`, ...mailMessage({ titre: nom, texte: echap(extrait(msg.texte, 600)), lien: lienDemande }) });
       } else {
         mails.push({ a: [{ email: pourFill }], repondreA: { email: moi.email, name: moi.nom }, sujet: `Message de ${o?.nom} : ${d.titre}`, titre: `Message de ${echap(moi.nom)}`, texte: [`Sur ${nom} (${echap(o?.nom)}) :`, `<i>${echap(extrait(msg.texte, 600))}</i>`], bouton: { libelle: "Ouvrir la demande", lien: lienDemande } });
       }
@@ -163,16 +143,10 @@ Deno.serve(async (req) => {
         // confirmation à la personne qui vient de répondre (mail d'étape : il respecte sa préférence)
         if (qui.mails_etapes !== false && (d.statut === "validee" || d.statut === "correction")) {
           const date = d.parution ? ` le ${jour(d.parution)}${quand}` : "";
-          const suite = iss === "fichiers" ? "Fill prépare les fichiers finaux : ils seront à télécharger dans la demande."
-            : iss === "publication" ? `Fill la publie sur vos comptes${date}.`
-            : `Fill la publie sur vos comptes${date} et prépare les fichiers des supports imprimés.`;
-          mails.push({
-            a: destClient([qui]),
-            sujet: d.statut === "validee" ? `Version validée : ${d.titre}` : `Corrections transmises : ${d.titre}`,
-            titre: d.statut === "validee" ? "Votre validation est enregistrée" : "Vos corrections sont transmises",
-            texte: [d.statut === "validee" ? `Merci. ${nom} est validée. ${suite}` : `${nom} : Fill reprend la version et vous en remet une nouvelle à relire.`],
-            bouton: { libelle: "Suivre la demande", lien: lienDemande }
-          });
+          const suite = iss === "fichiers" ? "On prépare les fichiers finaux : ils seront à télécharger dans la demande."
+            : iss === "publication" ? `On publie sur vos comptes${date}.`
+            : `On publie sur vos comptes${date}, et on prépare les fichiers des supports imprimés.`;
+          mails.push({ a: destClient([qui]), sujet: d.statut === "validee" ? `Version validée : ${d.titre}` : `Corrections transmises : ${d.titre}`, ...mailReponse({ valide: d.statut === "validee", titre: nom, suite, lien: lienDemande }) });
         }
         mails.push({ a: [{ email: pourFill }], repondreA: { email: qui.email, name: qui.nom }, sujet: `${o?.nom} : ${d.titre}`, titre: `${echap(qui.nom)} ${texte}`, texte: [`${nom}, ${echap(o?.nom)}.`, h.detail ? `<i>${echap(extrait(h.detail, 400))}</i>` : ""].filter(Boolean), bouton: { libelle: "Ouvrir la demande", lien: lienDemande } });
       } else {
@@ -183,13 +157,14 @@ Deno.serve(async (req) => {
           transfert = adresseTransfert(al?.alias_mail, Deno.env.get("DOMAINE_RECEPTION"));
         }
         const versClient = {
-          confirmee: { sujet: `Demande confirmée : ${d.titre}`, titre: `${nom} est confirmée`, texte: `${d.unites} unité${d.unites > 1 ? "s" : ""}${d.livraison ? `, livraison prévue le ${jour(d.livraison)}` : ""}. Vous suivez chaque étape dans votre espace.`, bouton: "Suivre la demande", qui: [auteur], etape: true, apres: transfert ? [phraseConfirmee(transfert)] : void 0 },
-          a_valider: { sujet: `À relire : ${d.titre}`, titre: `Une version de ${nom} est prête`, texte: "Relisez-la dans votre espace : validez-la, ou indiquez vos corrections au bon endroit. Deux allers-retours sont inclus.", bouton: "Relire la version", qui: [auteur, referent] },
-          attente_client: { sujet: `Un élément est attendu : ${d.titre}`, titre: `Fill attend un élément pour ${nom}`, texte: "La production reprend dès votre réponse. Le détail est dans les échanges de la demande.", bouton: "Répondre", qui: [auteur, referent] },
-          accord_requis: { sujet: `Votre accord est demandé : ${d.titre}`, titre: `Votre accord est demandé pour ${nom}`, texte: "Cette demande dépasse ce qui était prévu (unités ou plafond du contributeur). Elle est lancée dès votre accord.", bouton: "Donner mon accord", qui: [referent] },
-          livree: iss === "fichiers" ? { sujet: `Fichiers livrés : ${d.titre}`, titre: `Les fichiers de ${nom} sont livrés`, texte: "Les fichiers finaux sont à télécharger dans la demande, prêts à imprimer ou à diffuser.", bouton: "Récupérer les fichiers", qui: [auteur, referent], etape: true } : { sujet: `C’est publié : ${d.titre}`, titre: `${nom} est publiée`, texte: iss === "mixte" ? "Fill l’a publiée sur vos comptes ; les fichiers des supports imprimés sont à télécharger dans la demande." : "Fill l’a publiée sur vos comptes. Les liens et les fichiers restent disponibles dans la demande.", bouton: "Voir la demande", qui: [auteur, referent], etape: true },
-          annulee: { sujet: `Demande annulée : ${d.titre}`, titre: `${nom} est annulée`, texte: "Les unités réservées sont rendues à votre compte. Le motif est dans les échanges de la demande.", bouton: "Voir la demande", qui: [auteur], etape: true }
+          confirmee: { sujet: `Demande confirmée : ${d.titre}`, qui: [auteur], etape: true },
+          a_valider: { sujet: `À relire : ${d.titre}`, qui: [auteur, referent] },
+          attente_client: { sujet: `Un élément est attendu : ${d.titre}`, qui: [auteur, referent] },
+          accord_requis: { sujet: `Votre accord est demandé : ${d.titre}`, qui: [referent] },
+          livree: { sujet: iss === "fichiers" ? `Fichiers livrés : ${d.titre}` : `C’est publié : ${d.titre}`, qui: [auteur, referent], etape: true },
+          annulee: { sujet: `Demande annulée : ${d.titre}`, qui: [auteur], etape: true }
         };
+        const corps = (direct) => mailEtape({ statut: d.statut, titre: nom, unites: d.unites, livraison: d.livraison ? jour(d.livraison) : "", iss, apres: transfert ? [phraseConfirmee(transfert)] : void 0, lien: lienDemande, direct, jours: DUREE_JOURS });
         const v = versClient[d.statut];
         if (!v) return new Response("Rien à signaler", { status: 409, headers: cors });
         const prefixe = h.type === "relance" ? "Rappel : " : "";
@@ -201,17 +176,10 @@ Deno.serve(async (req) => {
           if (!errLien) direct = lienPage(SITE, jeton);
         }
         if (direct) {
-          mails.push({
-            a: [{ email: referent.email, name: referent.nom }],
-            sujet: `${prefixe}${v.sujet}`,
-            titre: v.titre,
-            texte: ["Relisez-la sans vous connecter : « D’accord » si tout est bon, « À corriger » sinon. Deux allers-retours sont inclus."],
-            bouton: { libelle: v.bouton, lien: direct },
-            apres: [`Ce lien vous est personnel et reste valable ${DUREE_JOURS} jours. Depuis la même page, vous pouvez aussi faire relire la version par un élu, un associé ou un collègue, sans lui créer de compte.`]
-          });
+          mails.push({ a: [{ email: referent.email, name: referent.nom }], sujet: `${prefixe}${v.sujet}`, ...corps(direct) });
           const autres = destClient(v.qui.filter((p) => p && p.id !== referent.id));
-          if (autres.length) mails.push({ a: autres, sujet: `${prefixe}${v.sujet}`, titre: v.titre, texte: [v.texte], bouton: { libelle: v.bouton, lien: lienDemande } });
-        } else mails.push({ a: destClient(v.etape ? etapes(v.qui) : v.qui), sujet: `${prefixe}${v.sujet}`, titre: v.titre, texte: [v.texte], bouton: { libelle: v.bouton, lien: lienDemande }, apres: v.apres });
+          if (autres.length) mails.push({ a: autres, sujet: `${prefixe}${v.sujet}`, ...corps() });
+        } else mails.push({ a: destClient(v.etape ? etapes(v.qui) : v.qui), sujet: `${prefixe}${v.sujet}`, ...corps() });
       }
     } else return new Response("Événement inconnu", { status: 400, headers: cors });
   }
@@ -223,7 +191,7 @@ Deno.serve(async (req) => {
       to: m.a,
       replyTo: m.repondreA ?? { email: "contact@studioes.fr", name: "Ewen Soupault, Fill" },
       subject: `${essai ? "[Test] " : ""}${m.sujet}`,
-      htmlContent: gabarit({ titre: m.titre, texte: m.texte, bouton: m.bouton, apres: m.apres, etapes: m.etapes, encart: m.encart })
+      htmlContent: gabarit({ ...m, a: undefined, interne: m.a[0].email === pourFill, bonjour: m.a[0].email === pourFill ? null : m.a.length === 1 ? echap(prenomDe(m.a[0].name)) : "" })
     })
   }));
   const res = await Promise.all(envois);

@@ -15,7 +15,7 @@
 // RECEPTION_ORIGINE=adresse pour qu'un mail se dépose sur la seule foi de son adresse d'expéditeur. Sans ce réglage,
 // le dépôt direct exige une preuve d'origine (en-tête Authentication-Results) ; à défaut, le lien pré-rempli.
 import { CLE_SECRETE, SITE } from '../_partage/cles.ts';
-import { gabarit } from '../_partage/courriel.ts';
+import { gabarit, prenomDe } from '../_partage/courriel.ts';
 import { CLE_ENVOI, envoyerSmtp } from '../_partage/smtp.ts';
 import { LIMITES } from '../_partage/regles/reception.ts';
 import { ADRESSE_DEMANDES, DOMAINE_DEFAUT } from '../_partage/regles/transfert.ts';
@@ -119,7 +119,7 @@ Deno.serve(async (req) => {
         to: m.a,
         replyTo: { email: "contact@studioes.fr", name: "Ewen Soupault, Fill" },
         subject: `${m.essai ? "[Test] " : ""}${m.sujet}`,
-        htmlContent: gabarit({ titre: m.titre, texte: m.texte, bouton: m.bouton, apres: m.apres }),
+        htmlContent: gabarit({ titre: m.titre, suite: m.suite, texte: m.texte, bouton: m.bouton, apres: m.apres, bonjour: m.a.length === 1 ? echap(prenomDe(m.a[0].name)) : "" }),
       };
       // réponse automatique déclarée comme telle (aucun répondeur ne doit y répondre), rangée dans le fil du mail reçu
       const entetes = { "Auto-Submitted": "auto-replied", "X-Auto-Response-Suppress": "All", ...(m.enReponseA ? { "In-Reply-To": m.enReponseA, References: m.enReponseA } : {}) };
@@ -132,7 +132,7 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           sender: { name: "Fill", email: expediteur }, to: [{ email: pourFill }], replyTo: m.repondreA,
           subject: `${m.essai ? "[Test] " : ""}${m.sujet}`,
-          htmlContent: gabarit({ titre: m.titre, texte: m.texte, bouton: m.bouton, apres: m.apres }),
+          htmlContent: gabarit({ titre: m.titre, texte: m.texte, bouton: m.bouton, apres: m.apres, interne: true }),
         }),
       }).catch(() => null);
       return Boolean(r?.ok);

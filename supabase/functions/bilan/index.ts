@@ -15,7 +15,7 @@
 // Secrets : clés Supabase, CONTACT_SMTP_USER et CONTACT_SMTP_PASS (boîte OVH contact@, _partage/smtp.ts), ALERTE_EMAIL, EXPEDITEUR_EMAIL, SITE_URL.
 import { CLE_ENVOI, envoyerSmtp } from '../_partage/smtp.ts';
 import { CLE_SECRETE, cors, SITE } from '../_partage/cles.ts';
-import { gabarit } from '../_partage/courriel.ts';
+import { gabarit, prenomDe } from '../_partage/courriel.ts';
 import { lienBilan, mailAnomalies, mailBloque, mailMensuel, plageOuverte, suggerer } from '../_partage/regles/bilan.ts';
 import { JETON, empreinte, nouveauJeton } from '../_partage/regles/relecture.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
           to: a,
           replyTo: { email: "contact@studioes.fr", name: "Ewen Soupault, Fill" },
           subject: `${essai ? "[Test] " : ""}${m.sujet}`,
-          htmlContent: gabarit({ titre: m.titre, texte: m.texte, bouton: m.bouton, apres: m.apres, aperçu: m.aperçu }),
+          htmlContent: gabarit({ titre: m.titre, suite: m.suite, texte: m.texte, bouton: m.bouton, apres: m.apres, aperçu: m.aperçu, lignes: m.lignes, prix: m.prix, interne: a[0].email === pourFill, bonjour: a[0].email === pourFill ? null : a.length === 1 ? prenomDe(a[0].name) : "" }),
         }),
       });
       return r.ok ? "parti" : r.status >= 400 && r.status < 500 ? "refuse" : "inconnu";

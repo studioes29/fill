@@ -450,10 +450,10 @@ export const phrasesPieces = (ecartees = []) =>
 // accusé d'un dépôt : ce qui a été compris, pour que le client puisse corriger avant la confirmation
 export const mailRecu = ({ titre, unites, supports, parution, pieces, ecartees, adresseInconnue }) => ({
   sujet: `Bien reçu : ${titre}`,
-  titre: "Votre demande est enregistrée",
+  titre: "C’est bien reçu", suite: `« ${titre} »`,
   texte: [
-    `« ${titre} » : ${enListe(supports)}, ${pluriel(unites, "unité")}${parution ? `, à publier le ${jourLong(parution)}` : ""}${pieces ? `, ${pluriel(pieces, "pièce")} jointe${pieces > 1 ? "s" : ""}` : ""}.`,
-    "Fill la confirme avec sa date de livraison. Vous relirez ensuite la version sur un lien.",
+    `Merci pour votre mail. Voici ce que l’on a compris : ${enListe(supports)}, ${pluriel(unites, "unité")}${parution ? `, à publier le ${jourLong(parution)}` : ""}${pieces ? `, ${pluriel(pieces, "pièce")} jointe${pieces > 1 ? "s" : ""}` : ""}.`,
+    "On vous confirme la date de livraison, puis vous relirez la version sur un simple lien.",
   ],
   bouton: "Voir la demande",
   apres: [
