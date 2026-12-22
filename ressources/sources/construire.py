@@ -330,7 +330,7 @@ def tete(art_ou_page, csp, tete_js, n, jsonld):
 <link rel="preload" href="{rel}assets/f/it.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{rel}assets/t.css?v=41">
 <link rel="stylesheet" href="{rel}assets/ressources.css?v={V_CSS}">
-<link rel="stylesheet" href="{rel}assets/famille.css?v=3">
+<link rel="stylesheet" href="{rel}assets/famille.css?v=4">
 {tete_js}
 <noscript><style>.js-only{{display:none!important}}</style></noscript>
 <script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False, separators=(',', ':'))}</script>

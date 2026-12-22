@@ -150,4 +150,3 @@ h3{letter-spacing:-.035em!important}
 .passage,.passage.p2{height:78svh!important}.passage.fixe{height:auto!important}
 @media (max-width:760px){.passage,.passage.p2{height:62svh!important}.passage-s{height:62svh!important}}
 .ec-cta,.mm-b .ec-cta,.pd-f,.et4-b{box-shadow:none!important}
-.cas-h .cst-n{margin-top:10px;font:italic 400 clamp(18px,1.6vw,22px)/1.2 var(--sf)}
