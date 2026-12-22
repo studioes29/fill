@@ -2,6 +2,7 @@
 titre: Douze réglages
 titre_seo: Communication : douze réglages à faire en janvier pour une année tranquille
 relance: pour démarrer 2027.
+titre_page: Communication : douze réglages à faire en janvier
 categorie: Guide
 cible: tous
 date: 2026-12-21
@@ -9,7 +10,7 @@ post: 2026-12-31-outil-demarrer-2027
 dossier_post: douze-reglages
 couverture: p01.jpg
 couverture_alt: Couverture « Douze réglages pour démarrer 2027 » : douze interrupteurs numérotés, dont les cinq premiers sont activés.
-description: Accès aux comptes, horaires identiques partout, mentions légales, photothèque, calendrier : douze réglages à faire en janvier, pour une commune ou une entreprise.
+description: Accès aux comptes, horaires, mentions légales, photothèque, calendrier : douze réglages à faire en janvier, pour une commune ou une entreprise.
 chapo: Une année de communication commence rarement de travers à cause d'un grand chantier. Ce sont de petits réglages oubliés qui coûtent du temps : un mot de passe parti avec un ancien collègue, un horaire qui n'est pas le même sur le site et sur la porte, une photo restée dans un téléphone. Voici douze réglages à vérifier en janvier, en trois séries de quatre : les accès, les informations pratiques, l'organisation.
 ---
 
