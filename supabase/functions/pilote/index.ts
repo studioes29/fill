@@ -77,6 +77,8 @@ Deno.serve(async (req) => {
   if (param.pilote_confirmation) {
     for (const d of demandes.filter((x) => x.statut === "deposee")) {
       const o = organisations.find((x) => x.id === d.organisationId);
+      // confirmée avant le premier règlement : elle attend, sans rien demander à Fill ; l'activation relance le pilote
+      if (o?.statut !== "active") continue;
       const auteur = (profils ?? []).find((p) => p.id === d.auteurId);
       const po = await periodeOrg(o.id);
       const urgencesUtilisees = demandes.filter((x) => x.id !== d.id && x.organisationId === o.id && x.urgente && x.creee.slice(0, 10) >= po.debut && x.creee.slice(0, 10) <= po.fin).length;

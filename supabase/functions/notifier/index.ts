@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
     const { data: d } = await admin.from("demande").select("*").eq("id", demandeId).single();
     if (!d) return new Response("Demande introuvable", { status: 404, headers: cors });
     if (!estFill && moi.organisation_id !== d.organisation_id) return new Response("Accès refusé", { status: 403, headers: cors });
-    const { data: o } = await admin.from("organisation").select("id, nom, essai").eq("id", d.organisation_id).single();
+    const { data: o } = await admin.from("organisation").select("id, nom, essai, statut").eq("id", d.organisation_id).single();
     essai = Boolean(o?.essai);
     const equipeClient = await profils(d.organisation_id);
     const auteur = equipeClient.find((p) => p.id === d.auteur_id);
@@ -111,7 +111,7 @@ Deno.serve(async (req) => {
         texte: [
           `<b>${echap(o?.nom)}</b>, déposée par ${echap(auteur?.nom ?? "le client")} · ${d.unites} unité${d.unites > 1 ? "s" : ""}${d.urgente ? " · urgente" : ""}${d.parution ? ` · parution le ${jour(d.parution)}${quand}` : quand ? ` · publication${quand}` : ""}.`,
           `<i>${echap(extrait(d.brief ?? ""))}</i>`,
-          auto ? `Le pilote l’a confirmée${d.livraison ? `, livraison le ${jour(d.livraison)}` : ""} . La première version se prépare : vous la validerez avant le client.` : "Elle attend votre confirmation (coût et date de livraison)."
+          auto ? `Le pilote l’a confirmée${d.livraison ? `, livraison le ${jour(d.livraison)}` : ""} . La première version se prépare : vous la validerez avant le client.` : o?.statut === "a_activer" ? "Elle est gardée et part seule dès que ses premières unités arrivent. Rien à faire." : "Elle attend votre confirmation (coût et date de livraison)."
         ],
         bouton: { libelle: auto ? "Ouvrir Hors-champ" : "Répondre à la demande", lien: HORS_CHAMP }
       });
@@ -119,7 +119,7 @@ Deno.serve(async (req) => {
       // une demande arrivée par l'adresse de transfert a déjà reçu sa réponse (fonction reception)
       const parMail = (await admin.from("mail_recu").select("id").eq("demande_id", d.id).limit(1)).data?.length;
       if (!auto && auteur && !parMail && auteur.mails_etapes !== false) {
-        mails.push({ a: destClient([auteur]), sujet: `Demande reçue : ${d.titre}`, ...mailDeposee({ titre: nom, unites: d.unites, parution: d.parution ? `${jour(d.parution)}${quand}` : "", lien: lienDemande }) });
+        mails.push({ a: destClient([auteur]), sujet: `Demande reçue : ${d.titre}`, ...mailDeposee({ titre: nom, unites: d.unites, parution: d.parution ? `${jour(d.parution)}${quand}` : "", attente: o?.statut === "a_activer", lien: lienDemande }) });
       }
     } else if (evenement === "message") {
       const { data: msg } = await admin.from("message").select("texte, auteur_id, creee, systeme").eq("demande_id", d.id).order("creee", { ascending: false }).limit(1).maybeSingle();

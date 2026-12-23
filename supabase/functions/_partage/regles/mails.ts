@@ -50,9 +50,9 @@ export const mailAcces = ({ canal, note, lien }) => ({
   bouton: { libelle: "Redonner l’accès", lien }, apres: ["Ça coince ? Répondez à ce message, on le fait avec vous au téléphone."],
 });
 
-export const mailDeposee = ({ titre, unites, parution, lien }) => ({
+export const mailDeposee = ({ titre, unites, parution, attente = false, lien }) => ({
   titre: "C’est bien reçu", suite: titre,
-  texte: [`Merci pour votre demande${parution ? `, à publier le ${parution}` : ""} : ${u(unites)}. On la regarde et on vous confirme la date de livraison.`, "D’ici là, rien n’est engagé : vous pouvez encore l’annuler depuis votre espace."],
+  texte: [`Merci pour votre demande${parution ? `, à publier le ${parution}` : ""} : ${u(unites)}. ${attente ? "Elle est gardée, et lancée dès que vos premières unités arrivent. Vous recevez alors la date de livraison." : "On la regarde et on vous confirme la date de livraison."}`, "D’ici là, rien n’est engagé : vous pouvez encore l’annuler depuis votre espace."],
   bouton: { libelle: "Suivre la demande", lien },
 });
 
