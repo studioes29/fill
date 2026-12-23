@@ -19,6 +19,7 @@ regles/atelier.js
 regles/livrables.js
 regles/tempsforts.js
 donnees/demo.js
+client/demo-lanvizec.js
 vendor/supabase-js.js
 donnees/supabase.js
 vendor/vite-preload.js
@@ -59,11 +60,12 @@ pages/Production.js
 pages/Pilotage.js
 pages/Equipe.js
 pages/Comptes.js
+client/client.js
 App.js
 gestes.js
 vues.js
 transfert.js
-preferences.js
 livraison.js
 familles.js
 physique.js
+main.js

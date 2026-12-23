@@ -2,6 +2,8 @@
 // La première est ouverte, les autres s'ouvrent d'un clic sur leur titre. Un support choisi reste toujours visible.
 // Ajouté par-dessus l'écran, sans toucher au composant : seuls des attributs sont posés sur les titres et les groupes.
 
+// lancé par main.js, pour les écrans de production seulement
+var famillesEquipe = () => {
 (() => {
   if (typeof document > `u`) return;
   const ouvert = (g) => g.dataset.ouvert === `1` || (g.dataset.ouvert !== `0` && g.previousElementSibling && !g.previousElementSibling.classList.contains(`groupe`));
@@ -22,3 +24,4 @@
   new MutationObserver(() => { if (!attente) attente = requestAnimationFrame(() => { attente = 0; habiller(); }); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: [`aria-pressed`] });
   habiller();
 })();
+};

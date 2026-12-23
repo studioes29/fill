@@ -34,30 +34,31 @@ if (!ordre.includes('regles/tempsforts.js')) throw new Error('regles/tempsforts.
 // la vue « corriger sur l'image » est la même que sur la page de relecture par lien : un seul fichier, dans espace/relecture/
 const relecture = (f) => readFileSync(join(ici, '..', 'espace', 'relecture', f), 'utf8');
 const code = [relecture('reperes.js'), ...ordre.map((f) => injecter(f, readFileSync(join(ici, 'src', f), 'utf8')))].join('\n');
-const css = readFileSync(join(ici, 'styles', 'espace.css'), 'utf8') + '\n' + relecture('reperes.css');
-
-const js = await transform(code, { loader: 'js', format: 'esm', target: 'es2022', minify: true, legalComments: 'none', charset: 'utf8' });
-const feuille = await transform(css, { loader: 'css', minify: true, legalComments: 'none', charset: 'utf8' });
-for (const w of [...js.warnings, ...feuille.warnings]) console.warn(w.text);
-
+const enFeuille = async (...f) => {
+  const r = await transform(f.map((x) => (x.startsWith('relecture/') ? relecture(x.slice(10)) : readFileSync(join(ici, 'styles', x), 'utf8'))).join('\n'), { loader: 'css', minify: true, legalComments: 'none', charset: 'utf8' });
+  for (const w of r.warnings) console.warn(w.text);
+  return r.code;
+};
 const empreinte = (t) => createHash('sha256').update(t).digest('base64url').slice(0, 8);
+// deux feuilles : espace.css pour l'équipe Fill, client.css pour les structures (main.js charge la bonne selon le rôle)
+const cssEquipe = await enFeuille('espace.css', 'relecture/reperes.css'), nomCss = `index-${empreinte(cssEquipe)}.css`;
+const cssClient = await enFeuille('client.css'), nomCssClient = `client-${empreinte(cssClient)}.css`;
+const js = await transform(code.replace('__CSS_EQUIPE__', nomCss).replace('__CSS_CLIENT__', nomCssClient), { loader: 'js', format: 'esm', target: 'es2022', minify: true, legalComments: 'none', charset: 'utf8' });
+for (const w of js.warnings) console.warn(w.text);
 const nomJs = `index-${empreinte(js.code)}.js`;
-const nomCss = `index-${empreinte(feuille.code)}.css`;
 
-const assets = join(sortie, 'assets');
-for (const f of readdirSync(assets)) if (/^index-.*\.(js|css)$/.test(f)) rmSync(join(assets, f));
+const assets = join(sortie, 'assets'), entrer = join(sortie, 'entrer');
+for (const [d, m] of [[assets, /^index-.*\.(js|css)$/], [entrer, /^(entrer|client)-.*\.(js|css)$/]]) for (const f of readdirSync(d)) if (m.test(f)) rmSync(join(d, f));
 writeFileSync(join(assets, nomJs), js.code);
-writeFileSync(join(assets, nomCss), feuille.code);
-const page = readFileSync(join(ici, 'index.html'), 'utf8').replace('%JS%', nomJs).replace('%CSS%', nomCss);
-writeFileSync(join(sortie, 'index.html'), page);
+writeFileSync(join(assets, nomCss), cssEquipe);
+writeFileSync(join(entrer, nomCssClient), cssClient);
+writeFileSync(join(sortie, 'index.html'), readFileSync(join(ici, 'index.html'), 'utf8').replace('%JS%', nomJs));
 // pages d'accès (espace/entrer/) : même client Supabase et même offre, leur propre style
 const ACCES = ['amorce.js', 'regles/calendrier.js', 'regles/dates.js', 'regles/offre.js', 'vendor/supabase-js.js', 'donnees/supabase.js', 'acces/acces.js'];
 const jsAcces = (await build({ stdin: { contents: `try { sessionStorage.removeItem('fill-demo'); } catch {}\n` + ACCES.map((f) => readFileSync(join(ici, 'src', f), 'utf8')).join('\n'), loader: 'js' },
   bundle: true, write: false, format: 'esm', target: 'es2022', minify: true, legalComments: 'none', charset: 'utf8' })).outputFiles[0].text;
-const cssAcces = (await transform(readFileSync(join(ici, 'styles', 'acces.css'), 'utf8'), { loader: 'css', minify: true, legalComments: 'none', charset: 'utf8' })).code;
-const entrer = join(sortie, 'entrer');
+const cssAcces = await enFeuille('client.css', 'acces.css');
 const nomJsA = `entrer-${empreinte(jsAcces)}.js`, nomCssA = `entrer-${empreinte(cssAcces)}.css`;
-for (const f of readdirSync(entrer)) if (/^entrer-.*\.(js|css)$/.test(f)) rmSync(join(entrer, f));
 writeFileSync(join(entrer, nomJsA), jsAcces);
 writeFileSync(join(entrer, nomCssA), cssAcces);
 writeFileSync(join(entrer, 'index.html'), readFileSync(join(ici, 'entrer.html'), 'utf8').replace('%JS%', nomJsA).replace('%CSS%', nomCssA));
@@ -65,4 +66,4 @@ writeFileSync(join(entrer, 'index.html'), readFileSync(join(ici, 'entrer.html'),
 const admin = join(sortie, 'admin-virements.html');
 writeFileSync(admin, readFileSync(admin, 'utf8').replace(/\.\/assets\/index-[^"]+\.css/, `./assets/${nomCss}`));
 const nbTempsForts = Object.values(calendrierType.mois).reduce((n, t) => n + Object.values(t).flat().length, 0);
-console.log(`${ordre.length} fichiers, calendrier type de assets/t.js (${nbTempsForts} temps forts, ${Object.keys(calendrierType.packs).length} ensembles), ${nomJs} (${js.code.length} octets), ${nomCss} (${feuille.code.length} octets) dans ${sortie}`);
+console.log(`${ordre.length} fichiers, calendrier type de assets/t.js (${nbTempsForts} temps forts, ${Object.keys(calendrierType.packs).length} ensembles), ${nomJs} (${js.code.length} octets), ${nomCss} (${cssEquipe.length} octets) dans ${sortie}`);

@@ -7,6 +7,8 @@
 // la clé et le nom de son livrable : la page de relecture en fait un volet par livrable.
 // Le formulaire d'origine (un champ de fichiers pour toute la version) est masqué dès qu'il y a des livrables attendus.
 
+// lancé par main.js, pour les écrans de production seulement
+var livraisonEquipe = () => {
 (() => {
   if (typeof document > `u`) return;
   const ID = `fill-livraison`;
@@ -197,3 +199,4 @@
   new MutationObserver(placer).observe(document.documentElement, { childList: true, subtree: true });
   addEventListener(`hashchange`, placer);
 })();
+};
