@@ -1,6 +1,7 @@
 // Créations des clients : dépôt des versions préparées par la tâche « Créations des clients », puis livraison validée par Ewen.
 // Appelée par la base seulement (jeton du pilote), fonction SQL creation_appel ; règles et tables : dossiers/outils/projet/sql/6-creations.sql.
 //   jointes      copie les pièces jointes du client à portée de la tâche
+//   photo        range une photo Unsplash à portée de la tâche, pour la création en cours seulement (accord d'Ewen, 23 déc. 2026)
 //   importer     reprend les fichiers chiffrés déposés dans le dépôt des dossiers, les range dans l'espace privé du client, puis prévient Ewen
 //   livrer       remet la version au client, après la validation d'Ewen dans Hors-champ
 //   questionner  demande au client l'élément qui manque, après l'accord d'Ewen
@@ -35,6 +36,19 @@ Deno.serve(async (req) => {
     for (const p of P ?? []) { const { data: f } = await sb.storage.from('fichiers').download(p.chemin); if (!f || f.size > 25e6) continue; await sb.from('hc_piece').insert({ creation_id: c.id, demande_id: c.demande_id, genre: 'jointe', nom: p.nom, mime: f.type || 'application/octet-stream', octets: hex(new Uint8Array(await f.arrayBuffer())), ordre: n++ }); }
     return new Response(`${n} pièces`);
   }
+  if (b.action === 'photo') {
+    const refus = async (m: string) => { await sb.from('creation').update({ erreur: `Photo : ${m}`.slice(0, 400) }).eq('id', c.id); return new Response(m, { status: 422 }); };
+    let u: URL; try { u = new URL(String(b.url)); } catch { return refus('adresse illisible'); }
+    if (u.protocol !== 'https:' || u.hostname !== 'images.unsplash.com' || u.port || u.username) return refus('seules les photos de images.unsplash.com sont acceptées');
+    if (c.statut !== 'en_cours') return refus('la création n’est pas en cours');
+    const { count } = await sb.from('hc_piece').select('id', { count: 'exact', head: true }).eq('creation_id', c.id).eq('genre', 'photo');
+    if ((count ?? 0) >= 12) return refus('douze photos au plus par création');
+    const r = await fetch(u, { redirect: 'error' }).catch(() => null), type = r?.headers.get('content-type')?.split(';')[0] ?? '';
+    if (!r?.ok || !['image/jpeg', 'image/png', 'image/webp'].includes(type)) return refus(`photo non reçue (${r?.status ?? 'réseau'} ${type})`);
+    const o = new Uint8Array(await r.arrayBuffer()); if (o.length > 6e6) return refus('photo de plus de 6 Mo : demander w=2400&q=80');
+    const { error } = await sb.from('hc_piece').insert({ creation_id: c.id, demande_id: c.demande_id, genre: 'photo', nom: sain(String(b.nom ?? 'photo')), mime: type, octets: hex(o), ordre: count ?? 0 });
+    return error ? refus(error.message) : new Response('ok');
+  }
   if (b.action === 'importer') {
     try {
       if (!DEPOT.test(b.base ?? '') || !Array.isArray(b.fichiers) || !b.fichiers.length) throw new Error('dépôt ou liste de fichiers incorrects');
@@ -50,7 +64,7 @@ Deno.serve(async (req) => {
         fichiers.push(e);
       }
       if (!pieces.length && !fichiers.some((f) => f.legende || f.contenu)) throw new Error('aucun aperçu déposé');
-      await sb.from('hc_piece').delete().eq('creation_id', c.id).eq('genre', 'apercu');
+      await sb.from('hc_piece').delete().eq('creation_id', c.id).in('genre', ['apercu', 'photo']);
       for (const p of pieces) { const { error } = await sb.from('hc_piece').insert(p); if (error) throw new Error(error.message); }
       const { error } = await sb.from('creation').update({ statut: 'a_valider', fichiers, tour: c.tour + 1, erreur: null, maj: new Date().toISOString() }).eq('id', c.id); if (error) throw new Error(error.message);
       await prevenir(`À valider : ${c.titre} (${nom})`, `${c.tour ? 'Reprise prête' : 'Première version prête'} : « ${echap(c.titre)} »`, [`Pour <b>${echap(nom)}</b>${c.demande?.livraison ? `, à livrer le ${new Date(c.demande.livraison + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}` : ''}.`, echap(b.idee ?? ''), 'Rien n’est envoyé au client avant ta validation dans Hors-champ.'].filter(Boolean));
