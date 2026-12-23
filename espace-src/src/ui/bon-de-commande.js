@@ -129,7 +129,7 @@ var nomEnLignes = (e) => {
   };
 var lignePhrase = (e) => `<span>${e.replace(/\u202f/g, `\u00a0`).split(`*`).map((e, t) => (t % 2 ? `<b>${echapperHtml(e)}</b>` : echapperHtml(e))).join(``)}</span>`;
 var htmlDocument = (e) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e.type} ${e.numero}, ${echapperHtml(e.nom)}</title><style>${CSS_DOCUMENT()}</style></head><body>
-<div class="imp"><button type="button">Imprimer ou enregistrer en PDF</button></div>
+<div class="imp"><button type="button">Enregistrer en PDF</button></div>
 <div class="a4${e.dense ? ` dn` : ``}"><div class="tp"><header class="hd">${LOGO_SVG}<p><b>${e.type}</b>${e.numero}</p><p><b>${dateLongue(e.date).replace(/ \d{4}$/, ``)}</b>${e.date.slice(0, 4)}</p></header>
 <div class="tl" style="--t:${taillePhrase(e.phrase, e.dense)}"><h1 class="ph">${e.phrase.map(lignePhrase).join(``)}</h1></div></div>
 <div class="dt">${e.rangees.map(([e, t, n]) => `<section><h2>${e}</h2><p>${t}</p>${n ? `<p class="m">${n}</p>` : ``}</section>`).join(``)}</div>
@@ -227,7 +227,7 @@ var htmlOffre = (e, t, n, r) => {
             [`Règlement`, `Facturé avec la période en cours, sur Chorus Pro, à 30 jours`],
           ];
     return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${r} ${e.numero}, ${echapperHtml(t.nom)}</title><style>${CSS_DOCUMENT()}${CSS_DEVIS}</style></head><body>
-<div class="imp"><button type="button">Imprimer ou enregistrer en PDF</button></div>
+<div class="imp"><button type="button">Enregistrer en PDF</button></div>
 <div class="a4 dv"><div class="tp"><header class="hd">${LOGO_SVG}<p><b>${echapperHtml(t.nom)}</b>${[n?.nom, t.siret && `SIRET ${siretLisible(t.siret)}`].filter(Boolean).map(echapperHtml).join(`, `)}</p><p><b>${dateLongue(e.date)}</b>${e.numero}</p></header>
 <div class="ti"><h1${a ? `` : ` class="lg"`}>${a ? r : `Bon de<br>commande`}</h1><p><b>${euros(i ? o.prix : s)}</b>${i ? `par mois` : `${l} unité${l > 1 ? `s` : ``}`}</p></div></div>
 <div class="dt">${u.map(([e, t, n]) => `<section><h2>${e}</h2><p>${t}</p>${n ? `<p class="m">${n}</p>` : ``}</section>`).join(``)}</div>
@@ -235,6 +235,23 @@ var htmlOffre = (e, t, n, r) => {
 <footer class="pi"><p>Fill, Studio ES, Ewen Soupault EI, SIRET ${EMETTEUR.siret}, ${EMETTEUR.email}, ${EMETTEUR.telephone}<br>${i ? `Conditions détaillées page suivante` : `Conditions générales : fill.studioes.fr/conditions`}</p><p>${EMETTEUR.tva.replace(`, `, `,<br>`)}</p></footer></div>${i ? pageConditions(e, t, a ? `devis` : `bon de commande`) : ``}</body></html>`.replace(/ (?=[:;?!€»])|(?<=«) |(?<=\d) (?=(?:h|jours?|mois|unités?)\b)|(?<=\bà) (?=\d)/g, `\u00a0`);
   };
 var htmlDevis = (e, t, n) => htmlOffre({ ...e, numero: e.numero.replace(/^BC/, `DE`) }, t, n, `Devis`);
+// Le bouton de la feuille donne un vrai fichier PDF (source : outils/pdf/ du dépôt dossiers) : l'impression de Safari décale la page.
+var URL_PDF = new URL(`page-pdf.js?v=1`, import.meta.url).href;
+var enregistrerPdf = async (e, t, n) => {
+    let r = n.document,
+      i = t.textContent;
+    t.disabled = !0;
+    t.textContent = `Préparation du PDF`;
+    try {
+      let t = await import(URL_PDF);
+      t.donner(await t.pdfDuHtml(e, r.title), `${r.title}.pdf`, r);
+    } catch (e) {
+      console.error(e);
+      n.print();
+    }
+    t.disabled = !1;
+    t.textContent = i;
+  };
 var ouvrirHtml = (e) => {
     let t = URL.createObjectURL(
         new Blob([e], {
@@ -247,8 +264,8 @@ var ouvrirHtml = (e) => {
       return;
     }
     let r = () => {
-      let e = n.document.querySelector(`.imp button`);
-      e && (e.onclick = () => n.print());
+      let t = n.document.querySelector(`.imp button`);
+      t && (t.onclick = () => enregistrerPdf(e, t, n));
     };
     (n.addEventListener(`load`, r), setTimeout(r, 800), setTimeout(() => URL.revokeObjectURL(t), 6e4));
   };
