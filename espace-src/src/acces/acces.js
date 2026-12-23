@@ -126,7 +126,7 @@ async function terminer(o){try{var org=await api.creerCompte({structure:o.struct
 function aller(h){if(location.hash!=="#"+h)history.pushState(null,"","#"+h);rendre(1)}
 var BESOIN={motdepasse:function(){return S.ses},invitation:function(){return S.ses&&S.inv},ouvert:function(){return S.ses&&S.org.nom},envoye:function(){return S.renvoi},confirmez:function(){return S.renvoi}};
 function rendre(f){var h=location.hash.slice(1).split("?")[0];if(h==="ouverture")h="ouvrir";if(!P[h]||BESOIN[h]&&!BESOIN[h]())h="connexion";der="";$("m").innerHTML=P[h]();$("hdr").innerHTML=hdr.t||"";document.body.classList.toggle("nuit",!!$("m").querySelector(".f.som.t1"));if(P[h].apres)P[h].apres();var t=$("m").querySelector("h1,h2");if(f&&t){t.tabIndex=-1;t.focus({preventScroll:true})}scrollTo(0,0);poser();document.title=t.firstChild.textContent+", Fill";if(document.fonts)document.fonts.ready.then(function(){poser();peindre()});[].forEach.call(document.images,function(i){if(!i.complete)i.addEventListener("load",poser)})}
-P.attente=function(){hdr.t="";return'<section class="f cla t1 ax"><div class="w"><h1>Un instant<span class="re">nous vérifions votre lien</span></h1></div></section>'};
+P.attente=function(){hdr.t="";return duo("cla","zej","","Un instant","nous vérifions votre lien","")};
 
 (async function(){
  if(["essentiel","regulier","soutenu"].indexOf(Q.get("formule"))>=0)S.fo=Q.get("formule");
