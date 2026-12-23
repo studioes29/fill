@@ -45,17 +45,17 @@ var projetFacture = (e, t, n, r = [], i = !0) => {
     let c = o.reduce((e, t) => e + t.total, 0),
       l = [i ? `TVA non applicable, article 293 B du CGI` : `TVA au taux en vigueur`];
     return (
+      l.unshift(`Relevé de la période, sans valeur de facture. La facture est émise dans Indy.`),
       e.type === `entreprise` &&
-        (l.unshift(`Récapitulatif de la période, sans valeur de facture. La facture est émise séparément.`),
         l.push(
           `Abonnement réglé à l’avance chaque mois, à la date anniversaire du premier règlement, par virement automatique ou par carte en ligne`,
           `Pénalités de retard : taux d’intérêt de la BCE majoré de 10 points`,
           `Indemnité forfaitaire pour frais de recouvrement : 40 €`,
-        )),
+        ),
       e.type === `collectivite` &&
         l.push(
           `Retard de paiement : intérêts moratoires prévus par le code de la commande publique`,
-          `Facture déposée sur Chorus Pro`,
+          `Facture à déposer sur Chorus Pro`,
         ),
       {
         organisationId: e.id,
@@ -64,7 +64,7 @@ var projetFacture = (e, t, n, r = [], i = !0) => {
         totalHT: c,
         dejaRegle: s,
         mentions: l,
-        titre: e.type === `entreprise` ? `Récapitulatif de la période` : `Facture`,
+        titre: `Relevé de la période`,
         echeanceJours: e.type === `entreprise` ? null : 30,
       }
     );

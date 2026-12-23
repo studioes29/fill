@@ -939,17 +939,17 @@ var emettreFactures = async (e = moisPrecedent()) => {
     for (let { o: n, projet: r, emise: i } of facturesAEmettre(e))
       i ||
         (etat.d.factures.push({
-          id: `${n.type === `collectivite` ? `F` : `R`}-${e.replace(`-`, ``)}-${String(etat.d.factures.length + 1).padStart(3, `0`)}`,
+          id: `R-${e.replace(`-`, ``)}-${String(etat.d.factures.length + 1).padStart(3, `0`)}`,
           organisationId: n.id,
           periode: e,
           totalHT: r.totalHT,
-          statut: n.type === `collectivite` ? `deposee` : `emise`,
+          statut: `emise`,
           date: maintenant(),
         }),
         t++);
     return (
       t &&
-        journaliser(`${t} facture${t > 1 ? `s` : ``} émise${t > 1 ? `s` : ``} pour ${e}`, {
+        journaliser(`${t} relevé${t > 1 ? `s` : ``} établi${t > 1 ? `s` : ``} pour ${e}`, {
           auto: !1,
         }),
       sauver(),
