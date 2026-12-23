@@ -85,6 +85,7 @@ Deno.serve(async (req) => {
       const dec = decider(d, { auj: recue, organisation: o, estimation: est, demandes, capacite: param.capacite_semaine, fermetures, auteur: { role: auteur?.role ?? "referent", plafondMensuel: auteur?.plafond_mensuel }, engageAuteur });
       if (!dec.auto) {
         bilan.a_arbitrer++;
+        await sb.from("demande_arbitrage").upsert({ demande_id: d.id, motif: dec.raison, date_proposee: dec.dateProposee ?? null, maj: new Date().toISOString() });
         continue;
       }
       const { data: statut, error } = await sb.rpc("confirmer_demande", { p_demande: d.id, p_unites: null, p_motif_ajustement: null, p_livraison: dec.livraison });

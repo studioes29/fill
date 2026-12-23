@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
     if (!r || !recent(r.date, 10)) return new Response("Rien à signaler", { status: 409, headers: cors });
     const ref = (await profils(o.id)).find((p) => p.role === "referent");
     if (ref) mails.push({ a: [{ email: ref.email, name: ref.nom }], ...mailCredit({ unites: r.unites, organisation: echap(o.nom), paiement: evenement === "paiement", motif: echap(r.motif ?? "Unités ajoutées par Fill"), lien: `${SITE}/#nouvelle` }) });
-    if (evenement === "paiement") mails.push({ a: [{ email: pourFill }], sujet: `Paiement reçu : ${o.nom}`, titre: `Paiement reçu : ${echap(o.nom)}`, texte: [`${r.unites} unités créditées automatiquement (${echap(r.motif ?? "")}).`], bouton: { libelle: "Ouvrir le pilotage", lien: `${SITE}/#pilotage` } });
+    if (evenement === "paiement") mails.push({ a: [{ email: pourFill }], sujet: `Paiement reçu : ${o.nom}`, titre: `Paiement reçu : ${echap(o.nom)}`, texte: [`${r.unites} unités créditées automatiquement (${echap(r.motif ?? "")}).`], bouton: { libelle: "Ouvrir Hors-champ", lien: HORS_CHAMP } });
   } else if (evenement === "acces") {
     const NOMS = { facebook: "Page Facebook", instagram: "Instagram", linkedin: "Page LinkedIn", site: "Site internet", newsletter: "Newsletter", google: "Fiche Google" };
     const { data: a } = await admin.from("acces_compte").select("statut, note, maj").eq("organisation_id", orgId).eq("canal", canal).maybeSingle();
@@ -60,8 +60,8 @@ Deno.serve(async (req) => {
         repondreA: { email: moi.email, name: moi.nom },
         sujet: `Accès à vérifier : ${nomC} (${o.nom})`,
         titre: `${echap(o.nom)} vous a donné l’accès : ${nomC}`,
-        texte: ["Connectez-vous à l’outil, vérifiez que vous pouvez publier, puis confirmez dans le pilotage. Le client voit l’accès comme « en vérification » d’ici là."],
-        bouton: { libelle: "Ouvrir le pilotage", lien: `${SITE}/#pilotage` }
+        texte: ["Connectez-vous à l’outil, vérifiez que vous pouvez publier, puis confirmez dans Hors-champ. Le client voit l’accès comme « en vérification » d’ici là."],
+        bouton: { libelle: "Ouvrir Hors-champ", lien: HORS_CHAMP }
       });
     } else if (a.statut === "a_donner" && a.note && estFill) {
       const ref = (await profils(o.id)).find((p) => p.role === "referent");
@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
         sujet: `Premier jet à relire : ${d.titre} (${o?.nom})`,
         titre: `Premier jet prêt : ${nom}`,
         texte: [`Le pilote a confirmé la demande${d.livraison ? `, livraison le ${jour(d.livraison)}` : ""}. L’atelier a préparé ${n || "les"} texte${n > 1 ? "s" : ""} à partir du brief.`, "Relisez, corrigez ou demandez une reprise dans la fiche, puis livrez la version au client. Rien ne part sans vous."],
-        bouton: { libelle: "Relire le premier jet", lien: lienDemande }
+        bouton: { libelle: "Ouvrir Hors-champ", lien: HORS_CHAMP }
       });
     } else if (evenement === "depot") {
       if (!recent(d.creee, 10)) return new Response("Déjà signalé", { status: 409, headers: cors });
@@ -107,10 +107,9 @@ Deno.serve(async (req) => {
         texte: [
           `<b>${echap(o?.nom)}</b>, déposée par ${echap(auteur?.nom ?? "le client")} · ${d.unites} unité${d.unites > 1 ? "s" : ""}${d.urgente ? " · urgente" : ""}${d.parution ? ` · parution le ${jour(d.parution)}${quand}` : quand ? ` · publication${quand}` : ""}.`,
           `<i>${echap(extrait(d.brief ?? ""))}</i>`,
-          auto ? `Le pilote l’a confirmée${d.livraison ? `, livraison le ${jour(d.livraison)}` : ""} ; ouvrez Hors-champ pour lancer la première version tout de suite, sinon elle part au prochain passage. Vous la validerez avant le client.` : "Elle attend votre confirmation (coût et date de livraison)."
+          auto ? `Le pilote l’a confirmée${d.livraison ? `, livraison le ${jour(d.livraison)}` : ""} . La première version se prépare : vous la validerez avant le client.` : "Elle attend votre confirmation (coût et date de livraison)."
         ],
-        // ouvrir Hors-champ lance aussitôt la préparation de la première version
-        bouton: auto ? { libelle: "Lancer la préparation", lien: HORS_CHAMP } : { libelle: "Ouvrir la demande", lien: lienDemande }
+        bouton: { libelle: auto ? "Ouvrir Hors-champ" : "Répondre à la demande", lien: HORS_CHAMP }
       });
       // accusé de réception pour l'auteur, quand la demande attend la confirmation de Fill ;
       // une demande arrivée par l'adresse de transfert a déjà reçu sa réponse (fonction reception)
@@ -124,7 +123,7 @@ Deno.serve(async (req) => {
       if (estFill) {
         mails.push({ a: destClient([auteur, referent]), sujet: `Message de Fill : ${d.titre}`, ...mailMessage({ titre: nom, texte: echap(extrait(msg.texte, 600)), lien: lienDemande }) });
       } else {
-        mails.push({ a: [{ email: pourFill }], repondreA: { email: moi.email, name: moi.nom }, sujet: `Message de ${o?.nom} : ${d.titre}`, titre: `Message de ${echap(moi.nom)}`, texte: [`Sur ${nom} (${echap(o?.nom)}) :`, `<i>${echap(extrait(msg.texte, 600))}</i>`], bouton: { libelle: "Ouvrir la demande", lien: lienDemande } });
+        mails.push({ a: [{ email: pourFill }], repondreA: { email: moi.email, name: moi.nom }, sujet: `Message de ${o?.nom} : ${d.titre}`, titre: `Message de ${echap(moi.nom)}`, texte: [`Sur ${nom} (${echap(o?.nom)}) :`, `<i>${echap(extrait(msg.texte, 600))}</i>`], bouton: { libelle: "Répondre dans Hors-champ", lien: HORS_CHAMP } });
       }
     } else if (evenement === "statut") {
       const { data: h } = await admin.from("historique").select("statut, type, detail, par, date").eq("demande_id", d.id).order("id", { ascending: false }).limit(1).maybeSingle();
@@ -150,7 +149,7 @@ Deno.serve(async (req) => {
             : `On publie sur vos comptes${date}, et on prépare les fichiers des supports imprimés.`;
           mails.push({ a: destClient([qui]), sujet: d.statut === "validee" ? `Version validée : ${d.titre}` : `Corrections transmises : ${d.titre}`, ...mailReponse({ valide: d.statut === "validee", titre: nom, suite, lien: lienDemande }) });
         }
-        mails.push({ a: [{ email: pourFill }], repondreA: { email: qui.email, name: qui.nom }, sujet: `${o?.nom} : ${d.titre}`, titre: `${echap(qui.nom)} ${texte}`, texte: [`${nom}, ${echap(o?.nom)}.`, h.detail ? `<i>${echap(extrait(h.detail, 400))}</i>` : ""].filter(Boolean), bouton: h.type !== "modification" && ["correction", "production", "confirmee"].includes(d.statut) ? { libelle: d.statut === "correction" ? "Lancer la reprise" : "Lancer la préparation", lien: HORS_CHAMP } : { libelle: "Ouvrir la demande", lien: lienDemande } });
+        mails.push({ a: [{ email: pourFill }], repondreA: { email: qui.email, name: qui.nom }, sujet: `${o?.nom} : ${d.titre}`, titre: `${echap(qui.nom)} ${texte}`, texte: [`${nom}, ${echap(o?.nom)}.`, h.detail ? `<i>${echap(extrait(h.detail, 400))}</i>` : ""].filter(Boolean), bouton: { libelle: "Ouvrir Hors-champ", lien: HORS_CHAMP } });
       } else {
         // adresse de transfert de la structure, rappelée d'une ligne ; tant que la colonne n'existe pas, le mail habituel part
         let transfert = null;

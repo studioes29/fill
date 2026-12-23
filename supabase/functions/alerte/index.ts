@@ -36,8 +36,8 @@ Deno.serve(async (req) => {
     const html2 = gabarit({
       interne: true,
       titre: `Bon de commande reçu : ${echap(o.nom)}`,
-      texte: [`${echap(p.nom)} a déposé le bon de commande signé pour ${echap(quoi)}.`, "Vérifiez-le puis créditez les unités depuis le pilotage."],
-      bouton: { libelle: "Ouvrir le pilotage", lien: `${site}/#pilotage` }
+      texte: [`${echap(p.nom)} a déposé le bon de commande signé pour ${echap(quoi)}.`, "Vérifiez-le puis créditez les unités dans Hors-champ."],
+      bouton: { libelle: "Ouvrir Hors-champ", lien: "https://claude.ai/artifact/EQsrQBTmm8EYhZo1zhFCDT" }
     });
     const r2 = await envoyer({ to: [{ email: pourFill }], replyTo: { email: p.email, name: p.nom }, subject: `Bon de commande reçu : ${o.nom}`, htmlContent: html2 });
     return new Response(r2.ok ? "ok" : "Envoi refusé", { status: r2.ok ? 200 : 502, headers: cors });
@@ -53,13 +53,13 @@ Deno.serve(async (req) => {
     ["E-mail", p.email],
     ["Téléphone", p.telephone ?? "non renseigné"]
   ];
-  const suite = o.type === "collectivite" ? "À rappeler pour caler le volume d’unités, puis envoyer le devis et le bon de commande. Les unités se créditent depuis le pilotage, à réception du bon signé." : "Les unités se créditent seules au premier règlement en ligne. Un appel reste utile pour caler le volume.";
+  const suite = o.type === "collectivite" ? "À rappeler pour caler le volume d’unités, puis envoyer le devis et le bon de commande. Les unités se créditent dans Hors-champ, à réception du bon signé." : "Les unités se créditent seules au premier règlement en ligne. Un appel reste utile pour caler le volume.";
   const html = gabarit({
     interne: true,
     titre: `Nouvelle inscription : ${echap(o.nom)}`,
     lignes: lignes.map(([k, v]) => [k, echap(v)]),
     apres: [suite],
-    bouton: { libelle: "Ouvrir le pilotage", lien: `${site}/#pilotage` }
+    bouton: { libelle: "Ouvrir Hors-champ", lien: "https://claude.ai/artifact/EQsrQBTmm8EYhZo1zhFCDT" }
   });
   // adresse de transfert de la structure ; tant que la colonne n'existe pas, le mail habituel part
   const { data: al } = await sb.from("organisation").select("alias_mail").eq("id", o.id).maybeSingle();

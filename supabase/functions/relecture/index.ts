@@ -103,6 +103,7 @@ Deno.serve(async (req) => {
 
   if (s.action === "lire") {
     const ouvert = vue.etat === "ouvert";
+    if (vue.demande?.id) await admin.from("demande_vue").upsert({ demande_id: vue.demande.id, qui: vue.nom ?? "Le client", voie: "lien", le: new Date().toISOString() });
     // les fichiers ne sont servis que tant que le lien est ouvert
     const fichiers = ouvert
       ? await Promise.all((vue.version.fichiers ?? []).map(async (f) => {
