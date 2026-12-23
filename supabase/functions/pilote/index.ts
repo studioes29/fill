@@ -90,8 +90,8 @@ Deno.serve(async (req) => {
       d.unites = est.unites;
       await notifier({ evenement: "statut", demande: d.id });
       if (statut === "confirmee" && param.pilote_atelier && !o.sansIA) {
-        const r = await fetch(`${url}/functions/v1/atelier`, { method: "POST", headers: { Authorization: `Bearer ${cle}`, "Content-Type": "application/json" }, body: JSON.stringify({ demande: d.id }) }).catch(() => null);
-        if (r?.ok) await notifier({ evenement: "jet", demande: d.id });
+        // les textes de l'atelier servent de base à la création complète (textes et visuels), annoncée à Ewen par la fonction « creation »
+        await fetch(`${url}/functions/v1/atelier`, { method: "POST", headers: { Authorization: `Bearer ${cle}`, "Content-Type": "application/json" }, body: JSON.stringify({ demande: d.id }) }).catch(() => null);
       }
     }
   }
