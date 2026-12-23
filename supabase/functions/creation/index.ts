@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
       for (const f of b.fichiers) {
         // le PDF ou le .zip d'un projet : trop lourd pour la base, il va dans l'espace privé ; la page du client l'ouvre par une adresse qui expire
         if (c.projet_id && f.role === 'livrable' && f.src && !b.tour && !/\.(png|jpe?g|webp|gif)$/i.test(String(f.nom ?? ''))) {
-          const o = await lire(f.src), type = format(o, String(f.nom ?? '')), chemin = `${c.projet_id}/projet/${c.id.slice(0, 8)}-v${tour}-${String(n).padStart(2, '0')}-${sain(String(f.nom ?? 'fichier'))}`;
+          const o = await lire(f.src), type = format(o, String(f.nom ?? '')), chemin = `${c.projet_id}/projet/${c.id.slice(0, 8)}-v${tour}-${String(n).padStart(2, "0")}/${sain(String(f.nom ?? 'fichier'))}`;
           const { error } = await sb.storage.from('fichiers').upload(chemin, o, { contentType: type, upsert: true }); if (error) throw new Error(`${f.nom} : ${error.message}`);
           pieces.push({ creation_id: c.id, projet_id: c.projet_id, genre: 'apercu', nom: f.libelle ?? f.nom, livrable: f.livrable ?? null, mime: type, tour, octets: '\\x', chemin, taille: o.length, ordre: n++ }); continue;
         }
