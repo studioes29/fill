@@ -9,7 +9,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { envoiPret, envoyerSmtp } from "../_partage/smtp.ts";
 import { gabarit, prenomDe } from "../_partage/courriel.ts";
-import { mailAvisFill, mailAvisStudio, mailFinRelais, mailRelanceRelais, mailRestitution } from "../_partage/regles/mails.ts";
+import { mailAvisFill, mailAvisStudio, mailFinRelais, mailLancement, mailRelanceRelais, mailRestitution, structure } from "../_partage/regles/mails.ts";
 
 const lire = (nom: string) => {
   const v = Deno.env.get(nom);
@@ -19,7 +19,6 @@ const lire = (nom: string) => {
 };
 const CLE = lire("CLE_SECRETE") ?? lire("SUPABASE_SECRET_KEY") ?? lire("SUPABASE_SECRET_KEYS") ?? lire("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const URL_SB = Deno.env.get("SUPABASE_URL")!;
-const MODELES = "https://fill.studioes.fr/assets/mail/tpl";
 const POUR_EWEN = Deno.env.get("ALERTE_EMAIL") ?? "contact@studioes.fr";
 const EXPEDITEUR = Deno.env.get("EXPEDITEUR_EMAIL") ?? "contact@studioes.fr";
 const PAGE_STOP = "https://studioes.fr/desinscription/";
@@ -40,10 +39,6 @@ const auj = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Par
 const jours = (a: string, b: string) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a.slice(0, 10) + "T12:00:00Z")) / 864e5);
 const dateFr = (s: string) => new Date(s + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 const echap = (t: unknown) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as Record<string, string>)[c]);
-const structure = (nom: string) => {
-  const m = nom.match(/^(Commune|Ville|Mairie|Communauté de communes|Communauté d’agglomération|Communauté d'agglomération|Syndicat|Office de tourisme)\b/);
-  return m ? "la " + m[1].charAt(0).toLowerCase() + nom.slice(1) : nom;
-};
 const duree = (mois: number) => mois >= 24 && mois % 12 === 0 ? `${mois / 12} ans` : mois === 12 ? "douze mois" : `${mois} mois`;
 
 const enc = new TextEncoder();
@@ -64,7 +59,7 @@ const envoyer = async (m: { a: { email: string; name?: string }[]; sujet: string
 };
 
 const E = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "string" ? echap(v) : v])) as any;
-const habiller = (m: any, nom: string | undefined, marque: "fill" | "studio" = "fill") => gabarit({ ...m, marque, bonjour: echap(prenomDe(nom)) });
+const habiller = (m: any, nom: string | undefined, marque: "fill" | "studio" = "fill") => gabarit({ ...m, marque, bonjour: echap(prenomDe(nom)) }).replace(/\bde le (syndicat|département|centre|conseil|service|musée|pays)/g, "du $1");
 
 const dejaAvis = async (email: string) => Boolean((await sb.from("avis_google").select("email").eq("email", email).maybeSingle()).data);
 const stop = async (email: string) => Boolean((await sb.from("mail_stop").select("email").eq("email", email).maybeSingle()).data);
@@ -247,13 +242,7 @@ async function preparerVague(exclure: string[]) {
   const { prets } = await eligiblesVague(exclure);
   if (!prets.length) return { vague: null, contacts: 0 };
   const n = (((await sb.from("fill_contact").select("vague").not("vague", "is", null).order("vague", { ascending: false }).limit(1)).data ?? [])[0]?.vague ?? 0) + 1;
-  const r = await fetch(`${MODELES}/lancement.html?v=${Date.now()}`);
-  if (!r.ok) throw new Error("Modèle lancement introuvable");
-  // Black Week 2026 : post-scriptum ajouté seulement aux vagues préparées du 23 au 30 novembre (heure de Paris)
-  const j = auj(), bw = j >= "2026-11-23" && j <= "2026-11-30";
-  const PS_BW = `<div style="margin:30px 0 0;padding:20px 22px;border-radius:18px;background:rgba(184,164,255,.14)"><p style="margin:0;font-family:'Inter Tight',Arial,Helvetica,sans-serif;font-size:15px;line-height:23px;color:#FFFFFF"><b style="color:#C9B8FF">P.-S. Black Week :</b> pour tout abonnement Essentiel, Régulier ou Soutenu activé jusqu’au 30 novembre, le premier mois compte 50&nbsp;% d’unités en plus (23, 53 ou 113 au lieu de 15, 35 ou 75), au même prix.</p></div>`;
-  const html = (await r.text()).replace("<!--BLACKWEEK-->", bw ? PS_BW : "");
-  const sujet = "Votre com déborde ? Fill prend le relais";
+  const m = mailLancement(), sujet = m.sujet, html = gabarit(m);
   const campagne = `Fill · Lancement, vague ${n}`;
   const maintenant = new Date().toISOString();
   let n2 = 0;
@@ -270,9 +259,8 @@ async function preparerVague(exclure: string[]) {
   return { vague: n, contacts: n2, campagne: null };
 }
 
-const page = (titre: string, texte: string) => new Response(`<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titre}</title>
-<body style="margin:0;background:#E9E1FF;font:400 17px/1.5 Arial,sans-serif;color:#1A1A1A"><div style="max-width:460px;margin:12vh auto;background:#F8F5F2;border-radius:22px;padding:32px 30px">
-<p style="margin:0 0 10px;font-weight:700;font-size:22px">${titre}</p><p style="margin:0;color:#4A4540">${texte}</p></div></body></html>`, { headers: { "content-type": "text/html; charset=utf-8" } });
+// Supabase sert le HTML d'une fonction en texte brut : une phrase suffit
+const page = (titre: string, texte: string) => new Response(`${titre}. ${texte}`.replace(/&amp;/g, "&"), { headers: { "content-type": "text/plain; charset=utf-8" } });
 
 Deno.serve(async (req) => {
   const u = new URL(req.url);

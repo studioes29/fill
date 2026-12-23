@@ -2,6 +2,12 @@
 // accès, avis, fin de contrat. Une seule source : les fonctions serveur les envoient, Hors-champ les montre tels quels.
 // Le HTML des valeurs reçues est échappé par l'appelant. Chaque mail s'ouvre par « Bonjour Camille, » et se ferme par
 // « À très vite, » (voir courriel.ts). Fill écrit « on ».
+// « la commune de Lanvizec », « l’office de tourisme », « le syndicat » ; de(…) accorde l'article : « du syndicat », « d’Armor Bois »
+export const structure = (nom) => {
+  const n = String(nom ?? "").trim(), bas = n.charAt(0).toLowerCase() + n.slice(1);
+  return /^(commune|ville|mairie|communauté|métropole|région|médiathèque|société|coopérative|fédération)(?=\s|$)/i.test(n) ? `la ${bas}` : /^(office|association|agglomération|école|établissement|entreprise)(?=\s|$)/i.test(n) ? `l’${bas}` : /^(syndicat|département|centre|conseil|service|musée|pays)(?=\s|$)/i.test(n) ? `le ${bas}` : n;
+};
+export const de = (nom) => { const s = structure(nom); return s.startsWith("le ") ? `du ${s.slice(3)}` : s === String(nom ?? "").trim() && /^[aeiouyéèêàâîôûh]/i.test(s) ? `d’${s}` : `de ${s}`; };
 const u = (n) => `${n} unité${n > 1 ? "s" : ""}`;
 export const AVIS = "https://g.page/r/CSC9Zbg7od6MEBI/review";
 const FICHE = 'Le lien ne s’ouvre pas ? <a href="https://maps.google.com/?cid=10150727888008494368">La fiche est aussi sur Google Maps</a>, puis « Donner un avis ».';
@@ -75,7 +81,7 @@ export const mailAvisFill = ({ livrable }) => ({
   titre: "Comment ça se passe ?", suite: "deux minutes pour le dire",
   texte: [`« ${livrable} » vient de partir. Merci pour votre confiance depuis le début.`, "On aimerait savoir comment vous vivez le service. Quelques lignes sur Google aident d’autres communes et entreprises à nous trouver, et un avis court compte autant qu’un long."],
   bouton: { libelle: "Laisser un avis", lien: AVIS },
-  apres: ["Quelque chose à améliorer ? Répondez à ce message : il arrive directement chez Ewen.", "Fill est un service de Studio ES : l’avis se dépose sur la fiche Google du studio.", FICHE],
+  apres: ["Quelque chose à améliorer ? Répondez à ce message : on le lit, et on en tient compte.", "Fill est un service de Studio ES : l’avis se dépose sur la fiche Google du studio.", FICHE],
 });
 export const mailAvisStudio = ({ projet }) => ({
   sujet: "Votre avis sur Studio ES ?",
@@ -123,4 +129,64 @@ export const mailSitePaye = (x) => ({
     ? `Ce paiement comprend le site et le premier mois de suivi (hébergement, nom de domaine, sauvegardes). Le suivi continue ensuite à ${x.suivi} par mois, résiliable à tout moment avec un mois de préavis.`
     : `Les ${x.fois - 1} mensualités suivantes, de ${x.reste} dont ${x.suivi} de suivi, sont réglées automatiquement par carte${x.derniere ? `, jusqu’au ${x.derniere}` : ""}. Ensuite, seul le suivi continue, ${x.suivi} par mois, résiliable à tout moment avec un mois de préavis.`,
     "Un reçu vous est envoyé à chaque prélèvement."],
+});
+
+// ---------- accès d'un collègue à l'espace (fonction inviter) ----------
+export const mailInvite = ({ invitant, organisation, role, plafond, rouvert, lien }) => ({
+  sujet: rouvert ? `Votre accès à l’espace Fill ${de(organisation)} est rouvert` : `${invitant} vous ouvre l’espace Fill ${de(organisation)}`,
+  titre: rouvert ? "Vous revoilà" : "Vous êtes de l’équipe", suite: organisation,
+  aperçu: rouvert ? "Choisissez un mot de passe, et votre accès est de nouveau ouvert." : "Choisissez votre mot de passe : votre accès est prêt.",
+  texte: [rouvert
+    ? `${invitant} a rouvert votre accès à l’espace où se préparent les supports de communication ${de(organisation)}. Il ne vous reste qu’à choisir un mot de passe.`
+    : `${invitant} vous donne accès à l’espace où se préparent les supports de communication ${de(organisation)} : affiches, publications, actualités du site. Il ne vous reste qu’à choisir un mot de passe.`],
+  lignes: role === "contributeur"
+    ? [["Vous pouvez", "demander, commenter, relire"], ["Chaque mois", plafond ? `jusqu’à ${u(plafond)}` : "sur accord du référent"]]
+    : [["Vous pouvez", "suivre les demandes et voir les supports"]],
+  bouton: { libelle: "Choisir mon mot de passe", lien },
+  apres: ["Ce lien est personnel et ne sert qu’une fois. S’il a expiré, demandez-en un autre depuis « Mot de passe oublié » sur la page de connexion.", "Vous n’attendiez pas ce message ? Ignorez-le : sans mot de passe, aucun accès n’est ouvert."],
+});
+
+// ---------- lancement, aux adresses professionnelles (fonction parcours, vagues) ----------
+const SITE_FILL = "https://fill.studioes.fr", IMG = `${SITE_FILL}/assets/mail`;
+export const mailLancement = () => ({
+  sujet: "Votre com déborde ? Fill prend le relais", bonjour: "",
+  image: { src: `${IMG}/pieces-hiver.jpg`, alt: "Trois supports réalisés pour une commune fictive : les vœux, la Nuit de la lecture et la collecte des sapins", lien: `${SITE_FILL}/` },
+  titre: "Votre com déborde ?", suite: "Fill prend le relais",
+  aperçu: "Réseaux, site, lettre d’information, affiches : la communication courante de votre structure, à prix fixe.",
+  texte: ["Fill tient la communication courante des communes, des collectivités et des PME. Pas de service communication, une personne qui manque de temps, une absence : les supports sortent quand même, à la date prévue.",
+    "Vous envoyez l’information une fois. On la met en forme pour chaque canal, vous relisez, et rien ne paraît sans votre accord."],
+  bouton: { libelle: "Estimer mon besoin", lien: `${SITE_FILL}/diagnostic/` },
+  apres: ["Quelques questions, une formule recommandée. Deux minutes."],
+  feuilles: [
+    { ton: "doux", titre: "Une demande,", suite: "quatre étapes", etapes: [
+      { titre: "Vous demandez", texte: "Quelques lignes et une photo. Confirmation sous 24 h ouvrées, avec le nombre d’unités et la date." },
+      { titre: "On prépare", texte: "Un ou deux jours ouvrés pour une demande courante, trois à cinq pour une création." },
+      { titre: "Vous relisez", texte: "En ligne ou par mail. Deux allers-retours sont compris." },
+      { titre: "C’est publié", texte: "Sur vos comptes, à l’heure prévue. Les fichiers sources vous restent." } ] },
+    { ton: "sombre", titre: "Trois formules,", suite: "un prix fixe", prix: true,
+      lignes: [["Essentiel, 15 unités par mois", "490 €"], ["Régulier, 35 unités par mois", "990 €"], ["Soutenu, 75 unités par mois", "1 890 €"], ["Relais, pendant une absence, par semaine", "690 €"]],
+      bouton: { libelle: "Voir les formules", lien: `${SITE_FILL}/formules/` },
+      apres: ["Une publication vaut 1 unité, une affiche 4. Premier mois sans engagement. TVA non applicable, article 293 B du CGI. Facturation par Chorus Pro pour le secteur public."] },
+  ],
+  pied: 'Vous recevez ce message à votre adresse professionnelle, au titre de la communication de votre structure. <a href="{{ unsubscribe }}" style="color:#5F5953">Ne plus recevoir de messages de Fill</a>',
+});
+
+// ---------- lettre du trimestre, aux clients (modèle : outils/mail/modeles.mjs) ----------
+export const mailLettre = () => ({
+  sujet: "Votre premier trimestre 2027", bonjour: "",
+  image: { src: `${IMG}/pieces-rentree.jpg`, alt: "Trois supports réalisés pour une commune fictive : le recensement, la lettre de janvier et les horaires des fêtes", lien: `${SITE_FILL}/espace/` },
+  titre: "Le premier trimestre", suite: "se prépare maintenant",
+  aperçu: "Trois rendez-vous à préparer, une règle sur les photos, une nouveauté de votre espace.",
+  texte: ["Trois rendez-vous à préparer, une règle utile pour vos photos et une nouveauté de votre espace. Deux minutes de lecture."],
+  etapes: [
+    { titre: "Janvier : les vœux", texte: "Carte, publication, discours. Envoyez la date et les grandes lignes, on s’occupe du reste." },
+    { titre: "Février : le budget", texte: "Il se vote au plus tard le 15 avril. Une page ou une infographie le rend lisible pour les habitants." },
+    { titre: "Mars : le printemps", texte: "Animations, recrutements saisonniers, bulletin : trois sujets à lancer avant avril." },
+  ],
+  bouton: { libelle: "Faire une demande", lien: `${SITE_FILL}/espace/` },
+  feuilles: [
+    { ton: "doux", titre: "Une photo,", suite: "faut-il un accord ?", texte: ["Pour publier la photo d’une personne reconnaissable, il faut son accord, de préférence écrit. Pour un mineur, celui de ses parents.", "Une foule dans un lieu public, sans personne isolée, n’en demande pas. Dans le doute, on choisit une autre photo ou on recadre."] },
+    { ton: "sombre", titre: "Un mois chargé ?", suite: "des unités à la demande", texte: ["Commandez 5, 10 ou 20 unités depuis la page Unités de votre espace. Elles sont créditées sur le mois en cours, et celles qui restent passent une fois au mois suivant."], prix: true, lignes: [["L’unité", "39 €"], ["Une affiche, soit 4 unités", "156 €"]], bouton: { libelle: "Commander des unités", lien: `${SITE_FILL}/espace/` } },
+  ],
+  pied: 'Vous recevez cette lettre parce que votre structure est cliente de Fill. <a href="{{ unsubscribe }}" style="color:#5F5953">Ne plus la recevoir</a>',
 });

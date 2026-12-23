@@ -14,7 +14,7 @@
 // POST {action:"purger"}       cron (jeton pilote) : efface fichiers et données des aperçus expirés
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { envoyerSmtp } from "../_partage/smtp.ts";
-import { carteSignature } from "../_partage/signature.ts";
+import { gabarit as message } from "../_partage/courriel.ts";
 
 const lire = (nom: string) => {
   const v = Deno.env.get(nom);
@@ -473,49 +473,38 @@ async function courriel(corps: unknown) {
 }
 // textes du mail envoyé au visiteur : chaleureux, concrets, la suite clairement proposée
 function mailTextes(nom: string, activite: string, ville: string, exp: string) {
-  const pour = `adaptée à votre activité${activite ? " (" + activite.toLowerCase() + ")" : ""}`;
+  const pour = `pensée pour votre activité${activite ? " (" + activite.toLowerCase() + ")" : ""}`;
   return {
     objet: `${nom} : l’aperçu de votre site est prêt`,
-    intro: `Merci d’avoir testé l’aperçu. Voici celui de ${nom} : il reprend votre fiche Google (horaires, avis, photos) dans une mise en page ${pour}.`,
-    suite: `C’est une première version. Pour la mise en ligne, je reprends avec vous les textes et les photos, puis j’ajoute ce qui manque. La formule Vitrine est à 490 €, en une fois ou en 6 ou 12 mensualités : textes rédigés, référencement local, mise en ligne et une heure de prise en main compris. Le site est en ligne sous 10 jours.`,
-    appel: `Si l’aperçu vous parle, répondez simplement à ce message ou réservez un échange de 30 minutes : nous verrons ensemble ce que vous voulez garder ou changer.`,
+    intro: `Merci d’avoir essayé l’aperçu. Il reprend votre fiche Google (horaires, avis, photos) dans une mise en page ${pour}.`,
+    suite: `C’est une première version. Pour la mise en ligne, je reprends les textes et les photos avec vous, puis j’ajoute ce qui manque.`,
+    offre: [["Le site, en 1, 6 ou 12 fois", "490 €"], ["Le suivi, par mois", "9 €"], ["La mise en ligne", "sous 10 jours"]],
+    compris: `Textes rédigés, référencement local, mise en ligne et une heure de prise en main sont compris.`,
+    appel: `L’aperçu vous parle ? Répondez à ce message, ou choisissez un moment pour en parler : trente minutes, par téléphone ou en visio.`,
     duree: `L’aperçu reste en ligne jusqu’au ${exp}.`,
   };
 }
-function mailHtml(nom: string, url: string, exp: string, st: any, photo: string | null, stop: string, T: ReturnType<typeof mailTextes>) {
-  const fond = hex(st?.fond) ?? "#1c0f1f", acc = hex(st?.accent) ?? "#e68dca";
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(T.objet)}</title></head>
-<body style="margin:0;padding:0;background:#FFFFFF">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF"><tr><td align="center" style="padding:28px 14px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
-<tr><td style="padding:0 6px 18px;font:15px/1.6 Arial,Helvetica,sans-serif;color:#141414">Bonjour,</td></tr>
-<tr><td style="padding:0 6px 22px;font:15px/1.6 Arial,Helvetica,sans-serif;color:#141414">${esc(T.intro)}</td></tr>
-<tr><td><a href="${url}" style="display:block;text-decoration:none;border-radius:22px;overflow:hidden;background:${fond}">
-${photo ? `<img src="${photo}" width="600" alt="" style="display:block;width:100%;max-width:600px;height:240px;object-fit:cover;border:0">` : ""}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:26px 28px 28px">
-<div style="font:700 32px/1.05 Arial,Helvetica,sans-serif;letter-spacing:-1px;color:#ffffff">${esc(nom)}</div>
-<div style="font:italic 20px/1.3 Georgia,serif;color:${acc};margin-top:6px">votre futur site</div>
-<div style="margin-top:22px"><span style="display:inline-block;background:${acc};color:${fond};font:700 15px/1 Arial,Helvetica,sans-serif;padding:14px 22px;border-radius:999px">Voir l’aperçu</span></div>
-</td></tr></table></a></td></tr>
-<tr><td style="padding:24px 6px 0;font:15px/1.6 Arial,Helvetica,sans-serif;color:#141414">${esc(T.suite)}</td></tr>
-<tr><td style="padding:16px 6px 0;font:15px/1.6 Arial,Helvetica,sans-serif;color:#141414">${esc(T.appel)}</td></tr>
-<tr><td style="padding:18px 6px 0"><a href="${RDV}" style="display:inline-block;background:#141414;color:#ffffff;font:700 15px/1 Arial,Helvetica,sans-serif;padding:14px 22px;border-radius:999px;text-decoration:none">Réserver 30 minutes</a></td></tr>
-<tr><td style="padding:18px 6px 0;font:13.5px/1.6 Arial,Helvetica,sans-serif;color:#65615A">${esc(T.duree)}</td></tr>
-<tr><td style="padding:16px 6px 0;font:15px/1.6 Arial,Helvetica,sans-serif;color:#141414">Bien cordialement,</td></tr>
-<tr><td style="padding:0">${carteSignature("studio").replace("margin:26px 0 0", "margin:14px 0 0")}</td></tr>
-<tr><td style="padding:26px 6px 0;font:12px/1.5 Arial,Helvetica,sans-serif;color:#8A8680">Vous recevez ce message parce que vous avez demandé un aperçu sur studioes.fr. Vous ne souhaitez plus recevoir de message de Studio ES ? <a href="${stop}" style="color:#8A8680">Cliquez ici</a>.</td></tr>
-</table></td></tr></table></body></html>`;
+// au gabarit commun, avec une carte aux couleurs du site proposé
+function mailHtml(nom: string, url: string, st: any, photo: string | null, stop: string, T: ReturnType<typeof mailTextes>) {
+  return message({
+    marque: "studio", bonjour: "", aperçu: T.intro,
+    carte: { fond: hex(st?.fond) ?? "#1c0f1f", accent: hex(st?.accent) ?? "#e68dca", voix: "#ffffff", titre: esc(nom), suite: "votre futur site", bouton: "Voir l’aperçu", lien: esc(url), photo: photo ? esc(photo) : null },
+    titre: "Votre aperçu", suite: "est prêt",
+    texte: [T.intro, T.suite].map(esc), lignes: T.offre, prix: true,
+    apres: [T.compris, T.appel, T.duree].map(esc), bouton: { libelle: "Choisir un moment", lien: RDV },
+    pied: `Vous recevez ce message parce que vous avez demandé un aperçu sur studioes.fr. <a href="${esc(stop)}" style="color:#B5AFA3">Ne plus recevoir de message de Studio ES</a>`,
+  });
 }
 async function envoyerApercu(row: any) {
   const url = VOIR + row.id, nom = row.donnees.nom, exp = dateFr(new Date(row.expire)), stop = await lienStop(row.email);
   const T = mailTextes(nom, row.activite ?? row.donnees.activite ?? "", row.donnees.ville ?? "", exp);
-  const texte = `Bonjour,\n\n${T.intro}\n\n${url}\n\n${T.suite}\n\n${T.appel}\n${RDV}\n\n${T.duree}\n\nBien cordialement,\nEwen Soupault\nPhotographie de reportage, sites et applications\n06 51 22 21 07 · studioes.fr\n\nVous ne souhaitez plus recevoir de message de Studio ES ? ${stop}`;
+  const texte = `Bonjour,\n\n${T.intro}\n\n${url}\n\n${T.suite}\n\n${T.offre.map((l) => l.join(" : ")).join("\n")}\n${T.compris}\n\n${T.appel}\n${RDV}\n\n${T.duree}\n\nBien cordialement,\nEwen Soupault\nPhotographie de reportage, sites et applications\n06 51 22 21 07 · studioes.fr\n\nVous ne souhaitez plus recevoir de message de Studio ES ? ${stop}`;
   return await courriel({
     sender: { name: "Ewen Soupault, Studio ES", email: EXPEDITEUR },
     replyTo: { email: "contact@studioes.fr", name: "Ewen Soupault, Studio ES" },
     to: [{ email: row.email }],
     subject: T.objet,
-    htmlContent: mailHtml(nom, url, exp, row.style, row.donnees.photos?.[0]?.url ?? null, stop, T), textContent: texte,
+    htmlContent: mailHtml(nom, url, row.style, row.donnees.photos?.[0]?.url ?? null, stop, T), textContent: texte,
     tags: ["apercu"],
     headers: { "List-Unsubscribe": `<${stop}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
   });
@@ -664,7 +653,10 @@ Deno.serve(async (req) => {
       await courriel({
         sender: { name: "Studio ES", email: EXPEDITEUR }, to: [{ email: ALERTE }], replyTo: { email },
         subject: `Nouvel aperçu : ${row.donnees.nom}`,
-        textContent: `${row.donnees.nom} (${row.activite ?? row.donnees.activite ?? "activité ?"}, ${row.donnees.ville ?? "?"})\n${email}\n${VOIR + id}\n\nLa fiche est dans Hors-champ, étape « À contacter ».`,
+        htmlContent: message({ marque: "studio", interne: true, titre: "Nouvel aperçu", suite: esc(row.donnees.nom),
+          texte: ["Demandé depuis studioes.fr. La fiche est dans Hors-champ, étape « À contacter »."],
+          lignes: [["Activité", esc(row.activite ?? row.donnees.activite ?? "à préciser")], ["Commune", esc(row.donnees.ville ?? "à préciser")], ["Mail", esc(email)]],
+          bouton: { libelle: "Voir l’aperçu", lien: VOIR + id }, apres: ["Répondre à ce message écrit directement à cette personne."] }),
       });
       return json(req, { id, url: VOIR + id, envoye });
     }
