@@ -165,7 +165,7 @@ var charger = async () => {
         )
       ).map((e) => donnees(e)),
       f = await clientSupabase.from(`parametre`).select(`*`).maybeSingle(),
-      [p, m, h, g] = await Promise.all([
+      [p, m, h, g, qs] = await Promise.all([
         clientSupabase.from(`brouillon`).select(`*`),
         clientSupabase
           .from(`journal`)
@@ -176,6 +176,7 @@ var charger = async () => {
           .limit(60),
         clientSupabase.from(`facture`).select(`*`),
         clientSupabase.from(`acces_compte`).select(`*`),
+        clientSupabase.from(`question`).select(`*`).order(`creee`),
       ]),
       _ = g.error ? [] : (g.data ?? []),
       v = p.data ?? [],
@@ -225,6 +226,10 @@ var charger = async () => {
           organisationId: e.organisation_id,
           plafondMensuel: e.plafond_mensuel,
           visiteVue: e.visite_vue,
+          suppleantDes: e.suppleant_des ?? null,
+          suppleantAu: e.suppleant_jusqu_au ?? null,
+          absence: `suppleant_des` in e,
+          mailsEtapes: e.mails_etapes !== !1,
         })),
       x = async (e) => ({
         ...e,
@@ -380,7 +385,10 @@ var charger = async () => {
         totalHT: Number(e.total_ht),
         statut: e.statut,
         date: e.date,
+        lignes: e.lignes ?? [],
       })),
+      // conversation « Une question », hors de toute demande ; absente tant que la table n'existe pas
+      questions: qs.error ? null : (qs.data ?? []).map((e) => ({ id: e.id, auteurId: e.auteur_id, texte: e.texte, date: e.creee })),
     };
   };
 var texteJournal = (e) =>
@@ -621,6 +629,29 @@ var api = {
       let n = await clientSupabase.storage.from(`fichiers`).createSignedUrl(e, 600, { download: t || !0 });
       if (n.error || !n.data?.signedUrl) throw Error(`Fichier introuvable`);
       return n.data.signedUrl;
+    },
+    // la page se ferme juste après une validation : l'envoi se termine sans elle (keepalive)
+    validerEnPartant: (e) => {
+      try {
+        let t = JSON.parse(localStorage.getItem(`sb-nfnbseonwgmtouxsaajd-auth-token`)).access_token,
+          n = (n, r) => fetch(URL_SUPABASE + n, { method: `POST`, keepalive: !0, headers: { apikey: CLE_PUBLIABLE, authorization: `Bearer ${t}`, "content-type": `application/json` }, body: JSON.stringify(r) });
+        n(`/rest/v1/rpc/changer_statut`, { p_demande: e, p_action: `valider`, p_texte: null }).then(() => n(`/functions/v1/notifier`, { evenement: `statut`, demande: e })).catch(() => null);
+      } catch {}
+    },
+    confier: (e, t, n) => appelRpc(`confier_validation`, { p_profil: e, p_des: t ?? null, p_jusqu_au: n ?? null }),
+    mailsEtapes: (e) => appelRpc(`regler_mails_etapes`, { p_actif: e }),
+    question: async (e, t, n) => donnees(await clientSupabase.from(`question`).insert({ organisation_id: e, auteur_id: t, texte: n })),
+    avis: async (e, t, n) => {
+      let r = await clientSupabase.functions.invoke(`relecture`, { body: { action: `creer`, demande: e, usage: `avis`, nom: t, fonction: ``, email: n } });
+      if (r.error) throw Error((await r.error.context?.json?.().catch(() => null))?.erreur ?? `Le message n’a pas pu partir. Réessayez dans un instant.`);
+    },
+    dossier: async (e, t) => {
+      let n = await clientSupabase.storage.from(`fichiers`).list(`${e}/${t}`, { limit: 200, sortBy: { column: `created_at`, order: `desc` } });
+      return n.error ? [] : (n.data ?? []).filter((e) => e.id).map((n) => ({ nom: n.name.replace(/^\d{13}-/, ``), chemin: `${e}/${t}/${n.name}` }));
+    },
+    bilan: async () => {
+      let e = await clientSupabase.from(`bilan`).select(`periode, donnees`).not(`envoye_le`, `is`, null).order(`debut`, { ascending: !1 }).limit(1).maybeSingle();
+      return e.error || !e.data ? null : { periode: e.data.periode, d: e.data.donnees };
     },
     lienFichier: async (e) => {
       let t = await clientSupabase.storage.from(`fichiers`).createSignedUrl(e, 600);

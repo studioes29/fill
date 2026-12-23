@@ -44,7 +44,7 @@ var mw = H(
   ),
   Nw = H(`<!> <!> <!>`, 1);
 function App(e, t) {
-  (qe(t, !0), demarrer());
+  qe(t, !0);
   let n = M(moi),
     r = M(() => (B(n)?.organisationId ? organisation(B(n).organisationId) : null)),
     i = M(() => B(n)?.role === `admin` || B(n)?.role === `producteur`);
@@ -889,7 +889,4 @@ function App(e, t) {
   var ee = R(x, 2);
   (Toasts(ee, {}), Fete(R(ee, 2), {}), U(e, b), Je());
 }
-(kr([`click`]),
-  Gr(App, {
-    target: document.getElementById(`app`),
-  }));
+kr([`click`]);

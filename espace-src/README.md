@@ -21,7 +21,7 @@ npm install
 npm run construire        # écrit ../espace/index.html et ../espace/assets/index-<empreinte>.js|css
 ```
 
-Les fichiers de `src/` sont concaténés dans l'ordre de `src/ordre.txt` et forment un seul module, comme le bundle d'origine : l'ordre compte. Le CSS est `styles/espace.css`. Les autres fichiers de `../espace` (icônes, polices, images, manifeste, écran `admin-virements`) ne sont pas générés : ils se modifient sur place.
+Les fichiers de `src/` sont concaténés dans l'ordre de `src/ordre.txt` et forment un seul module, comme le bundle d'origine : l'ordre compte. Trois feuilles : `styles/espace.css` (production), `styles/client.css` (clients, aussi utilisée par l'accès) et `styles/acces.css` (pages d'accès). Les autres fichiers de `../espace` (icônes, polices, images, manifeste, écran `admin-virements`) ne sont pas générés : ils se modifient sur place.
 
 Règle à tenir désormais : ne plus modifier `../espace/assets/index-*.js` à la main. On modifie `src/`, on construit, on vérifie, on publie.
 
@@ -45,7 +45,7 @@ npm run verifier
 
 Autres références : `npm run verifier -- --ref origin/main` (ou toute révision git), `npm run verifier -- --ref .` (le dossier `../espace` tel qu'il est sur le disque, utile juste après un `npm run construire` pour s'assurer qu'il n'y a plus aucun écart).
 
-Profils en démonstration : avec `?demo`, l'Espace démarre toujours sur le profil « visiteur » (Camille Morvan, Saint-Ivenec) et ne lit pas le profil enregistré. Pour parcourir réellement les 9 profils, `tests/equivalence.cjs` réécrit à la volée, dans le bundle servi (référence et build neuf, de la même façon), l'initialisation de `moiId` pour qu'elle lise `localStorage["fill-espace-demo-k2611-moi"]`, qu'il pose avant le chargement. Le test échoue si ce motif n'est plus trouvé (après une modification de `donnees/etat.js`) ou si deux profils censés différer affichent la même personne ou le même nom d'organisation.
+Profils en démonstration : avec `?demo`, l'Espace démarre toujours sur le profil « visiteur » (Marion Le Bihan, Lanvizec, `client/demo-lanvizec.js`) et ne lit pas le profil enregistré. Pour parcourir réellement les 9 profils, `tests/equivalence.cjs` réécrit à la volée, dans le bundle servi (référence et build neuf, de la même façon), l'initialisation de `moiId` pour qu'elle lise `localStorage["fill-espace-demo-k2611-moi"]`, qu'il pose avant le chargement. Le test échoue si ce motif n'est plus trouvé (après une modification de `donnees/etat.js`) ou si deux profils censés différer affichent la même personne ou le même nom d'organisation.
 
 Limite : les états au survol, au focus et les pseudo-éléments (`::placeholder`, `::before`) ne sont pas comparés ; une modification de ce type se contrôle à l'œil.
 
@@ -66,7 +66,10 @@ Limite : les états au survol, au focus et les pseudo-éléments (`::placeholder
 | `gestes.js`, `transfert.js` | modules ajoutés par-dessus les écrans, sans toucher aux composants. `transfert.js` : le lien `?mail=<identifiant>` des réponses de l'adresse de transfert ouvre la nouvelle demande pré-remplie (lecture de `mail_recu`, saisie gardée), puis `mail_rattacher` joint les pièces du mail à l'envoi. Contrôle : `node tests/transfert.mjs` (Supabase simulé) |
 | `pages/` | écrans : Accueil, Demandes, NouvelleDemande, Fiche, Unites, Calendrier, Production, Pilotage, Equipe, Comptes |
 | `ui/` | éléments communs : Icone, Logo, Toasts, Visite, Fete, Bobine (jauge d'unités), FilEtat, CarteDemande, CommandeUnites, bon de commande, Volet, Visionneuse, Livrable… |
-| `App.js` | coquille : menu, barre mobile, notifications, choix de l'écran |
+| `main.js` | point d'entrée : écrans de production pour l'équipe (`App.js` et ses compléments), `client/client.js` pour tous les comptes clients ; charge la feuille de style qui va avec |
+| `client/client.js`, `styles/client.css` | espace client (décembre 2026) : À valider, Demandes (messagerie), Calendrier, Unités, Compte, fiche d'une pièce et corrections entourées |
+| `client/demo-lanvizec.js` | démonstration publique `?demo` (commune fictive, dates relatives au jour de la visite) ; visuels de saison dans `../espace/entrer/i/`, à renouveler après janvier |
+| `App.js` | espace de production, coquille : menu, barre mobile, notifications, choix de l'écran |
 
 ## Pages sans compte
 

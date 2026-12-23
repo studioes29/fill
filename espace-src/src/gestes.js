@@ -3,6 +3,8 @@
 // 2. Un bouton d'envoi ou de validation montre que l'action est en cours, puis une coche quand elle a abouti.
 // Tout est facultatif : mouvement réduit, navigateur ancien ou erreur, et l'Espace se comporte comme avant.
 
+// lancé par main.js, pour les écrans de production seulement
+var gestesEquipe = () => {
 (() => {
   if (typeof document > `u`) return;
   const calme = () => window.matchMedia && matchMedia(`(prefers-reduced-motion: reduce)`).matches;
@@ -78,3 +80,4 @@
     recharger().catch(() => null);
   });
 })();
+};

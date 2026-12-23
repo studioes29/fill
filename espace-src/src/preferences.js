@@ -6,6 +6,8 @@
 // toujours. En service : colonne profil.mails_etapes, écrite par la fonction regler_mails_etapes de la base et lue
 // par la fonction notifier. En démonstration : réglage gardé dans le navigateur.
 
+// lancé par main.js, pour les écrans de production seulement
+var preferencesEquipe = () => {
 (() => {
   if (typeof document > `u`) return;
   const ID = `fill-prefs`;
@@ -90,3 +92,4 @@
   new MutationObserver(placer).observe(document.documentElement, { childList: true, subtree: true });
   addEventListener(`hashchange`, placer);
 })();
+};

@@ -3,7 +3,7 @@
 
 // La démonstration enregistrée ne vaut que pour la journée : le lendemain, elle repart des
 // données de démonstration, datées par rapport au jour de la visite.
-var CLE_DEMO = `fill-espace-demo-k2611`;
+var CLE_DEMO = `fill-espace-demo-k2612`;
 var etatVide = () => ({
     organisations: [],
     utilisateurs: [],
@@ -31,7 +31,7 @@ var etatInitial = () => {
         if (t?.organisations && t?.demandes && t?.commandes && t?.pilote && t?.journal) return t;
       }
     } catch {}
-    return donneesDemo();
+    return DEMO_VISITEUR ? donneesLanvizec() : donneesDemo();
   };
 var feter = (e) => {
     etat.fete = e;
@@ -82,8 +82,11 @@ var toast = (e, t = `succes`, n) => {
 var retirerToast = (e) => {
     etat.toasts = etat.toasts.filter((t) => t.id !== e);
   };
+// l'espace client (client/client.js) se tient au courant des données relues
+var apresRechargement = null;
 var recharger = async () => {
     etat.d = await charger();
+    apresRechargement?.();
   };
 var demarrer = async () => {
     if (!MODE_REEL) {
@@ -106,7 +109,7 @@ var demarrer = async () => {
       etat.pret = !0;
     }
     surConnexion((t, n) => {
-      t !== etat.moiId && e(t);
+      t !== etat.moiId && e(t).then(() => etat.moiId || versEntree());
     });
   };
 var moi = () => etat.d.utilisateurs.find((e) => e.id === etat.moiId) ?? null;
@@ -244,6 +247,7 @@ function visiteSiPremiereConnexion() {
 var versEntree = () => {
     if (versEntree.fait) return;
     versEntree.fait = !0;
+    if (!MODE_REEL) return;
     let e = location.hash.slice(1);
     e === `nouvelle` && /^nouvelle\?/.test(window.fillHash ?? ``) && (e = window.fillHash);
     location.replace(`entrer/` + (/^[a-z][\w-]*(\?[\w%=&.:,+-]*)?$/i.test(e) && ![`ouverture`, `accueil`].includes(e) ? `?vers=${encodeURIComponent(e)}` : ``));

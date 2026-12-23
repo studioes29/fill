@@ -24,7 +24,7 @@ var CANAUX = [
       nom: `Page LinkedIn`,
       comment: [
         `Sur la page : « Outils d’administration », puis « Gérer les administrateurs ».`,
-        `Ajoutez Ewen Soupault avec le rôle « Créateur de contenu ».`,
+        `Ajoutez le profil que Fill vous indique par message, avec le rôle « Créateur de contenu ».`,
       ],
     },
     {

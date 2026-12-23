@@ -3,6 +3,8 @@
 // 2. Les zones de dépôt se réveillent quand un fichier arrive sur la fenêtre, et l'acceptent quand on le lâche dessus.
 // Tout est facultatif : mouvement réduit, onglet masqué ou erreur, et l'Espace se comporte comme avant.
 
+// lancé par main.js, pour les écrans de production seulement
+var physiqueEquipe = () => {
 (() => {
   if (typeof document > `u`) return;
   const calme = () => window.matchMedia && matchMedia(`(prefers-reduced-motion: reduce)`).matches;
@@ -94,3 +96,4 @@
   });
   addEventListener(`blur`, eteint);
 })();
+};

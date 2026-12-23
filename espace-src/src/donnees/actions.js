@@ -956,3 +956,29 @@ var emettreFactures = async (e = moisPrecedent()) => {
       t
     );
   };
+
+// ---------- gestes de l'espace client (client/client.js), en réel comme en démonstration
+var confierValidation = async (e, t, n) => {
+    if (MODE_REEL) return (await api.confier(e, t, n), recharger());
+    for (let r of membres(moi().organisationId)) ((r.suppleantDes = r.id === e ? t : null), (r.suppleantAu = r.id === e ? n : null));
+    sauver();
+  };
+var reglerMailsEtapes = async (e) => {
+    (MODE_REEL && (await api.mailsEtapes(e)), (moi().mailsEtapes = e), sauver());
+  };
+var poserUneQuestion = async (e) => {
+    let t = moi();
+    if (MODE_REEL) return (await api.question(t.organisationId, t.id, e), api.alerter(t.organisationId, `question`), recharger());
+    ((etat.d.questions = [...(etat.d.questions ?? []), { id: nouvelId(), auteurId: t.id, texte: e, date: maintenant() }]), sauver());
+  };
+var demanderAvis = async (e, t, n) => {
+    MODE_REEL && (await api.avis(e, t, n));
+  };
+var imgDemo = (nom, src) => ({ nom, src: new URL(`entrer/i/${src}.webp`, document.baseURI).href });
+var dossiersDemo = { charte: [], photos: [imgDemo(`Port de Lanvizec.jpg`, `voeux`), imgDemo(`Façade de la mairie.jpg`, `midi`), imgDemo(`Marché, hiver.jpg`, `sapins`)] };
+var listerDossier = async (e) => (MODE_REEL ? api.dossier(moi().organisationId, e) : dossiersDemo[e]);
+var deposerFichier = async (e, t) => {
+    if (MODE_REEL) return api.televerser(moi().organisationId, e, t);
+    dossiersDemo[e] = [{ nom: t.name, src: URL.createObjectURL(t) }, ...dossiersDemo[e]];
+  };
+var dernierBilan = async () => (MODE_REEL ? api.bilan() : bilanLanvizec());
