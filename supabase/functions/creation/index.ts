@@ -1,0 +1,72 @@
+// Créations des clients : dépôt des versions préparées par la tâche « Créations des clients », puis livraison validée par Ewen.
+// Appelée par la base seulement (jeton du pilote), fonction SQL creation_appel ; règles et tables : dossiers/outils/projet/sql/6-creations.sql.
+//   jointes      copie les pièces jointes du client à portée de la tâche
+//   importer     reprend les fichiers chiffrés déposés dans le dépôt des dossiers, les range dans l'espace privé du client, puis prévient Ewen
+//   livrer       remet la version au client, après la validation d'Ewen dans Hors-champ
+//   questionner  demande au client l'élément qui manque, après l'accord d'Ewen
+//   alerte       prévient Ewen (question à poser, échec)
+import { CLE_ENVOI, envoyerSmtp } from '../_partage/smtp.ts';
+import { CLE_SECRETE } from '../_partage/cles.ts';
+import { gabarit } from '../_partage/courriel.ts';
+import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
+
+const HC = 'https://claude.ai/artifact/EQsrQBTmm8EYhZo1zhFCDT';
+const DEPOT = /^https:\/\/raw\.githubusercontent\.com\/studioes29\/dossiers\/[0-9a-f]{40}\/c\/[a-z0-9-]{8,80}\/$/;
+const echap = (t: unknown) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const sain = (n: string) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]+/g, '-').slice(0, 90) || 'fichier';
+const MIME: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', pdf: 'application/pdf', mp4: 'video/mp4', html: 'text/html', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', zip: 'application/zip', svg: 'image/svg+xml', gif: 'image/gif' };
+const hex = (b: Uint8Array) => { let s = '\\x'; for (const x of b) s += x.toString(16).padStart(2, '0'); return s; };
+
+Deno.serve(async (req) => {
+  const url = Deno.env.get('SUPABASE_URL')!, sb = createClient(url, CLE_SECRETE, { auth: { persistSession: false } });
+  const jeton = (req.headers.get('Authorization') ?? '').replace(/^Bearer /, '');
+  if (!(jeton.length >= 32 && (jeton === CLE_SECRETE || (await sb.rpc('verifier_jeton_pilote', { p: jeton })).data === true))) return new Response('Réservé au serveur', { status: 401 });
+  const b = await req.json().catch(() => ({}));
+  const { data: c } = await sb.from('creation').select('*, demande(id, titre, organisation_id, livraison, organisation(nom, essai)), projet(structure, essai)').eq('id', b.id).maybeSingle();
+  if (!c) return new Response('Création introuvable', { status: 404 });
+  const nom = c.demande?.organisation?.nom ?? c.projet?.structure ?? 'Client', essai = c.demande?.organisation?.essai || c.projet?.essai;
+  const prevenir = async (sujet: string, titre: string, texte: string[]) => { if (CLE_ENVOI) await envoyerSmtp({ method: 'POST', headers: { 'api-key': CLE_ENVOI, 'content-type': 'application/json' }, body: JSON.stringify({ sender: { name: 'Hors-champ', email: 'contact@studioes.fr' }, to: [{ email: Deno.env.get('ALERTE_EMAIL') ?? 'contact@studioes.fr' }], subject: `${essai ? '[Test] ' : ''}${sujet}`,
+    htmlContent: gabarit({ titre, texte, bouton: { libelle: 'Ouvrir Hors-champ', lien: HC }, interne: true, bonjour: null } as never) }) } as never).catch(() => null); };
+  const notifier = (demande: string) => fetch(`${url}/functions/v1/notifier`, { method: 'POST', headers: { Authorization: `Bearer ${CLE_SECRETE}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ evenement: 'statut', demande }) }).catch(() => null);
+
+  if (b.action === 'jointes') {
+    const { data: P } = await sb.from('piece_jointe').select('nom, chemin').eq('demande_id', c.demande_id).order('creee').limit(20);
+    await sb.from('hc_piece').delete().eq('creation_id', c.id).eq('genre', 'jointe'); let n = 0;
+    for (const p of P ?? []) { const { data: f } = await sb.storage.from('fichiers').download(p.chemin); if (!f || f.size > 25e6) continue; await sb.from('hc_piece').insert({ creation_id: c.id, demande_id: c.demande_id, genre: 'jointe', nom: p.nom, mime: f.type || 'application/octet-stream', octets: hex(new Uint8Array(await f.arrayBuffer())), ordre: n++ }); }
+    return new Response(`${n} pièces`);
+  }
+  if (b.action === 'importer') {
+    try {
+      if (!DEPOT.test(b.base ?? '') || !Array.isArray(b.fichiers) || !b.fichiers.length) throw new Error('dépôt ou liste de fichiers incorrects');
+      const cle = await crypto.subtle.importKey('raw', Uint8Array.from(atob(b.cle), (x) => x.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
+      const lire = async (src: string) => { if (!/^[a-z0-9._-]+\.bin$/.test(src)) throw new Error(`nom de fichier refusé : ${src}`); const r = await fetch(b.base + src); if (!r.ok) throw new Error(`${src} introuvable (${r.status})`); const o = new Uint8Array(await r.arrayBuffer()); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: o.slice(0, 12) }, cle, o.slice(12))); };
+      const pieces: unknown[] = [], fichiers: Record<string, unknown>[] = []; let n = 0;
+      for (const f of b.fichiers) {
+        const mime = MIME[String(f.nom ?? '').split('.').pop()!.toLowerCase()] ?? 'application/octet-stream';
+        if (f.role === 'apercu' || (c.projet_id && f.role === 'livrable' && f.src)) { const o = await lire(f.src); pieces.push({ creation_id: c.id, projet_id: c.projet_id, demande_id: c.demande_id, genre: 'apercu', nom: f.libelle ?? f.nom, livrable: f.livrable ?? null, mime, octets: hex(o), ordre: n++ }); continue; }
+        if (f.role === 'source') continue;
+        const e: Record<string, unknown> = { nom: f.nom ?? f.libelle, type: f.type, livrable: f.livrable, libelle: f.libelle, legende: f.legende || undefined, contenu: f.contenu || undefined };
+        if (f.src) { const chemin = `${c.demande.organisation_id}/${c.demande_id}/v${c.tour + 1}-${c.id.slice(0, 8)}-${sain(f.nom)}`; const { error } = await sb.storage.from('fichiers').upload(chemin, await lire(f.src), { contentType: mime, upsert: true }); if (error) throw new Error(`${f.nom} : ${error.message}`); e.chemin = chemin; }
+        fichiers.push(e);
+      }
+      if (!pieces.length && !fichiers.some((f) => f.legende || f.contenu)) throw new Error('aucun aperçu déposé');
+      await sb.from('hc_piece').delete().eq('creation_id', c.id).eq('genre', 'apercu');
+      for (const p of pieces) { const { error } = await sb.from('hc_piece').insert(p); if (error) throw new Error(error.message); }
+      const { error } = await sb.from('creation').update({ statut: 'a_valider', fichiers, tour: c.tour + 1, erreur: null, maj: new Date().toISOString() }).eq('id', c.id); if (error) throw new Error(error.message);
+      await prevenir(`À valider : ${c.titre} (${nom})`, `${c.tour ? 'Reprise prête' : 'Première version prête'} : « ${echap(c.titre)} »`, [`Pour <b>${echap(nom)}</b>${c.demande?.livraison ? `, à livrer le ${new Date(c.demande.livraison + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}` : ''}.`, echap(b.idee ?? ''), 'Rien n’est envoyé au client avant ta validation dans Hors-champ.'].filter(Boolean));
+      return new Response('ok');
+    } catch (e) { await sb.from('creation').update({ erreur: `Dépôt : ${(e as Error).message}`.slice(0, 400), maj: new Date().toISOString() }).eq('id', c.id); return new Response(String(e), { status: 422 }); }
+  }
+  if (b.action === 'livrer' || b.action === 'questionner') {
+    const { data: demande, error } = await sb.rpc(b.action === 'livrer' ? 'creation_livrer' : 'creation_attendre', { p_id: c.id });
+    if (error) { await sb.from('creation').update({ statut: b.action === 'livrer' ? 'a_valider' : 'question', erreur: error.message }).eq('id', c.id); return new Response(error.message, { status: 409 }); }
+    if (demande) { const r = await notifier(demande); if (!r?.ok) await sb.from('creation').update({ erreur: 'Le client est servi, mais le mail qui le prévient n’est pas parti.' }).eq('id', c.id); }
+    return new Response('ok');
+  }
+  if (b.action === 'alerte') {
+    if (c.statut === 'question') await prevenir(`Il manque une information : ${c.titre} (${nom})`, `Avant de créer « ${echap(c.titre)} »`, [`<b>${echap(nom)}</b> : la question à lui poser est prête.`, `<i>${echap(c.question)}</i>`]);
+    else if (c.statut === 'echec') await prevenir(`Création à reprendre : ${c.titre} (${nom})`, `« ${echap(c.titre)} » n’a pas abouti`, [echap(c.erreur), 'Relance-la ou prends la main dans Hors-champ.']);
+    return new Response('ok');
+  }
+  return new Response('Action inconnue', { status: 400 });
+});

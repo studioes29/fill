@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
         texte: [
           `<b>${echap(o?.nom)}</b>, déposée par ${echap(auteur?.nom ?? "le client")} · ${d.unites} unité${d.unites > 1 ? "s" : ""}${d.urgente ? " · urgente" : ""}${d.parution ? ` · parution le ${jour(d.parution)}${quand}` : quand ? ` · publication${quand}` : ""}.`,
           `<i>${echap(extrait(d.brief ?? ""))}</i>`,
-          auto ? `Le pilote l’a confirmée${d.livraison ? `, livraison le ${jour(d.livraison)}` : ""} ; le premier jet de l’atelier vous attend dans la fiche.` : "Elle attend votre confirmation (coût et date de livraison)."
+          auto ? `Le pilote l’a confirmée${d.livraison ? `, livraison le ${jour(d.livraison)}` : ""} ; la première version se prépare, tu la valideras dans Hors-champ.` : "Elle attend votre confirmation (coût et date de livraison)."
         ],
         bouton: { libelle: "Ouvrir la demande", lien: lienDemande }
       });
