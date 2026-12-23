@@ -7,7 +7,7 @@
 import { CLE_ENVOI, envoyerSmtp } from "../_partage/smtp.ts";
 import { gabarit } from "../_partage/courriel.ts";
 // l'accusé de réception est le même modèle que celui du suivi de projet (dépôt « dossiers »), montré tel quel dans Hors-champ
-import { mailDe, prenom } from "https://raw.githubusercontent.com/studioes29/dossiers/fa213c34dc5caa710b6f4b9295275a5031a3f477/outils/projet/mails.js";
+import { mailDe, prenom } from "https://raw.githubusercontent.com/studioes29/dossiers/4eac7ae5ea354519050494f18603ef46f9a836ad/outils/projet/mails.js";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
 const lire = (nom: string) => {
@@ -156,7 +156,7 @@ Deno.serve(async (req) => {
         apres: ["Jusqu’à cette date, l’hébergement et la maintenance sont assurés comme aujourd’hui. Je vous écris avant pour vous transmettre votre site.", "Une question, ou un changement d’avis ? Répondez à ce message."] });
     } else {
       const { data: p } = ligne ? await sb.from("projet").select("marque, proc, contact, structure, objet, devis, suivi, type_client").eq("ref", "form:" + ligne.id).maybeSingle() : { data: null };
-      const c = { marque, proc: p?.proc ?? "message", contact: sage(p?.contact ?? nom, 60), structure: "", objet: p?.objet, type_client: p?.type_client, devis: (p?.devis?.lignes ?? []).every((x: any) => sage(x.l, 90)) ? p?.devis ?? null : null, suivi: { date: p?.suivi?.date ?? null, lieu: sage(p?.suivi?.lieu, 80) } };
+      const c = { marque, proc: p?.proc ?? "message", contact: sage(p?.contact ?? nom, 60), structure: p && p.structure === p.contact ? sage(p.contact, 60) : "", objet: p?.objet, type_client: p?.type_client, devis: (p?.devis?.lignes ?? []).every((x: any) => sage(x.l, 90)) ? p?.devis ?? null : null, suivi: { date: p?.suivi?.date ?? null, lieu: sage(p?.suivi?.lieu, 80) } };
       htmlA = mailDe("accuse", c)!.html;
     }
     await courriel({
