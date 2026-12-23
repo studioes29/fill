@@ -179,8 +179,6 @@ var htmlBon = (e, t, n) => {
 /* Devis et bon d'ouverture : un titre, le prix, trois lignes, la signature ; puis la page des conditions pour un abonnement.
    Mêmes règles que les conditions générales (fill.studioes.fr/conditions, version CONDITIONS_VERSION) : modifier les deux ensemble. */
 var CONDITIONS_VERSION = `13 novembre 2026`;
-// la page des conditions attend la validation du 23 décembre : passer à !0 pour la joindre aux devis et bons d'abonnement
-var PAGE_CONDITIONS = !1;
 var CSS_DEVIS = `.dv{grid-template-rows:auto auto 1fr auto}.dv .tp{padding-bottom:40px}.dv .hd p:last-child b,.dv .hd b{white-space:nowrap}
 .ti{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:84px}.ti h1{font:800 108px/.78 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.055em;margin-left:-6px}.ti h1.lg{font-size:62px;line-height:.92;margin-left:-3px;letter-spacing:-.055em}
 .ti p{text-align:right;font:italic 330 27px/1.05 Urbanist,Arial,sans-serif;letter-spacing:-.04em;white-space:nowrap}.ti p b{display:block;font:800 54px/.9 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.06em;word-spacing:.05em;margin-bottom:6px}
@@ -193,7 +191,7 @@ var CSS_DEVIS = `.dv{grid-template-rows:auto auto 1fr auto}.dv .tp{padding-botto
 var conditionsAbonnement = (e, t) => [
     [`Démarrage`, `L’abonnement commence le jour où nous validons ce document signé. Ce jour fixe votre date mensuelle. Sont compris, sans facturation à part : un audit, la récupération des accès, six gabarits, un calendrier éditorial par trimestre et la fiche de fonctionnement.`],
     [`Vos unités`, `${e.unites} unités sont créditées à la validation, puis chaque mois à la même date. Celles qui restent passent une seule fois sur le mois suivant ; elles ne sont pas remboursées. Une unité supplémentaire coûte ${euros(OFFRE.uniteSup)} et n’est jamais engagée sans votre accord écrit.`],
-    [`Demandes et délais`, `Chaque demande vous est confirmée par écrit, avec son nombre d’unités et sa date de livraison. Comptez ${e.delai_j} jour${e.delai_j > 1 ? `s` : ``} ouvré${e.delai_j > 1 ? `s` : ``} pour une demande courante et ${e.creation_j} pour une création, du lundi au vendredi. Une urgence, livrée sous 24 h ouvrées, compte une unité de plus${e.urgences_incluses ? ` au-delà de ${e.urgences_incluses} par mois` : ``}.`],
+    [`Demandes et délais`, `Chaque demande vous est confirmée par écrit, avec son nombre d’unités et sa date de livraison. Comptez ${e.delai_j} jour${e.delai_j > 1 ? `s` : ``} ouvré${e.delai_j > 1 ? `s` : ``} pour une demande courante et ${e.creation_j} pour une création, du lundi au vendredi hors jours fériés. Une urgence, livrée sous 24 h ouvrées, compte une unité de plus${e.urgences_incluses ? ` au-delà de ${e.urgences_incluses} par mois` : ``}.`],
     [`Validation et corrections`, `Rien n’est publié sans l’accord de votre référent. Deux allers-retours sont compris pour chaque pièce. Au-delà, chacun compte une unité, avec votre accord. Nos erreurs sont corrigées sans unité.`],
     [`Facturation`, `Une facture à la fin de chaque période, déposée sur Chorus Pro et payée à 30 jours. En cas de retard, les intérêts moratoires du code de la commande publique s’appliquent.`],
     [`Prix`, `Les prix peuvent être révisés une fois par an, avec trois mois de préavis. Si Fill devient redevable de la TVA, elle s’ajoute aux prix. Dans les deux cas, vous pouvez résilier sans frais ; pour la TVA, le préavis est d’un mois.`],
@@ -207,7 +205,7 @@ var pageConditions = (e, t, n) => {
       i = t.engagementMois,
       a = { 6: `six`, 12: `douze` }[i] ?? i;
     return `<div class="a4 cd"><header class="hd">${LOGO_SVG}<p><b>${echapperHtml(t.nom)}</b>Annexe au ${n}</p><p><b>${dateLongue(e.date)}</b>${e.numero}</p></header><h1>Conditions <i>ce que vous signez</i></h1>
-<div class="fr"><div><b>1er mois</b><p>Libre. Un mail avant la fin du mois suffit pour arrêter.</p></div><div><b>Jusqu’au ${i}e mois</b><p>Engagement de ${a} mois au total, premier mois compris, soit ${euros(r.prix * i)}. Il ne commence que si vous continuez après le premier mois.</p></div><div><b>Ensuite</b><p>De mois en mois. Un mois de préavis, par mail.</p></div></div>
+<div class="fr"><div><b>1er mois</b><p>Libre. Un mail avant la fin du mois suffit pour arrêter, et vous ne devez que ce mois.</p></div><div><b>Jusqu’au ${i}e mois</b><p>Engagement de ${a} mois au total, premier mois compris, soit ${euros(r.prix * i)}. Il ne commence que si vous continuez après le premier mois.</p></div><div><b>Ensuite</b><p>De mois en mois. Un mois de préavis, par mail.</p></div></div>
 <div class="ar">${conditionsAbonnement(r).map(([e, t]) => `<section><h2>${e}</h2><p>${echapperHtml(t)}</p></section>`).join(``)}</div>
 <footer class="pi" style="padding:0"><p>Ces conditions sont complétées par les conditions générales de Fill, version du ${CONDITIONS_VERSION} : fill.studioes.fr/conditions</p><p>Page 2 sur 2</p></footer></div>`;
   };
@@ -234,7 +232,7 @@ var htmlOffre = (e, t, n, r) => {
 <div class="ti"><h1${a ? `` : ` class="lg"`}>${a ? r : `Bon de<br>commande`}</h1><p><b>${euros(i ? o.prix : s)}</b>${i ? `par mois` : `${l} unité${l > 1 ? `s` : ``}`}</p></div></div>
 <div class="dt">${u.map(([e, t, n]) => `<section><h2>${e}</h2><p>${t}</p>${n ? `<p class="m">${n}</p>` : ``}</section>`).join(``)}</div>
 <div class="bas">${blocSignature(t).replace(`à compléter et à signer`, a ? `avant le ${dateLongue(c)}` : `à compléter et à signer`)}</div>
-<footer class="pi"><p>Fill, Studio ES, Ewen Soupault EI, SIRET ${EMETTEUR.siret}, ${EMETTEUR.email}, ${EMETTEUR.telephone}<br>${i && PAGE_CONDITIONS ? `Conditions détaillées page suivante` : `Conditions générales : fill.studioes.fr/conditions`}</p><p>TVA non applicable,<br>article 293 B du CGI</p></footer></div>${i && PAGE_CONDITIONS ? pageConditions(e, t, a ? `devis` : `bon de commande`) : ``}</body></html>`.replace(/ (?=[:;?!€»])|(?<=«) |(?<=\d) (?=(?:h|jours?|mois|unités?)\b)|(?<=\bà) (?=\d)/g, `\u00a0`);
+<footer class="pi"><p>Fill, Studio ES, Ewen Soupault EI, SIRET ${EMETTEUR.siret}, ${EMETTEUR.email}, ${EMETTEUR.telephone}<br>${i ? `Conditions détaillées page suivante` : `Conditions générales : fill.studioes.fr/conditions`}</p><p>TVA non applicable,<br>article 293 B du CGI</p></footer></div>${i ? pageConditions(e, t, a ? `devis` : `bon de commande`) : ``}</body></html>`.replace(/ (?=[:;?!€»])|(?<=«) |(?<=\d) (?=(?:h|jours?|mois|unités?)\b)|(?<=\bà) (?=\d)/g, `\u00a0`);
   };
 var htmlDevis = (e, t, n) => htmlOffre({ ...e, numero: e.numero.replace(/^BC/, `DE`) }, t, n, `Devis`);
 var ouvrirHtml = (e) => {
