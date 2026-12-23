@@ -27,10 +27,10 @@ var Qy = H(
   ub = H(`<span class="pastille"> </span>`),
   db = H(`<p class="mot svelte-bswkfh"><span class="av-f svelte-bswkfh" aria-hidden="true">F</span> </p>`),
   fb = H(
-    `<p class="note n-cible"><!>Ouvrez chaque livrable pour le relire en entier ; notez vos remarques au fil de la lecture, elles seront reprises dans la correction.</p>`,
+    `<p class="note n-cible"><!>Ouvrez chaque livrable pour le relire en grand. Pour corriger, touchez l’endroit sur l’image et écrivez ce qui doit changer.</p>`,
   ),
   pb = H(
-    `<form class="correction svelte-bswkfh"><label class="champ" for="corr"><span>Ce qui doit changer</span> <textarea id="corr" class="saisie" rows="6" placeholder="Un point par ligne, le plus précis possible."></textarea> <small> </small></label> <div class="actions svelte-bswkfh"><button class="bt" type="submit">Envoyer la correction <!></button> <button class="bt cl" type="button">Retour</button></div></form>`,
+    `<form class="correction svelte-bswkfh"><label class="champ" for="corr"><span>Sur le texte ou l’ensemble</span> <textarea id="corr" class="saisie" rows="4" placeholder="Un point par ligne, le plus précis possible."></textarea> <small> </small></label> <div class="actions svelte-bswkfh"><button class="bt" type="submit">Envoyer la correction <!></button> <button class="bt cl" type="button">Retour</button></div><div class="cor-l"></div></form>`,
   ),
   mb = H(`<button class="bt lg"><!> </button>`),
   hb = H(`<button class="bt cl lg"><!> </button>`),
@@ -167,13 +167,16 @@ function Fiche(e, t) {
     y = N(-1),
     b = N(-1),
     x = N(en({})),
-    S = M(() => Object.values(B(x)).filter((e) => e?.trim()).length),
+    nbPoints = N(0),
+    laDemande = () => B(n),
+    laVersion = () => B(s),
+    S = M(() => Object.values(B(x)).filter((e) => e?.trim()).length + B(nbPoints)),
     C = () => {
       (P(
         m,
         Object.entries(B(x))
           .filter(([, e]) => e?.trim())
-          .map(([e, t]) => `${e} : ${t.trim()}`).join(`
+          .map(([e, t]) => `${corrections.nomDe(laVersion(), e)} : ${t.trim()}`).join(`
 `),
         !0,
       ),
@@ -183,6 +186,22 @@ function Fiche(e, t) {
     T = N(0),
     ee = N(``),
     E = N(``);
+  // les remarques en cours de cette version : reprises à l'ouverture, gardées à chaque changement
+  let versionNotee = null;
+  wn(() => {
+    let e = B(s);
+    if (!e || !B(f)) return;
+    if (versionNotee !== e.id) {
+      versionNotee = e.id;
+      let t = corrections.textes(e);
+      Object.keys(t).length && P(x, t, !0);
+    }
+    return corrections.ecouter(e, () => P(nbPoints, corrections.nombre(e)));
+  });
+  wn(() => {
+    let e = { ...B(x) };
+    B(s) && B(f) && versionNotee === B(s).id && corrections.noter(B(s), e);
+  });
   wn(() => {
     B(n) && B(n).statut === `deposee` && !B(E) && P(E, reestimer(B(n)) ?? ``, !0);
   });
@@ -663,7 +682,11 @@ function Fiche(e, t) {
               }
             },
           ),
-            A(h));
+            A(h),
+            wn(() => {
+              let e = laVersion(), t = laDemande()?.statut;
+              corrections.remise(h, e, t);
+            }));
           var g = R(h, 2),
             _ = (e) => {
               var i = yb(),
@@ -685,12 +708,13 @@ function Fiche(e, t) {
                       (e) => {
                         (W(o, `Aller-retour ${B(n).corrections + 1} sur 2 inclus.`), (c.disabled = e));
                       },
-                      [() => !B(m).trim() || B(v)],
+                      [() => (!B(m).trim() && !B(nbPoints)) || B(v)],
                     ),
+                    corrections.bloc(r.querySelector(`.cor-l`), laVersion()),
                     Or(`submit`, r, (e) => {
                       (e.preventDefault(),
                         de(
-                          () => agir(t.id, `demander_correction`, B(m)),
+                          () => corrections.envoyer(laDemande().id, laVersion(), B(m)),
                           `Correction envoyée`,
                           `Fill livre une nouvelle version dans le délai de la formule.`,
                         ),
@@ -1112,7 +1136,8 @@ function Fiche(e, t) {
                     })),
                       W(s, `${e ?? ``} `),
                       W(c, o),
-                      W(l, B(t).texte));
+                      W(l, B(t).texte),
+                      corrections.revoir(i, laDemande(), B(t)));
                   },
                   [() => (B(t).systeme ? `Fill` : _e(B(t).auteurId)), () => fe(B(t).date)],
                 ),
@@ -1821,6 +1846,9 @@ function Fiche(e, t) {
             },
             get peutRemarquer() {
               return B(f);
+            },
+            get version() {
+              return B(s);
             },
             get index() {
               return B(y);

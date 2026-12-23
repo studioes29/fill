@@ -2,7 +2,7 @@
 // Fichier de l'Espace Fill reconstitué depuis le bundle en ligne ; concaténé dans l'ordre de src/ordre.txt.
 
 var $v = H(`<small class="svelte-1o3b2d4"> </small>`),
-  ey = H(`<button class="bt sm ton remarquer svelte-1o3b2d4"><!><span class="sr">Ajouter une remarque</span></button>`),
+  ey = H(`<button class="bt sm ton remarquer svelte-1o3b2d4"><!>Corriger</button>`),
   ty = H(
     `<div class="nav svelte-1o3b2d4"><button class="ico" aria-label="Livrable précédent"><!></button> <span class="num svelte-1o3b2d4"> </span> <button class="ico" aria-label="Livrable suivant"><!></button></div>`,
   ),
@@ -103,7 +103,8 @@ function Visionneuse(e, t) {
     },
     p = (e) => e.split(/(#[\p{L}\p{N}_]+)/u),
     m = (e) => e.pages ?? (e.src ? [e.src] : []),
-    h = N(void 0);
+    h = N(void 0),
+    corrigerImage = () => t.version && corrections.ouvrir(t.version, n());
   (wn(() => {
     if (n() < 0) return;
     let e = (e) => {
@@ -123,6 +124,10 @@ function Visionneuse(e, t) {
         B(h)?.scrollTo({
           top: 0,
         }));
+    }),
+    wn(() => {
+      let e = B(h), r = n(), a = i(), o = t.version;
+      e && r >= 0 && o && queueMicrotask(() => corrections.liseuse(e, o, r, a));
     }));
   var g = Br(),
     _ = I(g),
@@ -160,6 +165,7 @@ function Visionneuse(e, t) {
             j(),
             A(t),
             V(`click`, t, () => {
+              if (corrigerImage()) return;
               let e = document.getElementById(`rq`);
               (e?.scrollIntoView({
                 behavior: `smooth`,
@@ -697,7 +703,7 @@ function Visionneuse(e, t) {
         z(() => {
           (J(l, `aria-label`, `Relecture de ${B(o).nom ?? ``}`),
             W(b, c[B(s)]),
-            W(S, B(o).nom),
+            W(S, B(o).libelle ?? B(o).nom),
             (ae = q(ie, 1, `document svelte-1o3b2d4`, null, ae, {
               "avec-notes": i() || r()[B(o).nom],
             })));

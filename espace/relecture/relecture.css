@@ -126,3 +126,14 @@ textarea.saisie { min-height: 104px; resize: vertical; }
 .fin .suite li:before { content: counter(s); width: 28px; height: 28px; border-radius: 50%; background: var(--creux); font: 700 14px/28px var(--d); text-align: center; }
 .fin .note { font-size: 14.5px; color: var(--fa); }
 .fin .bt { margin-top: 6px; }
+
+/* corriger sur l'image */
+.rx, .rx-l { --rx-d: "Bricolage Grotesque", sans-serif; --rx-f: "Inter Tight", sans-serif; }
+.rx-l { --rx-li: #efeae4; }
+.rx .rx-l { --rx-li: rgba(247, 244, 236, .1); }
+.sur-image { display: grid; gap: 10px; }
+.barre .sur-image .rx-l { max-height: 30dvh; overflow-y: auto; }
+.image { position: relative; }
+.loupe { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.loupe:focus-visible { outline: 3px solid #1a1a1a; outline-offset: -3px; }
+.barre textarea.saisie { min-height: 64px; height: 64px; }

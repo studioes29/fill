@@ -46,6 +46,7 @@ pages/Demandes.js
 ui/ChampDate.js
 pages/NouvelleDemande.js
 ui/Historique.js
+ui/corrections.js
 ui/Visionneuse.js
 ui/Livrable.js
 pages/Fiche.js

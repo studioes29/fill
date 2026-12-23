@@ -4,7 +4,7 @@
 // et une ouverture ne doit rien décider. Le jeton arrive dans le corps de la requête, pas dans l'adresse.
 //
 //   {action:"lire", j}                                  ce que la page affiche (fichiers signés pour une heure)
-//   {action:"repondre", j, reponse, remarque}           « accord » ou « correction » ; décision pour un référent ou une délégation
+//   {action:"repondre", j, reponse, remarque, points}   « accord » ou « correction » ; décision pour un référent ou une délégation
 //   {action:"inviter", j, usage, nom, fonction, email}  depuis le lien d'un référent : demander un avis ou confier la validation
 //   {action:"retirer", j, lien}                         depuis le lien d'un référent : retirer une invitation encore ouverte
 //   {action:"creer", demande, usage, nom, fonction, email}   depuis l'Espace (session du référent ou de son suppléant)
@@ -105,10 +105,15 @@ Deno.serve(async (req) => {
     const ouvert = vue.etat === "ouvert";
     if (vue.demande?.id) await admin.from("demande_vue").upsert({ demande_id: vue.demande.id, qui: vue.nom ?? "Le client", voie: "lien", le: new Date().toISOString() });
     // les fichiers ne sont servis que tant que le lien est ouvert
+    const signer = async (chemin) => (await admin.storage.from("fichiers").createSignedUrl(chemin, 3600)).data?.signedUrl;
+    const image = (n) => /\.(png|jpe?g|webp|gif)$/i.test(String(n ?? "")), F = vue.version?.fichiers ?? [];
+    // un PDF dont l'image est déjà dans la version ne s'affiche pas deux fois ; seul, il se lit par ses pages
+    const lus = F.filter((f) => !(/\.pdf$/i.test(String(f?.chemin ?? "")) && F.some((g) => g !== f && g.livrable && g.livrable === f.livrable && image(g.chemin))));
     const fichiers = ouvert
-      ? await Promise.all((vue.version.fichiers ?? []).map(async (f) => {
-          const { chemin, ...reste } = f ?? {};
-          return chemin ? { ...reste, src: (await admin.storage.from("fichiers").createSignedUrl(chemin, 3600)).data?.signedUrl } : reste;
+      ? await Promise.all(lus.map(async (f) => {
+          const { chemin, vues, ...reste } = f ?? {};
+          const pages = vues?.length ? (await Promise.all(vues.map(signer))).filter(Boolean) : undefined;
+          return chemin ? { ...reste, ...(/\.pdf$/i.test(chemin) ? { type: "pdf" } : {}), ...(pages ? { pages } : {}), src: await signer(chemin) } : reste;
         }))
       : [];
     const invitations = ouvert && vue.usage === "referent"
@@ -130,6 +135,7 @@ Deno.serve(async (req) => {
     if (v.erreur) return refus(v.erreur, 400);
     const { data: r, error } = await admin.rpc("relecture_repondre", { p_empreinte: e, p_reponse: v.reponse, p_remarque: v.remarque });
     if (error) return refus(motif(error));
+    if (v.reponse === "correction" && Array.isArray(s.points) && s.points.length) await admin.rpc("relecture_pointer", { p_empreinte: e, p_points: s.points.slice(0, 40) });
     const { data: d } = await admin.from("demande").select("id, titre, organisation_id").eq("id", r.demande).single();
     const o = await organisation(d.organisation_id);
     const ref = await profil(r.par);
