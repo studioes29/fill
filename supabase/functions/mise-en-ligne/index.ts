@@ -119,7 +119,7 @@ async function confirmer(sb: Sb, stripe: Stripe, sessionId: string) {
     { interne: true, titre: "Site commandé", suite: net(nom),
       texte: [reglement, ...(google ? [google] : []), ...(souci ? [souci] : [])],
       lignes: [["Client", client.nom || "nom non saisi"], ["Mail", client.email], ...(client.telephone ? [["Téléphone", client.telephone]] : []), ["Domaine", domaine || "non indiqué"], ["Référence", net(c.devis)], ["En ligne", `le ${limite} au plus tard`]],
-      apres: ["À faire : lui écrire sous 24 heures (ajustements, photos, nom de domaine) et émettre la facture dans Indy avec cette référence" + (fois > 1 ? ", une par échéance" : "") + ". Sa fiche est ouverte dans Hors-champ, la suite s'y fait."],
+      apres: ["À faire : lui écrire sous 24 heures (ajustements, photos, nom de domaine). Sa facture part seule" + (fois > 1 ? ", puis une par échéance" : "") + ". Sa fiche est ouverte dans Hors-champ, la suite s'y fait."],
       bouton: { libelle: "Voir le site", lien: `${lienSite}&moi` } }, client.email ? { email: client.email, name: client.nom } : undefined);
   if (client.email) await courriel([{ email: client.email, name: client.nom || undefined }],
     `Votre commande est confirmée : le site de ${nom}`,

@@ -166,7 +166,7 @@ async function confirmerAcompte(sb: ReturnType<typeof createClient>, sessionId: 
        `Paiement en ${eng} fois sans frais, prélevé chaque mois sur la carte ; dernière mensualité le ${finTxt || "(date à vérifier dans Stripe)"}${suivi ? `, puis le suivi seul (${euros(suivi)} par mois) continue` : ""}.`,
        `Client : ${net(a.nom)} &lt;${net(a.email)}&gt;.`,
        ...aVerifier(a.dossier),
-       "À faire : émettre sur Indy la facture de cette échéance avec ce numéro de devis (une facture par échéance), puis lancer l'accueil depuis Hors-champ. Chaque échéance suivante arrive dans un mail « Échéance reçue », un refus dans « Échéance refusée »."],
+       "À faire : la facture de cette échéance, dans Hors-champ, « Mes factures », puis lancer l'accueil depuis Hors-champ. Chaque échéance suivante arrive dans un mail « Échéance reçue », un refus dans « Échéance refusée »."],
       lienInterne(a.dossier), a.email ? { email: a.email, name: a.nom } : undefined);
     if (a.email) await courriel([{ email: a.email, name: a.nom ?? undefined }],
       `Commande confirmée, devis n° ${a.devis}`,
@@ -186,7 +186,7 @@ async function confirmerAcompte(sb: ReturnType<typeof createClient>, sessionId: 
     [`${euros(m)} payés par carte pour le devis n° ${net(a.devis)} (total ponctuel ${euros(Number(a.total_ponctuel))}).`,
      `Client : ${net(a.nom)} &lt;${net(a.email)}&gt;${a.particulier ? ", particulier (démarrage anticipé demandé)" : ""}.`,
      ...aVerifier(a.dossier),
-     "À faire : émettre la facture d'acompte sur Indy avec ce numéro de devis, puis lancer l'accueil depuis Hors-champ."],
+     "À faire : la facture d'acompte, dans Hors-champ, « Mes factures », puis lancer l'accueil depuis Hors-champ."],
     lienInterne(a.dossier), a.email ? { email: a.email, name: a.nom } : undefined);
   if (a.email) await courriel([{ email: a.email, name: a.nom ?? undefined }],
     `Acompte bien reçu, devis n° ${a.devis}`,
@@ -291,7 +291,7 @@ Deno.serve(async (req) => {
       `Acompte par virement : ${structure || nom}`,
       [`Devis n° ${devis} accepté, total ponctuel ${euros(total)}, acompte de ${euros(montant)} à régler par virement.`,
        `Client : ${nom} &lt;${email}&gt;${particulier ? ", particulier" : ""}.`,
-       "À faire sous 24 h : envoyer la facture d'acompte Indy (elle porte le RIB). La commande est confirmée à réception du virement."],
+       "À faire sous 24 h : envoyer la facture d'acompte depuis Hors-champ, « Mes factures » (elle porte le RIB). La commande est confirmée à réception du virement."],
       lienInterne(dossier), email ? { email, name: nom } : undefined);
     return json(req, { ok: true, montant, id: a.id });
   }
