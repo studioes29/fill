@@ -60,6 +60,7 @@ pages/Equipe.js
 pages/Comptes.js
 App.js
 gestes.js
+vues.js
 transfert.js
 preferences.js
 livraison.js

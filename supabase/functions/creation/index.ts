@@ -25,6 +25,16 @@ Deno.serve(async (req) => {
   const jeton = (req.headers.get('Authorization') ?? '').replace(/^Bearer /, '');
   if (!(jeton.length >= 32 && (jeton === CLE_SECRETE || (await sb.rpc('verifier_jeton_pilote', { p: jeton })).data === true))) return new Response('Réservé au serveur', { status: 401 });
   const b = await req.json().catch(() => ({}));
+  // un geste fait dans Hors-champ : le client reçoit le même mail que depuis l'Espace
+  if (b.action === 'notifier') { const { action: _, ...corps } = b; const r = await fetch(`${url}/functions/v1/notifier`, { method: 'POST', headers: { Authorization: `Bearer ${CLE_SECRETE}`, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }); return new Response(await r.text(), { status: r.status }); }
+  // un bon de commande à lire dans Hors-champ
+  if (b.action === 'bon') {
+    const t = b.commande ? 'commande' : 'organisation', id = b.commande ?? b.organisation, { data: x } = await sb.from(t).select('bon_commande').eq('id', id).maybeSingle();
+    if (!x?.bon_commande) return new Response('Aucun bon déposé', { status: 404 });
+    const { data: f } = await sb.storage.from('fichiers').download(x.bon_commande); if (!f || f.size > 12e6) return new Response('Bon illisible', { status: 422 });
+    const o = new Uint8Array(await f.arrayBuffer()), nom = `bon-${id}`; await sb.from('hc_piece').delete().eq('genre', 'bon').eq('nom', nom);
+    const { error } = await sb.from('hc_piece').insert({ genre: 'bon', nom, mime: format(o, x.bon_commande), octets: hex(o) }); return new Response(error?.message ?? 'ok', { status: error ? 500 : 200 });
+  }
   const { data: c } = await sb.from('creation').select('*, demande(id, titre, organisation_id, livraison, organisation(nom, essai)), projet(structure, essai)').eq('id', b.id).maybeSingle();
   if (!c) return new Response('Création introuvable', { status: 404 });
   const nom = c.demande?.organisation?.nom ?? c.projet?.structure ?? 'Client', essai = c.demande?.organisation?.essai || c.projet?.essai;
@@ -77,6 +87,29 @@ Deno.serve(async (req) => {
       await prevenir(`À valider : ${c.titre} (${nom})`, `${c.tour ? 'Reprise prête' : 'Première version prête'} : « ${echap(c.titre)} »`, [`Pour <b>${echap(nom)}</b>${c.demande?.livraison ? `, à livrer le ${new Date(c.demande.livraison + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}` : ''}.`, echap(b.idee ?? ''), 'Rien n’est envoyé au client avant ta validation dans Hors-champ.'].filter(Boolean));
       return new Response('ok');
     } catch (e) { await sb.from('creation').update({ erreur: `Dépôt : ${(e as Error).message}`.slice(0, 400), maj: new Date().toISOString() }).eq('id', c.id); return new Response(String(e), { status: 422 }); }
+  }
+  // les pièces qu'Ewen a faites lui-même : rangées dans l'espace du client, puis présentées sur la même carte à valider
+  if (b.action === 'main') {
+    try {
+      if (!['a_toi', 'echec', 'question', 'a_valider'].includes(c.statut)) throw new Error('la création n’attend pas de fichier');
+      const { data: P } = await sb.from('hc_piece').select('id, nom, mime, livrable, ordre').eq('creation_id', c.id).eq('genre', 'main').order('ordre'), neufs: Record<string, unknown>[] = [];
+      if (!P?.length) throw new Error('aucun fichier reçu');
+      const ajout = c.statut === 'a_valider', tour = ajout ? c.tour : c.tour + 1;
+      for (const p of P) {
+        const { data: x } = await sb.from('hc_piece').select('octets').eq('id', p.id).single(), h = String(x!.octets).slice(2), o = new Uint8Array(h.length / 2); for (let i = 0; i < o.length; i++) o[i] = parseInt(h.substr(i * 2, 2), 16);
+        const [livrable, type, libelle] = String(p.livrable ?? '').split('|'), chemin = `${c.demande.organisation_id}/${c.demande_id}/v${tour}-${c.id.slice(0, 8)}-m${p.ordre}-${sain(p.nom)}`;
+        const { error } = await sb.storage.from('fichiers').upload(chemin, o, { contentType: format(o, p.nom), upsert: true }); if (error) throw new Error(`${p.nom} : ${error.message}`);
+        neufs.push({ nom: p.nom, type: type || 'visuel', livrable: livrable || undefined, libelle: libelle || p.nom, chemin });
+      }
+      const cles = new Set(neufs.map((f) => f.livrable)), garde = (c.fichiers ?? []).filter((f: Record<string, unknown>) => ajout && !cles.has(f.livrable));
+      if (!ajout) { if (c.tour) await sb.from('hc_piece').update({ genre: 'archive' }).eq('creation_id', c.id).eq('genre', 'apercu').eq('tour', c.tour); await sb.from('hc_piece').delete().eq('creation_id', c.id).eq('genre', 'apercu'); }
+      const { count } = await sb.from('hc_piece').select('id', { count: 'exact', head: true }).eq('creation_id', c.id).eq('genre', 'apercu');
+      const { data: V } = await sb.from('hc_piece').select('id, ordre').eq('creation_id', c.id).eq('genre', 'photo').order('ordre');
+      for (const v of V ?? []) await sb.from('hc_piece').update({ genre: 'apercu', tour, ordre: (count ?? 0) + v.ordre }).eq('id', v.id);
+      await sb.from('hc_piece').delete().eq('creation_id', c.id).eq('genre', 'main');
+      const { error } = await sb.from('creation').update({ statut: 'a_valider', fichiers: [...garde, ...neufs], tour, manuel: ajout ? (c.manuel ?? []).filter((m: string) => ![...cles].some((k) => String(k).startsWith(m + '-'))) : [], erreur: null, maj: new Date().toISOString() }).eq('id', c.id); if (error) throw new Error(error.message);
+      return new Response('ok');
+    } catch (e) { return new Response((e as Error).message, { status: 422 }); }
   }
   if (b.action === 'livrer' || b.action === 'questionner') {
     const { data: demande, error } = await sb.rpc(b.action === 'livrer' ? 'creation_livrer' : 'creation_attendre', { p_id: c.id });
