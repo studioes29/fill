@@ -76,6 +76,8 @@ Deno.serve(async (req) => {
       for (const f of b.fichiers) {
         if (f.role === 'apercu' || (c.projet_id && f.role === 'livrable' && f.src)) { const o = await lire(f.src); pieces.push({ creation_id: c.id, projet_id: c.projet_id, demande_id: c.demande_id, genre: 'apercu', nom: f.libelle ?? f.nom, livrable: f.livrable ?? null, mime: format(o, String(f.nom ?? '')), tour: b.tour ?? c.tour + 1, octets: hex(o), mini: f.mini ? await lire(f.mini).then(hex, () => null) : null, ordre: n++ }); continue; }
         if (f.role === 'source') continue;
+        // le site d'un client : une page autonome, rangée à son adresse privée
+        if (f.role === 'site') { if (!c.projet_id) throw new Error('un site se dépose pour un projet'); const { error } = await sb.rpc('site_client', { p_creation: c.id, p_html: new TextDecoder().decode(await lire(f.src)) }); if (error) throw new Error(`site : ${error.message}`); continue; }
         const e: Record<string, unknown> = { nom: f.nom ?? f.libelle, type: f.type, livrable: f.livrable, libelle: f.libelle, legende: f.legende || undefined, contenu: f.contenu || undefined };
         if (f.src && !b.tour) { const o = await lire(f.src), chemin = `${c.demande.organisation_id}/${c.demande_id}/v${c.tour + 1}-${c.id.slice(0, 8)}-${sain(f.nom)}`; const { error } = await sb.storage.from('fichiers').upload(chemin, o, { contentType: format(o, String(f.nom ?? '')), upsert: true }); if (error) throw new Error(`${f.nom} : ${error.message}`); e.chemin = chemin; }
         fichiers.push(e);
