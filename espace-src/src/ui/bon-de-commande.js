@@ -20,7 +20,7 @@ var dateLongue = (e) =>
       day: `numeric`,
       month: `long`,
       year: `numeric`,
-    });
+    }).replace(/^1 /, `1er `);
 var echapperHtml = (e) =>
     e.replace(
       /[&<>"]/g,
@@ -64,6 +64,8 @@ var bonOuverture = (e, t) => {
         reference: `ouverture:${e.id}`,
         objet: `Abonnement au service de communication externalisée Fill, formule ${n.nom}`,
         lignes: i,
+        unites: n.unites,
+        prix: n.prix,
         modalites: [
           `Premier mois sans engagement : la structure peut mettre fin à l’abonnement au terme de la première période, par simple courriel, sans autre somme due. À défaut, l’engagement de ${e.engagementMois} mois court depuis la première période, puis l’abonnement se poursuit de mois en mois, résiliable avec un mois de préavis.`,
           `Facturation mensuelle à terme échu, déposée sur Chorus Pro ; paiement à 30 jours par mandat administratif.`,
@@ -74,99 +76,152 @@ var bonOuverture = (e, t) => {
     );
   };
 var bonCommande = (e, t) => ({
+    commande: !0,
     numero: `BC-${t.date.slice(0, 10).replace(/-/g, ``)}-${codeCourt(t.id)}`,
     date: t.date.slice(0, 10),
     reference: `commande:${t.id}`,
     objet: `Unités supplémentaires du service Fill (${t.unites} unités)`,
     lignes: [
       {
-        libelle: `Unités supplémentaires Fill`,
-        detail: `créditées dans l’espace dès la validation de ce bon, utilisables comme les unités de la période`,
+        libelle: `Unités supplémentaires`,
+        detail: `créditées dans votre espace dès la réception de ce bon signé`,
         quantite: t.unites,
         unitaire: t.prixUnitaire,
       },
     ],
     modalites: [
-      `Facturées avec la période en cours, déposées sur Chorus Pro ; paiement à 30 jours par mandat administratif.`,
+      `Facturé avec la période en cours, déposé sur Chorus Pro ; paiement à 30 jours par mandat administratif.`,
     ],
   });
 var totalBon = (e) => e.lignes.reduce((e, t) => e + t.quantite * t.unitaire, 0);
-var htmlBon = (e, t, n) => {
-    let r = totalBon(e),
-      i = e.lignes
-        .map(
-          (e) =>
-            `<tr><td><b>${echapperHtml(e.libelle)}</b>${e.detail ? `<small>${echapperHtml(e.detail)}</small>` : ``}</td><td class="n">${e.quantite}</td><td class="n">${euros(e.unitaire)}</td><td class="n">${euros(e.quantite * e.unitaire)}</td></tr>`,
-        )
-        .join(``);
-    return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e.numero} · ${echapperHtml(t.nom)}</title>
-<style>
-@font-face{font-family:"Bricolage Grotesque";font-weight:200 800;src:url(${urlAbsolue(t_)}) format("woff2")}
+// « Commune de Lanvizec » se lit « Lanvizec » dans la phrase ; le nom complet figure dans le détail
+var nomCourt = (e) => e.replace(/^(Commune|Ville|Mairie) (de |d’|d'|du )/i, ``);
+var siretLisible = (e) => (e ?? ``).replace(/\D/g, ``).replace(/^(\d{3})(\d{3})(\d{3})(\d{5})$/, `$1 $2 $3 $4`);
+/* Le gabarit commun au bon de commande, au devis, à la facture et au récapitulatif (charte de décembre 2026) :
+   une feuille lavande porte la phrase qui dit tout, le détail suit sur les mêmes colonnes, un seul bloc sable en bas.
+   phrase : lignes de morceaux, « *gras* » entre étoiles. rangees : [titre, texte (HTML), à droite (HTML)]. */
+var CSS_DOCUMENT = () => `@font-face{font-family:"Bricolage Grotesque";font-weight:200 800;src:url(${urlAbsolue(t_)}) format("woff2")}
 @font-face{font-family:"Inter Tight";font-weight:100 900;src:url(${urlAbsolue(n_)}) format("woff2")}
 @font-face{font-family:"Urbanist";font-style:italic;font-weight:100 900;src:url(${urlAbsolue(r_)}) format("woff2")}
-*{box-sizing:border-box}
-html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;background:#EDE7DF;font:14px/1.5 "Inter Tight",Arial,sans-serif;color:#1A1A1A}
-.page{position:relative;max-width:820px;margin:28px auto;background:#F8F5F2;border-radius:24px;overflow:hidden}
-.haut{position:relative;padding:40px 48px 34px;background:#E9E1FF;overflow:hidden}
-.haut .ll{position:absolute;z-index:0;right:-34px;top:-26px;width:330px;height:auto;pointer-events:none}
-.haut>*{position:relative;z-index:1}
-.ligne1{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
-.ligne1 .ref{text-align:right;font:italic 400 15px/1.4 Urbanist,Arial,sans-serif;color:#5B3F9C}
-h1{margin:26px 0 0;font:650 46px/1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.03em}
-h1 i{font:italic 300 46px/1 Urbanist,Arial,sans-serif;letter-spacing:-.02em}
-.objet{margin:12px 0 0;max-width:34em;font-size:15.5px;color:rgba(26,26,26,.78)}
-.corps{padding:30px 48px 40px;display:grid;gap:26px}
-.parties{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.bloc{background:#fff;border-radius:16px;padding:16px 18px}
-.k{display:block;margin-bottom:6px;font:italic 400 13px Urbanist,Arial,sans-serif;color:#5B3F9C}
-.bloc b{font:650 17px/1.2 "Bricolage Grotesque",Arial,sans-serif}
-small{display:block;color:rgba(26,26,26,.66);font-size:12.5px;line-height:1.5}
-table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden}
-th{font:600 11px "Inter Tight",Arial,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:rgba(26,26,26,.6);text-align:left;padding:14px 16px;border-bottom:1px solid rgba(26,26,26,.1)}
-td{padding:14px 16px;border-bottom:1px solid rgba(26,26,26,.07);vertical-align:top}
-td b{font-weight:600}.n{text-align:right;white-space:nowrap}
-.total{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;border-radius:16px;background:#1A1A1A;color:#F8F5F2}
-.total span{font:italic 400 14px Urbanist,Arial,sans-serif;color:rgba(248,245,242,.78)}
-.total b{font:650 30px/1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.02em}
-.mod h2{margin:0 0 8px;font:650 19px "Bricolage Grotesque",Arial,sans-serif}
-.mod ul{margin:0;padding-left:18px;color:rgba(26,26,26,.8)}
-.mod li{margin:3px 0}
-.champs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.champ{min-height:64px;padding:12px 14px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px rgba(26,26,26,.16)}
-.champ .k{margin:0}.sig{grid-column:1/-1;min-height:130px}
-.pied{padding:18px 48px 26px;border-top:1px solid rgba(26,26,26,.1);font-size:12px;color:rgba(26,26,26,.6)}
-.imp{position:sticky;top:0;z-index:5;display:flex;justify-content:center;padding:12px;background:#1A1A1A}
-.imp button{font:600 15px "Inter Tight",Arial,sans-serif;padding:12px 24px;border-radius:999px;border:0;background:#B8A4FF;color:#1A1A1A;cursor:pointer}
-@media (max-width:640px){.page{margin:0;border-radius:0}.haut,.corps{padding-inline:20px}.pied{padding-inline:20px}.parties,.champs{grid-template-columns:1fr}h1,h1 i{font-size:36px}th:nth-child(3),td:nth-child(3){display:none}}
-@page{size:A4;margin:10mm}
-@media print{body{background:#fff;font-size:12.5px}.page{margin:0;max-width:none;border-radius:0}.imp{display:none}.haut{padding:22px 28px 18px}h1,h1 i{font-size:34px}h1{margin-top:14px}.corps{padding:16px 28px 18px;gap:13px}td,th{padding:9px 14px}.champ{min-height:52px}.sig{min-height:92px}.total{padding:12px 18px}.total b{font-size:24px}.pied{padding:10px 28px}}
-@media print{.haut .ll{width:230px;right:-22px;top:-20px}}
-</style></head><body>
+*{box-sizing:border-box;margin:0}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#DAD5CC;font:400 13.3px/1.5 "Inter Tight",Arial,sans-serif;color:#1A1A1A}
+.a4{width:210mm;min-height:297mm;margin:24px auto;background:#fff;display:grid;grid-template-rows:auto auto 1fr auto;padding-bottom:10mm;overflow:hidden}
+.tp{background:#E9E1FF;border-radius:0 0 40px 40px;padding:13mm 15mm 38px}
+.hd{display:grid;grid-template-columns:166px 1fr auto;gap:20px;align-items:start}.hd svg{height:36px;width:auto;display:block;margin-left:-1px}.hd p{line-height:1.4}.hd p:last-child{text-align:right}
+.hd b,.dt h2,.dt .to{font:800 17px/1.2 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.03em}.hd b{display:block}
+.tl{font-size:calc(var(--t)*1px)}.ph{font:italic 320 1em/.98 Urbanist,Arial,sans-serif;letter-spacing:-.055em;margin:.72em 0 0 -.035em}.ph span{display:block;white-space:nowrap;width:max-content}.ph b{font:800 1.025em/.98 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.06em;word-spacing:.045em}
+.dt{padding:30px 15mm 20px;display:grid;gap:18px;align-content:start}.dt section{display:grid;grid-template-columns:166px 1fr auto;gap:0 20px}.dt p b{font-weight:650}.dt .m{text-align:right;white-space:nowrap}
+.co{display:block;columns:2;column-gap:22px;font-size:11.5px;line-height:1.46}.co span{display:block;margin-bottom:6px}.dt section:has(.co){grid-template-columns:166px 1fr}
+.dn .tp{padding-bottom:30px}.dn .ph{margin-top:.62em}.dn .dt{gap:14px;padding:24px 15mm 16px}.dn .ch div{min-height:54px;padding-top:8px}.dn .sg{padding:20px 24px 22px}.dn .sg h2{margin-bottom:12px}
+.co span{break-inside:avoid}.bas{padding:0 15mm;align-self:end}.sg{background:#F1EDE8;border-radius:30px;padding:24px 26px 26px}.sg h2{font:800 30px/1.1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.05em;margin-bottom:16px}.sg h2 i{font:italic 330 27px/1 Urbanist,Arial,sans-serif;letter-spacing:-.04em;margin-left:7px}
+.ch{display:grid;grid-template-columns:1fr 1fr 1.18fr;gap:10px}.ch div{background:#fff;border-radius:16px;padding:10px 14px;min-height:62px;font-weight:600;line-height:1.3}.ch div span{display:block;font-weight:400;font-size:15px;margin-top:3px}.ch .g{grid-row:1/4;grid-column:3}.ch .d{grid-column:1/3}.ch .t{grid-column:1/4}
+.pi{margin-top:14px;padding:0 15mm;font-size:11.5px;line-height:1.5;display:flex;justify-content:space-between;gap:30px;color:#555}.pi p:last-child{text-align:right;white-space:nowrap}
+.imp{position:sticky;top:0;z-index:5;display:flex;justify-content:center;padding:12px;background:#1A1A1A}.imp button{font:800 17px "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.03em;padding:14px 22px;border-radius:18px;border:0;background:#F8F5F2;color:#1A1A1A;cursor:pointer}
+@page{size:A4;margin:0}@media print{body{background:#fff}.imp{display:none}.a4{margin:0;height:297mm}}
+@media screen and (max-width:820px){.a4{width:auto;min-height:0;margin:0;padding-bottom:26px}.a4{grid-template-columns:minmax(0,1fr)}.a4 .tp,.a4 .dt,.a4 .bas,.a4 .pi{padding-left:20px;padding-right:20px}.a4 .tp{padding-top:24px}.sg h2 i{display:block;margin:2px 0 0}.hd{grid-template-columns:1fr auto;gap:22px 20px}.hd svg{grid-column:1/3}.dt section{grid-template-columns:1fr;gap:4px}.dt .m{text-align:left}.tl{font-size:calc(var(--t)*(100vw - 40px)/684)}.ch{grid-template-columns:1fr}.co{columns:1;font-size:14px}.dt section:has(.co){grid-template-columns:1fr}.ch div,.ch .g,.ch .d,.ch .t{grid-column:1;grid-row:auto}.ch .g{min-height:130px}.pi{display:block}.pi p:last-child{text-align:left;margin-top:10px;white-space:normal}}`;
+// taille de la phrase : la plus longue ligne tient dans la largeur, sans dépasser 80 px (largeurs moyennes des deux polices)
+var taillePhrase = (e, t) =>
+    Math.floor(Math.min((t ? [62, 62, 62, 62, 50, 42] : [80, 80, 80, 80, 62, 50])[e.length] ?? 38, ...e.map((e) => 672 / e.split(`*`).reduce((e, t, n) => e + t.length * (n % 2 ? 0.44 : 0.39) + (t.match(/[mwMW€]/g)?.length ?? 0) * 0.32, 0))));
+// un nom long se coupe au plus près de son milieu
+var nomEnLignes = (e) => {
+    if (e.length < 24) return [`*${e}*`];
+    let t = [...e.matchAll(/ (?=(?:du|de|des|d’|d'|la|le|les|et|en|sur)\b)|(?<=\s\S{4,}) /gi)].map((e) => e.index).sort((t, n) => Math.abs(t - e.length / 2) - Math.abs(n - e.length / 2))[0];
+    return t ? [`*${e.slice(0, t)}*`, `*${e.slice(t + 1)}*`] : [`*${e}*`];
+  };
+var lignePhrase = (e) => `<span>${e.replace(/\u202f/g, `\u00a0`).split(`*`).map((e, t) => (t % 2 ? `<b>${echapperHtml(e)}</b>` : echapperHtml(e))).join(``)}</span>`;
+var htmlDocument = (e) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e.type} ${e.numero}, ${echapperHtml(e.nom)}</title><style>${CSS_DOCUMENT()}</style></head><body>
 <div class="imp"><button type="button">Imprimer ou enregistrer en PDF</button></div>
-<div class="page">
-<header class="haut">
-<svg class="ll" viewBox="520 40 840 680" aria-hidden="true"><g fill="none" stroke="#D3C5FF" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"><path d="M560 655C590 540 672 260 732 144C762 74 854 59 860 120C866 234 800 400 660 570C630 620 640 668 710 664C750 662 763 640 788 600"/><path d="M788 600C818 540 900 260 960 144C990 74 1082 59 1088 120C1094 234 1028 400 888 570C858 620 868 668 938 664C1038 660 1088 615 1188 612C1258 610 1288 600 1318 575"/></g></svg>
-<div class="ligne1">${LOGO_SVG}<div class="ref">N° ${e.numero}<br>${dateLongue(e.date)}</div></div>
-<h1>Bon de <i>commande</i></h1>
-<p class="objet">${echapperHtml(e.objet)}</p>
-</header>
-<div class="corps">
-<div class="parties">
-<div class="bloc"><span class="k">Acheteur</span><b>${echapperHtml(t.nom)}</b>${t.siret ? `<small>SIRET ${echapperHtml(t.siret)}</small>` : ``}${t.codeService ? `<small>Code service Chorus Pro : ${echapperHtml(t.codeService)}</small>` : ``}${n ? `<small>Suivi par ${echapperHtml(n.nom)}${n.fonction ? `, ${echapperHtml(n.fonction)}` : ``}<br>${echapperHtml(n.email)}</small>` : ``}</div>
-<div class="bloc"><span class="k">Fournisseur</span><b>${EMETTEUR.nom}</b><small>${EMETTEUR.responsable}<br>SIRET ${EMETTEUR.siret}<br>${EMETTEUR.email} · ${EMETTEUR.telephone}</small></div>
-</div>
-<table><thead><tr><th>Désignation</th><th class="n">Qté</th><th class="n">Prix unitaire</th><th class="n">Total</th></tr></thead><tbody>${i}</tbody></table>
-<div class="total"><span>Total · ${EMETTEUR.tva} : net à payer</span><b>${euros(r)}</b></div>
-<div class="mod"><h2>Modalités</h2><ul>${e.modalites.map((e) => `<li>${echapperHtml(e)}</li>`).join(``)}</ul></div>
-<div class="champs">
-<div class="champ"><span class="k">N° d’engagement</span></div>
-<div class="champ"><span class="k">Code service Chorus Pro</span>${t.codeService ? `<div>${echapperHtml(t.codeService)}</div>` : ``}</div>
-<div class="champ sig"><span class="k">Bon pour accord : nom, qualité, date, signature et cachet</span></div>
-</div>
-</div>
-<footer class="pied">Référence à conserver : ${e.reference}. Une fois signé, déposez ce bon dans votre espace Fill (Accueil ou Unités), ou indiquez-y simplement le numéro d’engagement. Fill, service de communication externalisée de ${EMETTEUR.nom.replace(` (Fill)`, ``)} · ${EMETTEUR.site}</footer>
-</div></body></html>`;
+<div class="a4${e.dense ? ` dn` : ``}"><div class="tp"><header class="hd">${LOGO_SVG}<p><b>${e.type}</b>${e.numero}</p><p><b>${dateLongue(e.date).replace(/ \d{4}$/, ``)}</b>${e.date.slice(0, 4)}</p></header>
+<div class="tl" style="--t:${taillePhrase(e.phrase, e.dense)}"><h1 class="ph">${e.phrase.map(lignePhrase).join(``)}</h1></div></div>
+<div class="dt">${e.rangees.map(([e, t, n]) => `<section><h2>${e}</h2><p>${t}</p>${n ? `<p class="m">${n}</p>` : ``}</section>`).join(``)}</div>
+<div class="bas">${e.bas ?? ``}</div>
+<footer class="pi"><p>${e.pied}</p><p>${EMETTEUR.tva}<br>${EMETTEUR.site}</p></footer></div></body></html>`;
+var rangeeClient = (e, t) => [
+    `Client`,
+    `<b>${echapperHtml(e.nom)}</b>${e.siret ? `<br>SIRET ${siretLisible(e.siret)}` : ``}`,
+    t ? `${echapperHtml(t.nom)}<br>${echapperHtml(t.email)}` : ``,
+  ];
+var rangeeFournisseur = (e) => [
+    `Fournisseur`,
+    `<b>Fill, par Studio ES</b> (Ewen Soupault, EI)${e?.adresse ? `<br>${echapperHtml(e.adresse)}` : ``}<br>SIRET ${EMETTEUR.siret}`,
+    `${EMETTEUR.telephone}<br>${EMETTEUR.email}`,
+  ];
+var lignesDocument = (e, t) =>
+    e.map((e, n) => [
+      n ? `` : t,
+      `<b>${echapperHtml(e.libelle)}</b>${e.detail ? `<br>${echapperHtml(maj1Doc(e.detail))}` : ``}`,
+      `<b class="to">${euros(e.quantite * e.unitaire)}</b>${e.quantite > 1 ? `<br>${e.quantite} × ${euros(e.unitaire)}` : ``}`,
+    ]);
+var blocConditions = (e) => (e.length > 2 ? `<span class="co">${e.map((e) => `<span>${echapperHtml(e)}</span>`).join(``)}</span>` : e.map(echapperHtml).join(`<br>`));
+var maj1Doc = (e) => e.replace(/^./, (e) => e.toUpperCase());
+var blocSignature = (e) =>
+    `<section class="sg"><h2>Bon pour accord <i>à compléter et à signer</i></h2><div class="ch"><div>Nom et fonction</div><div>Date</div><div class="d">N° d’engagement</div><div class="d">Code service Chorus Pro${e.codeService ? `<span>${echapperHtml(e.codeService)}</span>` : ``}</div><div class="g">Signature et cachet</div></div></section>`;
+var phraseOffre = (e, t) => {
+    let n = totalBon(e),
+      r = !e.commande;
+    return r ? [`*${e.unites} unités* par mois`, `pour *${euros(e.prix)}*`] : [`*${t ?? e.lignes[0].quantite} unité${e.lignes[0].quantite > 1 ? `s` : ``}*`, `pour *${euros(n)}*`];
+  };
+var htmlBon = (e, t, n) => {
+    let r = nomCourt(t.nom),
+      i = phraseOffre(e);
+    return htmlDocument({
+      dense: e.modalites.length > 2,
+      type: `Bon de commande`,
+      numero: e.numero,
+      date: e.date,
+      nom: t.nom,
+      phrase: [...(r.length > 13 ? [...nomEnLignes(r), `commande`] : [`*${r}* commande`]), e.commande ? `${i[0]} à Fill` : i[0], i[1]],
+      rangees: [...lignesDocument(e.lignes, `Commande`), rangeeClient(t, n), rangeeFournisseur(), [e.modalites.length > 1 ? `Conditions` : `Règlement`, blocConditions(e.modalites)]],
+      bas: blocSignature(t),
+      pied: `À renvoyer signé depuis votre espace, rubrique Unités, ou par mail à ${EMETTEUR.email}.<br>Le numéro d’engagement suffit si vous n’envoyez pas le bon. `,
+    });
+  };
+// le devis reprend la commande préparée : même contenu, sans engagement, valable un mois
+var htmlDevis = (e, t, n) => {
+    let a = (e) => e.replace(/de ce bon( signé)?/g, `du devis signé`);
+    e = { ...e, lignes: e.lignes.map((e) => ({ ...e, detail: e.detail && a(e.detail) })), modalites: e.modalites.map(a) };
+    let r = nomCourt(t.nom),
+      i = phraseOffre(e);
+    return htmlDocument({
+      dense: e.modalites.length > 1,
+      type: `Devis`,
+      numero: e.numero.replace(/^BC/, `DE`),
+      date: e.date,
+      nom: t.nom,
+      phrase: [...(r.length > 9 ? [`*Fill* propose à`, ...nomEnLignes(r)] : [`*Fill* propose à *${r}*`]), i[0], i[1]],
+      rangees: [...lignesDocument(e.lignes, `Proposition`), rangeeClient(t, n), rangeeFournisseur(), [`Conditions`, blocConditions([...e.modalites, `Devis valable jusqu’au ${dateLongue(ajouterJours(e.date, 30))}.`])]],
+      bas: blocSignature(t),
+      pied: `Pour accepter : renvoyez ce devis signé ou votre propre bon de commande à ${EMETTEUR.email}.`,
+    });
+  };
+// facture d'une collectivité, ou récapitulatif d'une entreprise (sa facture est émise séparément).
+// c : coordonnées de règlement { titulaire, adresse, iban, bic }, gardées dans la base, jamais dans le code
+var htmlFacture = (e, t, n, c) => {
+    let r = nomCourt(t.nom),
+      i = t.type === `collectivite`,
+      a = e.date.slice(0, 10),
+      o = ajouterJours(a, 30),
+      s = bornesPeriode(t.id, e.periode),
+      l = e.lignes.map((e) => ({ libelle: e.libelle, detail: /^Abonnement/.test(e.libelle) ? `du ${jourMois(s.debut)} au ${jourMois(s.fin)} ${s.fin.slice(0, 4)}` : ``, quantite: e.quantite, unitaire: Math.round((e.total / (e.quantite || 1)) * 100) / 100 })),
+      u = maj1Doc(libelleMois(e.periode)).replace(/ \d{4}$/, ``);
+    return htmlDocument({
+      dense: l.length > 1,
+      type: i ? `Facture` : `Récapitulatif`,
+      numero: e.id,
+      date: a,
+      nom: t.nom,
+      phrase: i ? [...(r.length > 15 ? [...nomEnLignes(r), `règle *${euros(e.totalHT)}*`] : [`*${r}* règle`, `*${euros(e.totalHT)}* à Fill`]), `avant le *${jourMois(o)}*`] : [`*${u}* avec Fill`, `*${euros(e.totalHT)}* pour`, ...nomEnLignes(r)],
+      rangees: [
+        ...lignesDocument(l, i ? `Facturé` : `Période`),
+        ...(l.length > 1 ? [[`Total`, i ? `À régler avant le ${dateLongue(o)}` : `Sur la période`, `<b class="to">${euros(e.totalHT)}</b>`]] : []),
+        [`Client`, `<b>${echapperHtml(t.nom)}</b>${t.siret ? `<br>SIRET ${siretLisible(t.siret)}` : ``}`, [t.numeroEngagement && `Engagement ${echapperHtml(t.numeroEngagement)}`, t.codeService && `Code service ${echapperHtml(t.codeService)}`].filter(Boolean).join(`<br>`)],
+        rangeeFournisseur(c),
+        i
+          ? [`Règlement`, `Par virement, à 30 jours. En cas de retard : intérêts moratoires du code de la commande publique et indemnité forfaitaire de 40 € pour frais de recouvrement.`, `Déposée sur<br>Chorus Pro`]
+          : [`Règlement`, `Récapitulatif sans valeur de facture : votre facture vous est envoyée séparément, avec le RIB.`],
+      ],
+      bas: i && c?.iban ? `<section class="sg"><h2>Pour régler <i>par virement</i></h2><div class="ch"><div class="d">Titulaire<span>${echapperHtml(c.titulaire ?? ``)}</span></div><div>Référence à rappeler<span>${e.id}</span></div><div class="d">IBAN<span>${echapperHtml(c.iban)}</span></div><div>BIC<span>${echapperHtml(c.bic ?? ``)}</span></div></div></section>` : ``,
+      pied: `Une question sur cette facture : ${EMETTEUR.email}`.replace(`cette facture`, i ? `cette facture` : `ce récapitulatif`),
+    });
   };
 var ouvrirHtml = (e) => {
     let t = URL.createObjectURL(

@@ -3,7 +3,7 @@
 
 // La démonstration enregistrée ne vaut que pour la journée : le lendemain, elle repart des
 // données de démonstration, datées par rapport au jour de la visite.
-var CLE_DEMO = `fill-espace-demo-k2612`;
+var CLE_DEMO = `fill-espace-demo-k2612b`;
 var etatVide = () => ({
     organisations: [],
     utilisateurs: [],
