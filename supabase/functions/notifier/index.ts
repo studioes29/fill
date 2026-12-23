@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
     const suppleants = equipeClient.filter((p) => p.role !== "referent" && suppleantActif(p, new Date().toISOString().slice(0, 10)));
     const lienDemande = `${SITE}/#demande-${d.id}`;
     const lignes = (await admin.from("demande_ligne").select("prestation").eq("demande_id", d.id)).data ?? [];
-    const iss = issue(lignes);
+    const iss = issue(lignes, (await admin.from("acces_compte").select("canal, statut").eq("organisation_id", d.organisation_id)).data ?? []);
     const quand = d.heure ? ` à ${String(d.heure).replace(":", " h ")}` : "";
     const nom = `« ${echap(d.titre)} »`;
     const destClient = (qui) => [...new Map(qui.filter(Boolean).map((p) => [p.email, { email: p.email, name: p.nom }])).values()];
@@ -136,7 +136,7 @@ Deno.serve(async (req) => {
       if (parClient) {
         const qui = equipeClient.find((p) => p.id === h.par);
         const quoi = {
-          validee: iss === "fichiers" ? "a validé la version proposée : les fichiers finaux sont à remettre" : iss === "publication" ? `a validé la version proposée : elle est à publier${d.parution ? ` le ${jour(d.parution)}` : ""}${quand}` : `a validé la version proposée : à publier${d.parution ? ` le ${jour(d.parution)}` : ""}${quand}, fichiers à remettre`,
+          validee: iss === "pret" ? "a validé la version proposée : il publie lui-même, visuels et textes sont dans son espace" : iss === "fichiers" ? "a validé la version proposée : les fichiers finaux sont à remettre" : iss === "publication" ? `a validé la version proposée : elle est à publier${d.parution ? ` le ${jour(d.parution)}` : ""}${quand}` : `a validé la version proposée : à publier${d.parution ? ` le ${jour(d.parution)}` : ""}${quand}, fichiers à remettre`,
           correction: "demande des corrections sur la version proposée",
           confirmee: "a donné son accord : la demande peut être lancée",
           annulee: "a annulé la demande",
@@ -148,7 +148,8 @@ Deno.serve(async (req) => {
         // confirmation à la personne qui vient de répondre (mail d'étape : il respecte sa préférence)
         if (qui.mails_etapes !== false && (d.statut === "validee" || d.statut === "correction")) {
           const date = d.parution ? ` le ${jour(d.parution)}${quand}` : "";
-          const suite = iss === "fichiers" ? "On prépare les fichiers finaux : ils seront à télécharger dans la demande."
+          const suite = iss === "pret" ? "Vos visuels et vos textes sont dans la demande, prêts à publier quand vous voulez."
+            : iss === "fichiers" ? "On prépare les fichiers finaux : ils seront à télécharger dans la demande."
             : iss === "publication" ? `On publie sur vos comptes${date}.`
             : `On publie sur vos comptes${date}, et on prépare les fichiers des supports imprimés.`;
           mails.push({ a: destClient([qui]), sujet: d.statut === "validee" ? `Version validée : ${d.titre}` : `Corrections transmises : ${d.titre}`, ...mailReponse({ valide: d.statut === "validee", titre: nom, suite, lien: lienDemande }) });
@@ -166,7 +167,7 @@ Deno.serve(async (req) => {
           a_valider: { sujet: `À relire : ${d.titre}`, qui: [auteur, referent, ...suppleants] },
           attente_client: { sujet: `Un élément est attendu : ${d.titre}`, qui: [auteur, referent, ...suppleants] },
           accord_requis: { sujet: `Votre accord est demandé : ${d.titre}`, qui: [referent, ...suppleants] },
-          livree: { sujet: iss === "fichiers" ? `Fichiers livrés : ${d.titre}` : `C’est publié : ${d.titre}`, qui: [auteur, referent], etape: true },
+          livree: { sujet: iss === "pret" ? `Prêt à publier : ${d.titre}` : iss === "fichiers" ? `Fichiers livrés : ${d.titre}` : `C’est publié : ${d.titre}`, qui: [auteur, referent], etape: true },
           annulee: { sujet: `Demande annulée : ${d.titre}`, qui: [auteur], etape: true }
         };
         const corps = (direct) => mailEtape({ statut: d.statut, titre: nom, unites: d.unites, livraison: d.livraison ? jour(d.livraison) : "", iss, apres: transfert ? [phraseConfirmee(transfert)] : void 0, lien: lienDemande, direct, jours: DUREE_JOURS });

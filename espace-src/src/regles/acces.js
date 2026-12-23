@@ -65,6 +65,10 @@ var STATUTS_ACCES = {
       nom: `Fonctionne`,
       ton: `p-bon`,
     },
+    client: {
+      nom: `Le client publie`,
+      ton: `p-blanc`,
+    },
     sans_objet: {
       nom: `Pas ce canal`,
       ton: `p-blanc`,
@@ -85,7 +89,7 @@ var accesCanal = (e, t) =>
     };
 var etatAcces = (e) => {
     let t = CANAUX.map((t) => accesCanal(e, t.id)),
-      n = t.filter((e) => e.statut !== `sans_objet`);
+      n = t.filter((e) => e.statut !== `sans_objet` && e.statut !== `client`);
     return {
       tous: t,
       aDonner: n.filter((e) => e.statut === `a_donner`).length,

@@ -15,8 +15,14 @@ export const T = {
 };
 export const PUBLIEES = ["post", "story", "videoligne", "actu", "agenda", "majpage", "page", "formulaire", "bandeau", "news", "newsint", "presse", "invitpresse", "annonce", "video"];
 export const SANS_LIVRABLE = ["point", "moder", "impression", "prestataire"];
-export const issue = (lignes) => {
-  const pub = lignes.some((l) => PUBLIEES.includes(l.prestation));
+// Fill publie seulement sur les comptes ouverts ; sinon le client reçoit ses contenus prêts à publier
+const RESEAUX = ["facebook", "instagram", "linkedin"], SITE_ = ["site"];
+const CANAUX = { post: RESEAUX, story: RESEAUX, videoligne: RESEAUX, video: RESEAUX, actu: SITE_, agenda: SITE_, majpage: SITE_, page: SITE_, formulaire: SITE_, bandeau: SITE_, news: ["newsletter"] };
+export const parFill = (prestation, acces) => !acces || !CANAUX[prestation] || CANAUX[prestation].some((c) => acces.some((a) => a.canal === c && (a.statut === "donne" || a.statut === "verifie")));
+export const issue = (lignes, acces = null) => {
+  const L = lignes.filter((l) => PUBLIEES.includes(l.prestation));
+  if (L.length && !L.some((l) => parFill(l.prestation, acces))) return "pret";
+  const pub = L.length > 0;
   const fic = lignes.some((l) => !PUBLIEES.includes(l.prestation) && !SANS_LIVRABLE.includes(l.prestation));
   return pub && fic ? "mixte" : pub ? "publication" : "fichiers";
 };

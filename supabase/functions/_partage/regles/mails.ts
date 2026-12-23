@@ -24,9 +24,9 @@ export const mailBienvenue = ({ prenom, organisation, collectivite, transfert, s
     "Trois gestes pour bien démarrer :",
   ],
   etapes: [
-    { titre: "Donnez l’accès à vos canaux", texte: "Site, réseaux sociaux, lettre d’information : menu Comptes de votre espace. Vous invitez Fill avec des droits limités, sans communiquer de mot de passe, et vous les retirez quand vous voulez." },
+    { titre: "Écrivez votre première demande", texte: (transfert ? "Dans votre espace, ou par mail à l’adresse ci-dessous. " : "Dans votre espace, en trois lignes. ") + (collectivite ? "Elle est gardée, et lancée dès votre bon de commande reçu." : "Elle est gardée, et lancée dès le premier règlement.") },
     { titre: "Envoyez votre logo et votre charte", texte: "En réponse à ce message. Vous ne les avez pas sous la main ? On les reprend depuis votre site." },
-    { titre: "Déposez votre première demande", texte: transfert ? "Au choix : le formulaire de votre espace, ou un mail à l’adresse ci-dessous." : "Depuis votre espace, en quelques minutes." },
+    { titre: "Dites-nous qui publie", texte: "Vous, avec des visuels et des textes prêts à poster. Ou Fill, si vous nous ouvrez vos comptes : droits limités, aucun mot de passe à communiquer. Vous choisissez quand vous voulez, vos demandes avancent sans attendre." },
   ],
   encart: transfert ? { titre: "Votre adresse pour les demandes", texte: `<a href="mailto:${transfert}" style="color:#F8F5F2;text-decoration:none">${transfert}</a>` } : null,
   bouton: { libelle: "Ouvrir mon espace", lien: `${site}/` },
@@ -60,14 +60,16 @@ export const mailReponse = ({ valide, titre, suite, lien }) => valide
   ? { titre: "C’est validé", suite: titre, texte: [`Merci pour votre retour. ${suite}`], bouton: { libelle: "Suivre la demande", lien } }
   : { titre: "C’est noté", suite: titre, texte: ["Merci pour vos remarques. On reprend la version et on vous en remet une nouvelle à relire."], bouton: { libelle: "Suivre la demande", lien } };
 
-// les étapes d'une demande ; iss : « fichiers », « publication » ou « mixte »
+// les étapes d'une demande ; iss : « fichiers », « publication », « mixte » ou « pret » (le client publie lui-même)
 export const mailEtape = ({ statut, titre, unites, livraison, iss, apres, lien, direct, jours }) => ({
   confirmee: { titre: "C’est confirmé", suite: titre, texte: [`Votre demande est dans le calendrier : ${u(unites)}${livraison ? `, livraison prévue le ${livraison}` : ""}.`, "On vous écrit dès qu’il y a quelque chose à relire."], bouton: { libelle: "Suivre la demande", lien }, apres },
   a_valider: { titre: "À vous de voir", suite: titre, texte: [direct ? "Votre version est prête, et elle s’ouvre sans vous connecter. « D’accord » si tout vous va, « À corriger » sinon : écrivez ce qui doit changer, comme cela vous vient." : "Votre version est prête dans votre espace. Validez-la, ou notez vos corrections au bon endroit."], bouton: { libelle: "Relire la version", lien: direct || lien },
     apres: ["Deux allers-retours sont compris.", ...(direct ? [`Un élu, un associé ou un collègue doit relire aussi ? Vous pouvez l’inviter depuis la même page, sans lui créer de compte. Votre lien est personnel et reste valable ${jours} jours.`] : [])] },
   attente_client: { titre: "Il nous manque un élément", suite: titre, texte: ["On avance sur votre demande, et il nous manque une chose pour continuer. Le détail est dans les échanges de la demande.", "On reprend dès votre réponse."], bouton: { libelle: "Répondre", lien } },
   accord_requis: { titre: "Votre accord, et c’est lancé", suite: titre, texte: ["Cette demande dépasse ce qui était prévu, en unités ou au regard du plafond du contributeur. On préfère vous demander avant de commencer."], bouton: { libelle: "Donner mon accord", lien } },
-  livree: iss === "fichiers"
+  livree: iss === "pret"
+    ? { titre: "À vous de publier", suite: titre, texte: ["Merci pour vos retours en chemin. Visuels aux bons formats et textes à copier : tout est dans la demande, prêt à publier.", "Vous préférez qu’on s’en charge la prochaine fois ? Ouvrez-nous vos comptes depuis votre espace, rubrique Compte, sans communiquer de mot de passe."], bouton: { libelle: "Récupérer mes contenus", lien } }
+    : iss === "fichiers"
     ? { titre: "Vos fichiers sont prêts", suite: titre, texte: ["Merci pour vos retours en chemin. Les fichiers finaux sont dans la demande, prêts à imprimer ou à diffuser."], bouton: { libelle: "Récupérer les fichiers", lien }, apres: ["Il vous manque un format ? Répondez à ce message."] }
     : { titre: "C’est en ligne", suite: titre, texte: [iss === "mixte" ? "Votre publication est sur vos comptes, et les fichiers des supports imprimés sont à télécharger dans la demande." : "Votre publication est sur vos comptes. Vous pouvez la partager à votre tour.", "Les liens et les fichiers restent rangés dans la demande."], bouton: { libelle: "Voir la demande", lien } },
   annulee: { titre: "C’est annulé", suite: titre, texte: ["Votre demande est annulée et les unités réservées sont revenues sur votre compte. Le motif est dans les échanges de la demande."], bouton: { libelle: "Voir la demande", lien } },

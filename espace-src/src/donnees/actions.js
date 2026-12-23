@@ -636,7 +636,9 @@ var declarerAcces = async (e, t, n) => {
             canal: e,
           }),
         await recharger())
-      : (majAcces(r.organisationId, e, t, n),
+      : (e === `tous`
+          ? CANAUX.forEach((e) => accesCanal(organisation(r.organisationId).acces, e.id).statut === `a_donner` && majAcces(r.organisationId, e.id, t, n))
+          : majAcces(r.organisationId, e, t, n),
         t === `donne` &&
           journaliser(`${organisation(r.organisationId).nom} a donné l’accès : ${nomCanal(e)}`, {
             organisationId: r.organisationId,
@@ -857,7 +859,7 @@ var notifications = () => {
                       }
                     : e.statut === `livree`
                       ? {
-                          texte: LIBELLES_REMISE[modeRemise(n.lignes)].fait,
+                          texte: LIBELLES_REMISE[modeRemise(n.lignes, organisation(n.organisationId)?.acces)].fait,
                           ton: `bon`,
                         }
                       : null;
