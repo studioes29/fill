@@ -76,6 +76,19 @@ var corrections = (() => {
     if (!I.some((a) => message.points.some((q) => q.apercu === a.nom))) return;
     li.append(bouton(`lien petit revoir`, `Voir sur l’image`, () => { const g = Reperes({ images: I, points: message.points.map((q) => ({ ...q })), lecture: true }); g.ouvrir(Math.max(0, I.findIndex((a) => a.nom === message.points[0].apercu)), null); }));
   };
+  // une nouvelle version après une correction : ce qui a été demandé, avant et après
+  const suivi = (apres, demande, version, statut) => {
+    const V = demande?.versions ?? [], k = V.findIndex((v) => v.id === version?.id), avant = V[k - 1];
+    const P = statut === `a_valider` && avant ? (demande.messages ?? []).filter((m) => m.points?.length && m.date >= avant.date && m.date <= version.date).flatMap((m) => m.points) : [];
+    const hote = apres.parentNode, cleS = P.length ? version.id : ``;
+    let z = hote?.querySelector(`.avap`);
+    if ((z?._pour ?? ``) === cleS) return;
+    z?.remove();
+    const l = P.length && Reperes.comparer({ points: P, avant: images(avant), apres: images(version) });
+    if (!l) return;
+    z = el(`section`, `avap`, el(`h3`, `t3`, P.length > 1 ? `Vos corrections, avant et après` : `Votre correction, avant et après`), l);
+    z._pour = cleS; apres.before(z);
+  };
   // une fois validée : tous les fichiers, à télécharger
   const remise = (apres, version, statut) => {
     const D = [`validee`, `livree`].includes(statut) ? (version?.fichiers ?? []).flatMap((f) => f.docs ?? []) : [], cleD = D.map((d) => d.chemin).join();
@@ -91,7 +104,7 @@ var corrections = (() => {
   };
   return {
     nomDe: (version, nom) => version?.fichiers?.find((f) => f.nom === nom)?.libelle ?? nom,
-    bloc, liseuse, revoir, remise, nombre,
+    bloc, liseuse, revoir, suivi, remise, nombre,
     textes: (version) => ({ ...de(version).textes }),
     noter: (version, t) => { const m = de(version); m.textes = { ...t }; m.sauver(); },
     ecouter: (version, f) => { const m = de(version); m.ecoutes.add(f); f(); return () => m.ecoutes.delete(f); },

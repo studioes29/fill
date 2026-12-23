@@ -685,6 +685,7 @@ function Fiche(e, t) {
             A(h),
             wn(() => {
               let e = laVersion(), t = laDemande()?.statut;
+              corrections.suivi(h, laDemande(), e, t);
               corrections.remise(h, e, t);
             }));
           var g = R(h, 2),
