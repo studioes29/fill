@@ -146,6 +146,24 @@ export const mailInvite = ({ invitant, organisation, role, plafond, rouvert, lie
   apres: ["Ce lien est personnel et ne sert qu’une fois. S’il a expiré, demandez-en un autre depuis « Mot de passe oublié » sur la page de connexion.", "Vous n’attendiez pas ce message ? Ignorez-le : sans mot de passe, aucun accès n’est ouvert."],
 });
 
+// ---------- inscription et mot de passe (fonction acces) ----------
+export const mailConfirmer = ({ structure, lien }) => ({
+  sujet: "Confirmez votre adresse pour ouvrir votre espace Fill",
+  titre: "Plus qu’un geste", suite: "votre espace vous attend",
+  aperçu: "Confirmez votre adresse et votre espace s’ouvre.",
+  texte: [`L’espace ${de(structure)} est prêt. Confirmez votre adresse : il s’ouvre aussitôt, avec les informations que vous avez données.`],
+  bouton: { libelle: "Confirmer mon adresse", lien },
+  apres: ["Ce lien est personnel et ne sert qu’une fois. S’il a expiré, inscrivez-vous de nouveau avec la même adresse : un autre lien part tout de suite.", "Vous n’avez rien demandé ? Ignorez ce message, aucun espace n’est ouvert."],
+});
+export const mailMotDePasse = ({ lien }) => ({
+  sujet: "Choisissez un nouveau mot de passe",
+  titre: "Un nouveau", suite: "mot de passe",
+  aperçu: "Le lien pour choisir un nouveau mot de passe.",
+  texte: ["Ça arrive à tout le monde. Choisissez un nouveau mot de passe, et vous retrouvez votre espace là où vous l’avez laissé."],
+  bouton: { libelle: "Choisir mon mot de passe", lien },
+  apres: ["Ce lien est personnel et ne sert qu’une fois. S’il a expiré, demandez-en un autre depuis « Mot de passe oublié » sur la page de connexion.", "Vous n’avez rien demandé ? Ignorez ce message : votre mot de passe actuel reste le bon."],
+});
+
 // ---------- lancement, aux adresses professionnelles (fonction parcours, vagues) ----------
 const SITE_FILL = "https://fill.studioes.fr", IMG = `${SITE_FILL}/assets/mail`;
 export const mailLancement = () => ({
