@@ -219,7 +219,7 @@ var htmlFacture = (e, t, n, c) => {
           ? [`Règlement`, `Par virement, à 30 jours. En cas de retard : intérêts moratoires du code de la commande publique et indemnité forfaitaire de 40 € pour frais de recouvrement.`, `Déposée sur<br>Chorus Pro`]
           : [`Règlement`, `Récapitulatif sans valeur de facture : votre facture vous est envoyée séparément, avec le RIB.`],
       ],
-      bas: i && c?.iban ? `<section class="sg"><h2>Pour régler <i>par virement</i></h2><div class="ch"><div class="d">Titulaire<span>${echapperHtml(c.titulaire ?? ``)}</span></div><div>Référence à rappeler<span>${e.id}</span></div><div class="d">IBAN<span>${echapperHtml(c.iban)}</span></div><div>BIC<span>${echapperHtml(c.bic ?? ``)}</span></div></div></section>` : ``,
+      bas: i && c?.iban ? `<section class="sg"><h2>Pour régler <i>par virement</i></h2><div class="ch"><div class="d">Titulaire<span>${echapperHtml(c.titulaire ?? ``)}</span></div><div>Référence à rappeler<span>${e.id}</span></div><div class="d">IBAN<span>${echapperHtml(ibanLisible(c.iban))}</span></div><div>BIC<span>${echapperHtml(c.bic ?? ``)}</span></div></div></section>` : ``,
       pied: `Une question sur cette facture : ${EMETTEUR.email}`.replace(`cette facture`, i ? `cette facture` : `ce récapitulatif`),
     });
   };

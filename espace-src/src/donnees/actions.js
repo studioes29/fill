@@ -966,6 +966,9 @@ var confierValidation = async (e, t, n) => {
 var reglerMailsEtapes = async (e) => {
     (MODE_REEL && (await api.mailsEtapes(e)), (moi().mailsEtapes = e), sauver());
   };
+var enregistrerCoordonnees = async (e) => {
+    (MODE_REEL && (await api.coordonnees(e)), (etat.d.coordonnees = e), sauver());
+  };
 var poserUneQuestion = async (e) => {
     let t = moi();
     if (MODE_REEL) return (await api.question(t.organisationId, t.id, e), api.alerter(t.organisationId, `question`), recharger());
