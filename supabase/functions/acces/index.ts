@@ -1,15 +1,16 @@
-// Les deux mails d'accès à l'Espace Fill : confirmer son adresse à l'inscription, choisir un nouveau mot de passe.
+// Les trois mails d'accès à l'Espace Fill : confirmer son adresse, choisir un nouveau mot de passe, entrer sans mot de passe.
 // Supabase crée le lien (generateLink), le mail part de contact@studioes.fr au gabarit commun. Le lien ouvre l'Espace
 // avec ?token_hash=…&type=…, vérifié par verifierLienEmail (espace-src/src/donnees/supabase.js), comme les modèles d'origine.
 // Publique, donc limitée : une demande par minute et cinq par heure pour une adresse, dix par heure pour une connexion.
 // POST {action:"inscription", email, mdp, ouverture}   crée le compte à confirmer
+// POST {action:"lien", email}                          même lien que « oublie », la page ouvre l'Espace sans rien demander de plus
 // POST {action:"oublie", email}                        répond toujours oui : ne dit pas si l'adresse a un compte
 // Réponse 5xx : l'Espace repasse par l'envoi de Supabase, personne n'est bloqué.
 import { CLE_SECRETE, cors, SITE } from "../_partage/cles.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { envoyerSmtp } from "../_partage/smtp.ts";
 import { gabarit, prenomDe } from "../_partage/courriel.ts";
-import { mailConfirmer, mailMotDePasse } from "../_partage/regles/mails.ts";
+import { mailConfirmer, mailLien, mailMotDePasse } from "../_partage/regles/mails.ts";
 
 const json = (corps, status = 200) => new Response(JSON.stringify(corps), { status, headers: { ...cors, "content-type": "application/json" } });
 const echap = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -27,18 +28,18 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ erreur: "méthode" }, 405);
   const c = await req.json().catch(() => ({}));
   const email = String(c.email ?? "").trim().toLowerCase(), action = c.action;
-  if (action !== "inscription" && action !== "oublie") return json({ erreur: "action inconnue" }, 400);
+  if (!["inscription", "oublie", "lien"].includes(action)) return json({ erreur: "action inconnue" }, 400);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) return json({ erreur: "invalid email" }, 400);
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "?";
   await sb.from("acces_essai").delete().lt("cree", depuis(864e5));
   if (await combien("email", email, 6e4) >= 1 || await combien("email", email, 36e5) >= 5 || await combien("ip", ip, 36e5) >= 10) return json({ erreur: "too many" }, 429);
   await sb.from("acces_essai").insert({ action, email, ip });
 
-  if (action === "oublie") {
+  if (action !== "inscription") {
     const { data, error } = await sb.auth.admin.generateLink({ type: "recovery", email });
     if (error) return /not found|not exist/i.test(error.message) || error.status === 404 ? json({ ok: true }) : json({ erreur: "envoi" }, 502);
     const { data: p } = await sb.from("profil").select("nom").eq("id", data.user.id).maybeSingle();
-    const parti = await envoyer(email, p?.nom ?? data.user.user_metadata?.ouverture?.nom, mailMotDePasse({ lien: echap(ouvrir(data.properties.hashed_token, "recovery")) }));
+    const parti = await envoyer(email, p?.nom ?? data.user.user_metadata?.ouverture?.nom, (action === "lien" ? mailLien : mailMotDePasse)({ lien: echap(ouvrir(data.properties.hashed_token, "recovery") + (action === "lien" ? "&entrer=1" : "")) }));
     return parti ? json({ ok: true }) : json({ erreur: "envoi" }, 502);
   }
 

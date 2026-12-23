@@ -1,5 +1,6 @@
 /* Écran d'ouverture de l'Espace Fill : une fois par session (onglet), sauf mouvement réduit ou ?sans-intro. Un appui ou une touche le passe. */
 (function () {
+  if (window.fillPorte) return;
   var h = document.documentElement;
   try { if (sessionStorage.getItem('fil.espace.intro') || matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]sans-intro/.test(location.search)) return; sessionStorage.setItem('fil.espace.intro', '1'); } catch (e) { return; }
   h.classList.add('intro');

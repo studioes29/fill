@@ -246,22 +246,9 @@ function App(e, t) {
         A(t),
         U(e, t));
     },
-    C = (e) => {
-      NouveauMotDePasse(e, {});
-    },
+    // personne n'est entré : les pages d'accès prennent le relais (espace/entrer/)
     w = (e) => {
-      var t = Br(),
-        n = I(t),
-        r = (e) => {
-          Ouverture(e, {});
-        },
-        i = (e) => {
-          Connexion(e, {});
-        };
-      (G(n, (e) => {
-        route.nom === `ouverture` || etat.sessionSansProfil ? e(r) : e(i, -1);
-      }),
-        U(e, t));
+      (versEntree(), S(e));
     },
     T = (e) => {
       var t = Mw(),
@@ -897,7 +884,7 @@ function App(e, t) {
         U(e, t));
     };
   G(x, (e) => {
-    etat.pret ? (etat.nouveauMdp && (B(n) || etat.sessionSansProfil) ? e(C, 1) : B(n) ? e(T, -1) : e(w, 2)) : e(S);
+    etat.pret ? (B(n) ? e(T, -1) : e(w, 2)) : e(S);
   });
   var ee = R(x, 2);
   (Toasts(ee, {}), Fete(R(ee, 2), {}), U(e, b), Je());

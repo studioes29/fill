@@ -52,7 +52,6 @@ var etat = en({
     toasts: [],
     pret: !MODE_REEL,
     sessionSansProfil: null,
-    nouveauMdp: !1,
     visite: !1,
     prerempli: null,
     fete: null,
@@ -100,25 +99,14 @@ var demarrer = async () => {
         : ((etat.moiId = null), (etat.sessionSansProfil = null));
     };
     try {
-      let { verifierLienEmail: t } = await Tp(
-          async () => {
-            let { verifierLienEmail: e } = await Promise.resolve().then(() => moduleSupabase);
-            return {
-              verifierLienEmail: e,
-            };
-          },
-          void 0,
-          import.meta.url,
-        ),
-        n = await t().catch((e) => (toast(e.message, `erreur`), null));
-      ((n === `recovery` || n === `invite`) && (etat.nouveauMdp = !0), await e(await sessionUtilisateur()));
+      await e(await sessionUtilisateur());
     } catch (e) {
       toast(e.message, `erreur`);
     } finally {
       etat.pret = !0;
     }
     surConnexion((t, n) => {
-      (n === `PASSWORD_RECOVERY` && (etat.nouveauMdp = !0), t !== etat.moiId && e(t));
+      t !== etat.moiId && e(t);
     });
   };
 var moi = () => etat.d.utilisateurs.find((e) => e.id === etat.moiId) ?? null;
@@ -252,3 +240,11 @@ function visiteSiPremiereConnexion() {
   let e = moi();
   etat.visite = !(!e || e.visiteVue || e.role === `admin` || e.role === `producteur`);
 }
+// Pages d'accès, avec l'écran demandé pour y revenir une fois entré. Une seule fois : pas d'aller-retour sans fin.
+var versEntree = () => {
+    if (versEntree.fait) return;
+    versEntree.fait = !0;
+    let e = location.hash.slice(1);
+    e === `nouvelle` && /^nouvelle\?/.test(window.fillHash ?? ``) && (e = window.fillHash);
+    location.replace(`entrer/` + (/^[a-z][\w-]*(\?[\w%=&.:,+-]*)?$/i.test(e) && ![`ouverture`, `accueil`].includes(e) ? `?vers=${encodeURIComponent(e)}` : ``));
+  };
