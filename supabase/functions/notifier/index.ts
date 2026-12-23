@@ -6,6 +6,7 @@ import { issue } from '../_partage/regles/cycle.ts';
 import { DUREE_JOURS, empreinte, lienPage, nouveauJeton } from '../_partage/regles/relecture.ts';
 import { adresseTransfert, phraseConfirmee } from '../_partage/regles/transfert.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
+const HORS_CHAMP = "https://claude.ai/artifact/EQsrQBTmm8EYhZo1zhFCDT";
 var echap = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 var extrait = (t, n = 280) => t.length > n ? t.slice(0, n - 1).trimEnd() + "…" : t;
 var recent = (iso, minutes) => Boolean(iso) && Date.now() - new Date(iso).getTime() < minutes * 6e4;
@@ -106,9 +107,10 @@ Deno.serve(async (req) => {
         texte: [
           `<b>${echap(o?.nom)}</b>, déposée par ${echap(auteur?.nom ?? "le client")} · ${d.unites} unité${d.unites > 1 ? "s" : ""}${d.urgente ? " · urgente" : ""}${d.parution ? ` · parution le ${jour(d.parution)}${quand}` : quand ? ` · publication${quand}` : ""}.`,
           `<i>${echap(extrait(d.brief ?? ""))}</i>`,
-          auto ? `Le pilote l’a confirmée${d.livraison ? `, livraison le ${jour(d.livraison)}` : ""} ; la première version se prépare, tu la valideras dans Hors-champ.` : "Elle attend votre confirmation (coût et date de livraison)."
+          auto ? `Le pilote l’a confirmée${d.livraison ? `, livraison le ${jour(d.livraison)}` : ""} ; ouvrez Hors-champ pour lancer la première version tout de suite, sinon elle part au prochain passage. Vous la validerez avant le client.` : "Elle attend votre confirmation (coût et date de livraison)."
         ],
-        bouton: { libelle: "Ouvrir la demande", lien: lienDemande }
+        // ouvrir Hors-champ lance aussitôt la préparation de la première version
+        bouton: auto ? { libelle: "Lancer la préparation", lien: HORS_CHAMP } : { libelle: "Ouvrir la demande", lien: lienDemande }
       });
       // accusé de réception pour l'auteur, quand la demande attend la confirmation de Fill ;
       // une demande arrivée par l'adresse de transfert a déjà reçu sa réponse (fonction reception)
@@ -148,7 +150,7 @@ Deno.serve(async (req) => {
             : `On publie sur vos comptes${date}, et on prépare les fichiers des supports imprimés.`;
           mails.push({ a: destClient([qui]), sujet: d.statut === "validee" ? `Version validée : ${d.titre}` : `Corrections transmises : ${d.titre}`, ...mailReponse({ valide: d.statut === "validee", titre: nom, suite, lien: lienDemande }) });
         }
-        mails.push({ a: [{ email: pourFill }], repondreA: { email: qui.email, name: qui.nom }, sujet: `${o?.nom} : ${d.titre}`, titre: `${echap(qui.nom)} ${texte}`, texte: [`${nom}, ${echap(o?.nom)}.`, h.detail ? `<i>${echap(extrait(h.detail, 400))}</i>` : ""].filter(Boolean), bouton: { libelle: "Ouvrir la demande", lien: lienDemande } });
+        mails.push({ a: [{ email: pourFill }], repondreA: { email: qui.email, name: qui.nom }, sujet: `${o?.nom} : ${d.titre}`, titre: `${echap(qui.nom)} ${texte}`, texte: [`${nom}, ${echap(o?.nom)}.`, h.detail ? `<i>${echap(extrait(h.detail, 400))}</i>` : ""].filter(Boolean), bouton: h.type !== "modification" && ["correction", "production", "confirmee"].includes(d.statut) ? { libelle: d.statut === "correction" ? "Lancer la reprise" : "Lancer la préparation", lien: HORS_CHAMP } : { libelle: "Ouvrir la demande", lien: lienDemande } });
       } else {
         // adresse de transfert de la structure, rappelée d'une ligne ; tant que la colonne n'existe pas, le mail habituel part
         let transfert = null;
