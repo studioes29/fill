@@ -18,7 +18,7 @@ const sain = (n: string) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').r
 const MIME: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', pdf: 'application/pdf', mp4: 'video/mp4', html: 'text/html', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', zip: 'application/zip', svg: 'image/svg+xml', gif: 'image/gif' };
 // le format se lit dans le fichier lui-même : un aperçu nommé « Affiche », sans extension, reste une image
 const format = (o: Uint8Array, nom: string) => { const t = String.fromCharCode(...o.slice(0, 12)); return t.startsWith('\x89PNG') ? 'image/png' : o[0] === 0xff && o[1] === 0xd8 ? 'image/jpeg' : t.startsWith('RIFF') && t.endsWith('WEBP') ? 'image/webp' : t.startsWith('GIF8') ? 'image/gif' : t.startsWith('%PDF') ? 'application/pdf' : MIME[nom.split('.').pop()!.toLowerCase()] ?? 'application/octet-stream'; };
-const hex = (b: Uint8Array) => { let s = '\\x'; for (const x of b) s += x.toString(16).padStart(2, '0'); return s; };
+const hex = (b: Uint8Array) => { const t = '0123456789abcdef', o = new Uint8Array(b.length * 2 + 2); o[0] = 92; o[1] = 120; for (let i = 0; i < b.length; i++) { o[2 * i + 2] = t.charCodeAt(b[i] >> 4); o[2 * i + 3] = t.charCodeAt(b[i] & 15); } return new TextDecoder().decode(o); };
 
 Deno.serve(async (req) => {
   const url = Deno.env.get('SUPABASE_URL')!, sb = createClient(url, CLE_SECRETE, { auth: { persistSession: false } });
@@ -72,9 +72,15 @@ Deno.serve(async (req) => {
       if (!DEPOT.test(b.base ?? '') || !Array.isArray(b.fichiers) || !b.fichiers.length) throw new Error('dépôt ou liste de fichiers incorrects');
       const cle = await crypto.subtle.importKey('raw', Uint8Array.from(atob(b.cle), (x) => x.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
       const lire = async (src: string) => { if (!/^[a-z0-9._-]+\.bin$/.test(src)) throw new Error(`nom de fichier refusé : ${src}`); const r = await fetch(b.base + src); if (!r.ok) throw new Error(`${src} introuvable (${r.status})`); const o = new Uint8Array(await r.arrayBuffer()); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: o.slice(0, 12) }, cle, o.slice(12))); };
-      const pieces: unknown[] = [], fichiers: Record<string, unknown>[] = []; let n = 0;
+      const pieces: unknown[] = [], fichiers: Record<string, unknown>[] = [], tour = b.tour ?? c.tour + 1; let n = 0;
       for (const f of b.fichiers) {
-        if (f.role === 'apercu' || (c.projet_id && f.role === 'livrable' && f.src)) { const o = await lire(f.src); pieces.push({ creation_id: c.id, projet_id: c.projet_id, demande_id: c.demande_id, genre: 'apercu', nom: f.libelle ?? f.nom, livrable: f.livrable ?? null, mime: format(o, String(f.nom ?? '')), tour: b.tour ?? c.tour + 1, octets: hex(o), mini: f.mini ? await lire(f.mini).then(hex, () => null) : null, ordre: n++ }); continue; }
+        // le PDF ou le .zip d'un projet : trop lourd pour la base, il va dans l'espace privé ; la page du client l'ouvre par une adresse qui expire
+        if (c.projet_id && f.role === 'livrable' && f.src && !b.tour && !/\.(png|jpe?g|webp|gif)$/i.test(String(f.nom ?? ''))) {
+          const o = await lire(f.src), type = format(o, String(f.nom ?? '')), chemin = `${c.projet_id}/projet/${c.id.slice(0, 8)}-v${tour}-${String(n).padStart(2, '0')}-${sain(String(f.nom ?? 'fichier'))}`;
+          const { error } = await sb.storage.from('fichiers').upload(chemin, o, { contentType: type, upsert: true }); if (error) throw new Error(`${f.nom} : ${error.message}`);
+          pieces.push({ creation_id: c.id, projet_id: c.projet_id, genre: 'apercu', nom: f.libelle ?? f.nom, livrable: f.livrable ?? null, mime: type, tour, octets: '\\x', chemin, taille: o.length, ordre: n++ }); continue;
+        }
+        if (f.role === 'apercu' || (c.projet_id && f.role === 'livrable' && f.src)) { const o = await lire(f.src); pieces.push({ creation_id: c.id, projet_id: c.projet_id, demande_id: c.demande_id, genre: 'apercu', nom: f.libelle ?? f.nom, livrable: f.livrable ?? null, mime: format(o, String(f.nom ?? '')), tour, octets: hex(o), mini: f.mini ? await lire(f.mini).then(hex, () => null) : null, ordre: n++ }); continue; }
         if (f.role === 'source') continue;
         // le site d'un client : une page autonome, rangée à son adresse privée
         if (f.role === 'site') { if (!c.projet_id) throw new Error('un site se dépose pour un projet'); const { error } = await sb.rpc('site_client', { p_creation: c.id, p_html: new TextDecoder().decode(await lire(f.src)) }); if (error) throw new Error(`site : ${error.message}`); continue; }
@@ -84,6 +90,7 @@ Deno.serve(async (req) => {
       }
       // « tour » : remet dans l'historique les images d'une version passée, sans rien changer d'autre
       if (b.tour) { if (b.tour >= c.tour) throw new Error('seule une version passée se range dans l’historique'); await sb.from('hc_piece').delete().eq('creation_id', c.id).eq('genre', 'archive').eq('tour', b.tour); for (const p of pieces) await sb.from('hc_piece').insert({ ...(p as Record<string, unknown>), genre: 'archive' }); return new Response('ok'); }
+      if (c.projet_id && c.etape === 'livraison' && !pieces.some((p) => !String((p as { mime: string }).mime).startsWith('image/'))) throw new Error('aucun .zip déposé : la livraison en attend un par événement, et un pour le kit');
       if (!pieces.length && !fichiers.some((f) => f.legende || f.contenu)) throw new Error('aucun aperçu déposé');
       // la version d'avant reste consultable dans l'historique ; les restes d'un dépôt manqué et les photos de travail s'effacent
       await sb.from('hc_piece').delete().eq('creation_id', c.id).eq('genre', 'photo');
