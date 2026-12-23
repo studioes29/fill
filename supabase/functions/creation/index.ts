@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
     if (u.protocol !== 'https:' || u.hostname !== 'images.unsplash.com' || u.port || u.username) return refus('seules les photos de images.unsplash.com sont acceptées');
     if (c.statut !== 'en_cours') return refus('la création n’est pas en cours');
     const { count } = await sb.from('hc_piece').select('id', { count: 'exact', head: true }).eq('creation_id', c.id).eq('genre', 'photo');
-    if ((count ?? 0) >= 12) return refus('douze photos au plus par création');
+    if ((count ?? 0) >= 30) return refus('trente photos au plus par création');
     const r = await fetch(u, { redirect: 'error' }).catch(() => null), type = r?.headers.get('content-type')?.split(';')[0] ?? '';
     if (!r?.ok || !['image/jpeg', 'image/png', 'image/webp'].includes(type)) return refus(`photo non reçue (${r?.status ?? 'réseau'} ${type})`);
     const o = new Uint8Array(await r.arrayBuffer()); if (o.length > 6e6) return refus('photo de plus de 6 Mo : demander w=2400&q=80');
