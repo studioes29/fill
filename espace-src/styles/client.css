@@ -238,4 +238,4 @@ dialog{border:0;max-width:none;max-height:none;width:100vw;height:100dvh;color:i
 body.msg:not(:has(#mgc,.mgc))::after{display:none}
 .cz{min-width:0}.vu.pcs{width:fit-content;max-width:calc(100% - 32px);margin-left:auto;margin-right:auto;overflow-x:auto;scrollbar-width:none}.vu.pcs::-webkit-scrollbar{display:none}.vu.pcs button{flex:none}@media (min-width:900px){.cz{max-width:46vw}.vu.pcs{max-width:100%}}
 .pd .bt+.lk{display:flex;width:fit-content;margin:16px 0 0}@media (min-width:900px){.pd .bt+.lk{display:inline-flex;margin:0 0 0 30px}}
-#ph[hidden]+*{padding-left:12px}
+#ph[hidden]+*{margin-left:14px}
