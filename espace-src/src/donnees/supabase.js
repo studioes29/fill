@@ -165,7 +165,7 @@ var charger = async () => {
         )
       ).map((e) => donnees(e)),
       f = await clientSupabase.from(`parametre`).select(`*`).maybeSingle(),
-      [p, m, h, g, qs] = await Promise.all([
+      [p, m, h, g, qs, mf] = await Promise.all([
         clientSupabase.from(`brouillon`).select(`*`),
         clientSupabase
           .from(`journal`)
@@ -177,6 +177,7 @@ var charger = async () => {
         clientSupabase.from(`facture`).select(`*`),
         clientSupabase.from(`acces_compte`).select(`*`),
         clientSupabase.from(`question`).select(`*`).order(`creee`),
+        clientSupabase.rpc(`mes_factures`),
       ]),
       _ = g.error ? [] : (g.data ?? []),
       v = p.data ?? [],
@@ -196,6 +197,7 @@ var charger = async () => {
           numeroEngagement: e.numero_engagement ?? void 0,
           essai: e.essai ?? !1,
           jetonPaiement: e.jeton_paiement ?? void 0,
+          virement: e.virement_le ?? void 0,
           relaisSemaine: e.relais_semaine ?? !1,
           anniversaire: e.anniversaire ?? void 0,
           sansIA: e.sans_ia,
@@ -387,6 +389,8 @@ var charger = async () => {
         date: e.date,
         lignes: e.lignes ?? [],
       })),
+      // les vraies factures, en PDF (facture_emise) ; `factures` ci-dessus reste le relevé de chaque période
+      facturesPdf: mf.error ? [] : (mf.data ?? []),
       // conversation « Une question », hors de toute demande ; absente tant que la table n'existe pas
       questions: qs.error ? null : (qs.data ?? []).map((e) => ({ id: e.id, auteurId: e.auteur_id, texte: e.texte, date: e.creee })),
     };
@@ -510,6 +514,8 @@ var api = {
         p_formule: e.formule,
         p_engagement: e.engagement,
         p_telephone: e.telephone || null,
+        p_adresse: e.adresse || null,
+        p_jeton: e.jeton || null,
       }),
     alerter: (e, t = `inscription`, n) => {
       clientSupabase.functions
@@ -674,6 +680,13 @@ var api = {
         ).error
       )
         throw Error(`L’atelier n’a pas pu préparer le texte. Réessayez dans un instant.`);
+    },
+    // la facture du premier mois part par mail, avec l'IBAN
+    parVirement: () => appelRpc(`ouverture_virement`, {}),
+    facturePdf: async (e) => {
+      let t = await appelRpc(`ma_facture`, { p_id: e });
+      if (!t?.b64) throw Error(`La facture n’a pas pu s’ouvrir. Réessayez dans un instant.`);
+      return { nom: t.nom, url: URL.createObjectURL(new Blob([Uint8Array.from(atob(t.b64), (e) => e.charCodeAt(0))], { type: `application/pdf` })) };
     },
     payer: async (e, t) => {
       let n = await clientSupabase.functions.invoke(`paiement`, {

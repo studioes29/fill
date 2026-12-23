@@ -16,7 +16,7 @@ const json = (corps, status = 200) => new Response(JSON.stringify(corps), { stat
 const echap = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const ouvrir = (jeton, type) => `${SITE}/?token_hash=${encodeURIComponent(jeton)}&type=${type}`;
 const sb = createClient(Deno.env.get("SUPABASE_URL"), CLE_SECRETE, { auth: { persistSession: false } });
-const CHAMPS = ["type", "structure", "siret", "fo", "engagement", "nom", "fonction", "telephone"];
+const CHAMPS = ["type", "structure", "siret", "fo", "engagement", "nom", "fonction", "telephone", "adresse", "pj"];
 
 const depuis = (ms) => new Date(Date.now() - ms).toISOString();
 const combien = async (champ, valeur, ms) => (await sb.from("acces_essai").select("id", { count: "exact", head: true }).eq(champ, valeur).gte("cree", depuis(ms))).count ?? 0;
