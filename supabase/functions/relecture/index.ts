@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
     return Boolean(r?.ok);
   };
   const organisation = async (id) => (await admin.from("organisation").select("id, nom, essai").eq("id", id).single()).data;
-  const profil = async (id) => id ? (await admin.from("profil").select("id, nom, email, role, organisation_id, actif, suppleant_jusqu_au").eq("id", id).maybeSingle()).data : null;
+  const profil = async (id) => id ? (await admin.from("profil").select("id, nom, email, role, organisation_id, actif, suppleant_des, suppleant_jusqu_au").eq("id", id).maybeSingle()).data : null;
   const creer = async (demande, usage, nom, fonction, email, par, parent) => {
     const jeton = nouveauJeton();
     const { data, error } = await admin.rpc("relecture_creer", {

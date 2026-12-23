@@ -212,6 +212,8 @@ await test('seul le référent, ou son suppléant dans sa période, peut faire r
   assert.equal(R.peutInviter(p({}), 'o1', '2026-11-11'), false);
   assert.equal(R.peutInviter(p({ suppleant_jusqu_au: '2026-11-20' }), 'o1', '2026-11-11'), true);
   assert.equal(R.peutInviter(p({ suppleant_jusqu_au: '2026-11-10' }), 'o1', '2026-11-11'), false);
+  assert.equal(R.peutInviter(p({ suppleant_des: '2026-11-12', suppleant_jusqu_au: '2026-11-20' }), 'o1', '2026-11-11'), false);
+  assert.equal(R.peutInviter(p({ suppleant_des: '2026-11-11', suppleant_jusqu_au: '2026-11-20' }), 'o1', '2026-11-11'), true);
 });
 
 console.log(`\n${passes} tests passés${process.exitCode ? ', des échecs ci-dessus' : ''}`);

@@ -3,7 +3,7 @@ import { CLE_PUBLIABLE, CLE_SECRETE, cors, SITE } from '../_partage/cles.ts';
 import { gabarit, prenomDe } from '../_partage/courriel.ts';
 import { mailAcces, mailCredit, mailDeposee, mailEtape, mailMessage, mailReponse } from '../_partage/regles/mails.ts';
 import { issue } from '../_partage/regles/cycle.ts';
-import { DUREE_JOURS, empreinte, lienPage, nouveauJeton } from '../_partage/regles/relecture.ts';
+import { DUREE_JOURS, empreinte, lienPage, nouveauJeton, suppleantActif } from '../_partage/regles/relecture.ts';
 import { adresseTransfert, phraseConfirmee } from '../_partage/regles/transfert.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 const HORS_CHAMP = "https://claude.ai/artifact/EQsrQBTmm8EYhZo1zhFCDT";
@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
   const pourFill = Deno.env.get("ALERTE_EMAIL") ?? "contact@studioes.fr";
   const { evenement, demande: demandeId, commande: commandeId, organisation: orgId, canal } = await req.json();
   const estFill = serveur || EQUIPE2.includes(moi.role);
-  const profils = async (org) => (await admin.from("profil").select("id, nom, email, role, organisation_id, actif, mails_etapes").eq("organisation_id", org).eq("actif", true)).data ?? [];
+  const profils = async (org) => (await admin.from("profil").select("id, nom, email, role, organisation_id, actif, mails_etapes, suppleant_des, suppleant_jusqu_au").eq("organisation_id", org).eq("actif", true)).data ?? [];
   const mails = [];
   let essai = false;
   if (evenement === "credit" || evenement === "paiement") {
@@ -76,6 +76,8 @@ Deno.serve(async (req) => {
     const equipeClient = await profils(d.organisation_id);
     const auteur = equipeClient.find((p) => p.id === d.auteur_id);
     const referent = equipeClient.find((p) => p.role === "referent");
+    // pendant une absence, la personne qui valide à la place du référent reçoit les mêmes demandes que lui
+    const suppleants = equipeClient.filter((p) => p.role !== "referent" && suppleantActif(p, new Date().toISOString().slice(0, 10)));
     const lienDemande = `${SITE}/#demande-${d.id}`;
     const lignes = (await admin.from("demande_ligne").select("prestation").eq("demande_id", d.id)).data ?? [];
     const iss = issue(lignes);
@@ -121,7 +123,7 @@ Deno.serve(async (req) => {
       const { data: msg } = await admin.from("message").select("texte, auteur_id, creee, systeme").eq("demande_id", d.id).order("creee", { ascending: false }).limit(1).maybeSingle();
       if (!msg || msg.systeme || !recent(msg.creee, 3) || moi && msg.auteur_id !== moi.id) return new Response("Rien à signaler", { status: 409, headers: cors });
       if (estFill) {
-        mails.push({ a: destClient([auteur, referent]), sujet: `Message de Fill : ${d.titre}`, ...mailMessage({ titre: nom, texte: echap(extrait(msg.texte, 600)), lien: lienDemande }) });
+        mails.push({ a: destClient([auteur, referent, ...suppleants]), sujet: `Message de Fill : ${d.titre}`, ...mailMessage({ titre: nom, texte: echap(extrait(msg.texte, 600)), lien: lienDemande }) });
       } else {
         mails.push({ a: [{ email: pourFill }], repondreA: { email: moi.email, name: moi.nom }, sujet: `Message de ${o?.nom} : ${d.titre}`, titre: `Message de ${echap(moi.nom)}`, texte: [`Sur ${nom} (${echap(o?.nom)}) :`, `<i>${echap(extrait(msg.texte, 600))}</i>`], bouton: { libelle: "Répondre dans Hors-champ", lien: HORS_CHAMP } });
       }
@@ -159,9 +161,9 @@ Deno.serve(async (req) => {
         }
         const versClient = {
           confirmee: { sujet: `Demande confirmée : ${d.titre}`, qui: [auteur], etape: true },
-          a_valider: { sujet: `À relire : ${d.titre}`, qui: [auteur, referent] },
-          attente_client: { sujet: `Un élément est attendu : ${d.titre}`, qui: [auteur, referent] },
-          accord_requis: { sujet: `Votre accord est demandé : ${d.titre}`, qui: [referent] },
+          a_valider: { sujet: `À relire : ${d.titre}`, qui: [auteur, referent, ...suppleants] },
+          attente_client: { sujet: `Un élément est attendu : ${d.titre}`, qui: [auteur, referent, ...suppleants] },
+          accord_requis: { sujet: `Votre accord est demandé : ${d.titre}`, qui: [referent, ...suppleants] },
           livree: { sujet: iss === "fichiers" ? `Fichiers livrés : ${d.titre}` : `C’est publié : ${d.titre}`, qui: [auteur, referent], etape: true },
           annulee: { sujet: `Demande annulée : ${d.titre}`, qui: [auteur], etape: true }
         };

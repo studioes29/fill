@@ -5,14 +5,14 @@ create or replace function public.peut_valider(org uuid) returns boolean languag
   select exists(select 1 from profil where id = auth.uid() and actif and organisation_id = org
     and (role = 'referent' or (suppleant_jusqu_au is not null and suppleant_jusqu_au >= current_date and coalesce(suppleant_des, current_date) <= current_date))) $$;
 
--- le référent confie la validation à un collègue, entre deux dates ; p_profil nul : il la reprend
+-- le référent confie la validation à un contributeur (un lecteur ne peut pas demander de correction), entre deux dates ; p_profil nul : il la reprend
 create or replace function public.confier_validation(p_profil uuid, p_des date default null, p_jusqu_au date default null) returns void language plpgsql security definer set search_path to 'public' as $$
 begin
   if mon_role() is distinct from 'referent' then raise exception 'Réservé au référent'; end if;
   update profil set suppleant_des = null, suppleant_jusqu_au = null where organisation_id = mon_organisation() and suppleant_jusqu_au is not null;
   if p_profil is null then return; end if;
   if p_des is null or p_jusqu_au is null or p_jusqu_au < p_des or p_jusqu_au < current_date or p_jusqu_au > current_date + 366 then raise exception 'Dates à vérifier'; end if;
-  update profil set suppleant_des = p_des, suppleant_jusqu_au = p_jusqu_au where id = p_profil and organisation_id = mon_organisation() and role in ('contributeur','lecteur') and actif;
+  update profil set suppleant_des = p_des, suppleant_jusqu_au = p_jusqu_au where id = p_profil and organisation_id = mon_organisation() and role = 'contributeur' and actif;
   if not found then raise exception 'Personne introuvable'; end if;
 end $$;
 
