@@ -43,9 +43,9 @@ var projetFacture = (e, t, n, r = [], i = !0) => {
       ),
         n.statut === `payee` && (s += n.total));
     let c = o.reduce((e, t) => e + t.total, 0),
-      l = [i ? `TVA non applicable, article 293 B du CGI` : `TVA au taux en vigueur`];
+      l = [i ? `TVA non applicable, ${new Date().getFullYear() >= 2027 ? `article L. 233-3 du CIBS` : `article 293 B du CGI`}` : `TVA au taux en vigueur`];
     return (
-      l.unshift(`Relevé de la période, sans valeur de facture. La facture est émise dans Indy.`),
+      l.unshift(`Relevé de la période, sans valeur de facture. La facture est envoyée à part.`),
       e.type === `entreprise` &&
         l.push(
           `Abonnement réglé à l’avance chaque mois, à la date anniversaire du premier règlement, par virement automatique ou par carte en ligne`,
