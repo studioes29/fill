@@ -27,6 +27,12 @@ Deno.serve(async (req) => {
   const b = await req.json().catch(() => ({}));
   // un geste fait dans Hors-champ : le client reçoit le même mail que depuis l'Espace
   if (b.action === 'notifier') { const { action: _, ...corps } = b; const r = await fetch(`${url}/functions/v1/notifier`, { method: 'POST', headers: { Authorization: `Bearer ${CLE_SECRETE}`, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }); return new Response(await r.text(), { status: r.status }); }
+  // les fichiers d'un espace d'essai, jamais d'un vrai client
+  if (b.action === 'vider_essai') {
+    const { data: o } = await sb.from('organisation').select('id, essai').eq('id', b.organisation).maybeSingle(); if (o?.essai !== true) return new Response('Pas un essai', { status: 403 });
+    const chemins: string[] = [], lire = async (d: string) => { for (let i = 0; ; i += 100) { const { data, error } = await sb.storage.from('fichiers').list(d, { limit: 100, offset: i }); if (error) throw new Error(error.message); for (const f of data) { if (f.id) chemins.push(`${d}/${f.name}`); else await lire(`${d}/${f.name}`); } if (data.length < 100) return; } };
+    try { await lire(o.id); for (let i = 0; i < chemins.length; i += 100) { const { error } = await sb.storage.from('fichiers').remove(chemins.slice(i, i + 100)); if (error) throw new Error(error.message); } return new Response(`${chemins.length} fichiers`); } catch (e) { return new Response((e as Error).message, { status: 500 }); }
+  }
   // un bon de commande à lire dans Hors-champ
   if (b.action === 'bon') {
     const t = b.commande ? 'commande' : 'organisation', id = b.commande ?? b.organisation, { data: x } = await sb.from(t).select('bon_commande').eq('id', id).maybeSingle();
