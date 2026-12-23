@@ -58,16 +58,26 @@ export class Imap {
 
   static guillemets = (s: string) => `"${s.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 
-  async connexion(user: string, pass: string) {
+  // lecture : la boîte est ouverte sans pouvoir rien y changer (aucun message marqué lu)
+  async connexion(user: string, pass: string, lecture = false) {
     await this.commande(`LOGIN ${Imap.guillemets(user)} ${Imap.guillemets(pass)}`);
-    await this.commande("SELECT INBOX");
+    await this.commande(lecture ? "EXAMINE INBOX" : "SELECT INBOX");
   }
 
-  async nonLus(): Promise<number[]> {
-    const { lignes } = await this.commande("UID SEARCH UNSEEN");
+  async chercher(criteres: string): Promise<number[]> {
+    const { lignes } = await this.commande(`UID SEARCH ${criteres}`);
     const l = lignes.find((x) => /^\* SEARCH/i.test(x)) ?? "";
     return l.replace(/^\* SEARCH/i, "").trim().split(/\s+/).filter(Boolean).map(Number).filter(Number.isFinite);
   }
+
+  // identifiant et poids d'un message, sans le télécharger
+  async apercu(uid: number): Promise<{ id: string; poids: number }> {
+    const { lignes, litteraux } = await this.commande(`UID FETCH ${uid} (RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])`);
+    const entete = litteraux[0] ? dec.decode(litteraux[0]) : "";
+    return { id: (/<[^<>\s]+>/.exec(entete)?.[0] ?? "").slice(0, 400), poids: Number(/RFC822\.SIZE (\d+)/i.exec(lignes.join(" "))?.[1] ?? 0) };
+  }
+
+  nonLus(): Promise<number[]> { return this.chercher("UNSEEN"); }
 
   // source complète sans marquer le message lu
   async source(uid: number): Promise<Uint8Array | null> {
