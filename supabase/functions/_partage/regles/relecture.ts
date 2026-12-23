@@ -41,11 +41,15 @@ export const reponse = (s) => {
   return { reponse: r, remarque: remarque || null };
 };
 
+// la personne à qui le référent a confié la validation, entre les deux dates choisies
+export const suppleantActif = (profil, aujourdhui) =>
+  Boolean(profil?.suppleant_jusqu_au) && String(profil.suppleant_jusqu_au) >= aujourdhui && (!profil.suppleant_des || String(profil.suppleant_des) <= aujourdhui);
+
 // qui peut inviter depuis l'Espace : le référent, ou son suppléant pendant sa période
 export const peutInviter = (profil, organisationId, aujourdhui) =>
   Boolean(profil?.actif) &&
   profil.organisation_id === organisationId &&
-  (profil.role === "referent" || (Boolean(profil.suppleant_jusqu_au) && String(profil.suppleant_jusqu_au) >= aujourdhui));
+  (profil.role === "referent" || suppleantActif(profil, aujourdhui));
 
 // textes des e-mails
 export const mailInvitation = ({ usage, demandeur, organisation, titre }) => ({

@@ -42,6 +42,16 @@ Deno.serve(async (req) => {
     const r2 = await envoyer({ to: [{ email: pourFill }], replyTo: { email: p.email, name: p.nom }, subject: `Bon de commande reçu : ${o.nom}`, htmlContent: html2 });
     return new Response(r2.ok ? "ok" : "Envoi refusé", { status: r2.ok ? 200 : 502, headers: cors });
   }
+  // conversation « Une question » de l'espace client : la réponse se fait en répondant au mail
+  if (motif === "question") {
+    const { data: q } = await sb.from("question").select("texte, creee").eq("organisation_id", o.id).eq("auteur_id", u.user.id).order("creee", { ascending: false }).limit(1).maybeSingle();
+    if (!q || Date.now() - new Date(q.creee).getTime() > 5 * 60 * 1e3) return new Response("Rien à signaler", { status: 404, headers: cors });
+    const r3 = await envoyer({
+      to: [{ email: pourFill }], replyTo: { email: p.email, name: p.nom }, subject: `Question de ${o.nom}`,
+      htmlContent: gabarit({ interne: true, titre: `Une question de ${echap(o.nom)}`, texte: [`${echap(p.nom)}${p.fonction ? `, ${echap(p.fonction)}` : ""} :`, `<i>${echap(q.texte).replace(/\n/g, "<br>")}</i>`, `Répondez à ce mail : la réponse part à ${echap(p.email)}. Le client attend un retour sous 24 h ouvrées.`] })
+    });
+    return new Response(r3.ok ? "ok" : "Envoi refusé", { status: r3.ok ? 200 : 502, headers: cors });
+  }
   if (o.statut !== "a_activer") return new Response("Rien à signaler", { status: 404, headers: cors });
   if (Date.now() - new Date(o.creee).getTime() > 10 * 60 * 1e3) return new Response("Déjà signalé", { status: 409, headers: cors });
   const type = o.type === "collectivite" ? "Collectivité" : "Entreprise";
