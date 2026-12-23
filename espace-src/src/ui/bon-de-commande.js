@@ -178,7 +178,7 @@ var htmlBon = (e, t, n) => {
   };
 /* Devis et bon d'ouverture : un titre, le prix, trois lignes, la signature ; puis la page des conditions pour un abonnement.
    Mêmes règles que les conditions générales (fill.studioes.fr/conditions, version CONDITIONS_VERSION) : modifier les deux ensemble. */
-var CONDITIONS_VERSION = `13 novembre 2026`;
+var CONDITIONS_VERSION = `23 décembre 2026`;
 var CSS_DEVIS = `.dv{grid-template-rows:auto auto 1fr auto}.dv .tp{padding-bottom:40px}.dv .hd p:last-child b,.dv .hd b{white-space:nowrap}
 .ti{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:84px}.ti h1{font:800 108px/.78 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.055em;margin-left:-6px}.ti h1.lg{font-size:62px;line-height:.92;margin-left:-3px;letter-spacing:-.055em}
 .ti p{text-align:right;font:italic 330 27px/1.05 Urbanist,Arial,sans-serif;letter-spacing:-.04em;white-space:nowrap}.ti p b{display:block;font:800 54px/.9 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.06em;word-spacing:.05em;margin-bottom:6px}
