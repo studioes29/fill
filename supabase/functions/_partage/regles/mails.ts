@@ -12,19 +12,20 @@ const u = (n) => `${n} unité${n > 1 ? "s" : ""}`;
 export const AVIS = "https://g.page/r/CSC9Zbg7od6MEBI/review";
 const FICHE = 'Le lien ne s’ouvre pas ? <a href="https://maps.google.com/?cid=10150727888008494368">La fiche est aussi sur Google Maps</a>, puis « Donner un avis ».';
 
-export const mailBienvenue = ({ prenom, organisation, collectivite, transfert, site }) => ({
+export const mailBienvenue = ({ prenom, organisation, collectivite, transfert, site, relais = false }) => ({
   sujet: "Votre espace Fill est ouvert",
   titre: "Bienvenue", suite: prenom || organisation, bonjour: null,
   aperçu: "Votre espace Fill est ouvert : trois gestes pour bien démarrer.",
   texte: [
     "Merci de nous confier votre communication. Votre espace est ouvert, et on est contents de commencer avec vous.",
-    collectivite
+    relais ? "Votre relais est signé, il n’y a rien à régler ici. Vos unités arrivent le jour où il commence, après une heure en visio pour faire le tour ensemble."
+    : collectivite
       ? "On vous appelle sous 24 heures ouvrées pour caler le volume d’unités avec vous, puis on vous envoie le devis et le bon de commande. Vos unités arrivent dès réception du bon signé, à déposer dans votre espace."
       : "Vos unités arrivent dès le premier règlement, par carte ou par virement, depuis l’accueil de votre espace. On vous appelle aussi pour faire connaissance et caler le volume avec vous.",
     "Trois gestes pour bien démarrer :",
   ],
   etapes: [
-    { titre: "Écrivez votre première demande", texte: (transfert ? "Dans votre espace, ou par mail à l’adresse ci-dessous. " : "Dans votre espace, en trois lignes. ") + (collectivite ? "Elle est gardée, et lancée dès votre bon de commande reçu." : "Elle est gardée, et lancée dès le premier règlement.") },
+    { titre: "Écrivez votre première demande", texte: (transfert ? "Dans votre espace, ou par mail à l’adresse ci-dessous. " : "Dans votre espace, en trois lignes. ") + (relais ? "Elle est gardée, et lancée le premier jour." : collectivite ? "Elle est gardée, et lancée dès votre bon de commande reçu." : "Elle est gardée, et lancée dès le premier règlement.") },
     { titre: "Envoyez votre logo et votre charte", texte: "En réponse à ce message. Vous ne les avez pas sous la main ? On les reprend depuis votre site." },
     { titre: "Dites-nous qui publie", texte: "Vous, avec des visuels et des textes prêts à poster. Ou Fill, si vous nous ouvrez vos comptes : droits limités, aucun mot de passe à communiquer. Vous choisissez quand vous voulez, vos demandes avancent sans attendre." },
   ],

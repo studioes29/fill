@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
     ["E-mail", p.email],
     ["Téléphone", p.telephone ?? "non renseigné"]
   ];
-  const suite = o.type === "collectivite" ? "À rappeler pour caler le volume d’unités, puis envoyer le devis et le bon de commande. Les unités se créditent dans Hors-champ, à réception du bon signé." : "Les unités se créditent seules au premier règlement en ligne. Un appel reste utile pour caler le volume.";
+  const suite = o.formule === "relais" ? "Ses demandes sont gardées. Le premier jour, touchez « Le relais commence » dans sa fiche : ses unités arrivent et ses demandes partent." : o.type === "collectivite" ? "À rappeler pour caler le volume d’unités, puis envoyer le devis et le bon de commande. Les unités se créditent dans Hors-champ, à réception du bon signé." : "Les unités se créditent seules au premier règlement en ligne. Un appel reste utile pour caler le volume.";
   const html = gabarit({
     interne: true,
     titre: `Nouvelle inscription : ${echap(o.nom)}`,
@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
   // adresse de transfert de la structure ; tant que la colonne n'existe pas, le mail habituel part
   const { data: al } = await sb.from("organisation").select("alias_mail").eq("id", o.id).maybeSingle();
   const transfert = adresseTransfert(al?.alias_mail, Deno.env.get("DOMAINE_RECEPTION"));
-  const b = mailBienvenue({ prenom: echap(prenomDe(p.nom)), organisation: echap(o.nom), collectivite: o.type === "collectivite", transfert, site });
+  const b = mailBienvenue({ prenom: echap(prenomDe(p.nom)), organisation: echap(o.nom), collectivite: o.type === "collectivite", transfert, site, relais: o.formule === "relais" });
   const [r] = await Promise.all([
     envoyer({ to: [{ email: pourFill }], replyTo: { email: p.email, name: p.nom }, subject: `Nouvelle inscription : ${o.nom}`, htmlContent: html }),
     envoyer({ to: [{ email: p.email, name: p.nom }], replyTo: { email: "contact@studioes.fr", name: "Ewen Soupault, Fill" }, subject: b.sujet, htmlContent: gabarit(b) })
