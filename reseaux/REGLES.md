@@ -87,3 +87,13 @@ Décision d'Ewen : à partir des prochains posts proposés, le format est le ré
 - Le premier post daté après le 14 janvier 2027 sert d'essai : n'en produire aucun autre dans cette présentation avant qu'Ewen l'ait validé.
 - Si le niveau n'est pas atteint, laisser le post en « a_produire » et le dire, plutôt que proposer un post moyen.
 - Description : chaleureuse, courte, sans hashtag, qui complète le carrousel au lieu de le répéter.
+
+## 23 décembre 2026 : présentation validée, elle l'emporte sur tout ce qui précède en cas de contradiction (22 décembre compris)
+
+- La nouvelle présentation est validée (posts du 24 décembre au 14 janvier) : l'essai est terminé, les posts se produisent normalement. Moteur et mode d'emploi : `reseaux/papier/LISEZMOI.md`. Niveau attendu : `reseaux/papier/reference/`.
+- Un post = un objet de papier que tout le monde reconnaît et qui raconte le sujet, du début à la fin. Pas d'objet 3D, pas de cartes de texte à plat, pas de page vide.
+- Tout doit se comprendre sans connaître Fill : « combien d'heures » plutôt que « combien », des mots de tous les jours, une unité claire.
+- La conclusion amène à Fill directement (jamais vers un outil ou un calcul à faire soi-même), et la dernière page est toujours « Pas le temps ? ».
+- Les visuels suivent la saison de parution : pas de plage en janvier, sauf si le décalage est le sujet.
+- Ni nom ni photo d'Ewen, un « nous » d'agence. Ne jamais citer de collectivité réelle.
+- Légende : une scène que tout le monde connaît, l'idée, ce qu'on peut enregistrer, puis « Parlons de votre communication. » Sans mot-dièse.

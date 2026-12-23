@@ -1,0 +1,73 @@
+"""« Une semaine de com, ça fait combien ? » : un ticket par jour, le sous-total qui monte."""
+from ico import *
+N='#111'
+TR=f'<defs><pattern id="t" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fff"/><circle cx="4" cy="4" r="2.900" fill="{N}"/></pattern><pattern id="t2" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fff"/><circle cx="4" cy="4" r="1.700" fill="{N}"/></pattern></defs>'
+S=lambda w,c=N:f'stroke="{c}" stroke-width="{w}" fill="none" stroke-linecap="round" stroke-linejoin="round"'
+# dessins d'imprimante thermique, boîte 700 x 250
+def env(x,y,r,t='#fff'):return f'<g transform="translate({x} {y}) rotate({r})"><rect x="-105" y="-68" width="210" height="136" rx="10" fill="{t}" {S(10).replace("fill=\"none\"","")}/><path d="M-100 -60L0 18L100 -60" {S(10)}/></g>'
+DE={'lun':env(120,170,-9,'url(#t2)')+env(250,120,7)+env(370,175,-5,'url(#t)')+env(490,115,10)+env(585,180,-6,'url(#t2)')+f'<circle cx="668" cy="58" r="42" fill="{N}"/><text x="668" y="77" text-anchor="middle" font-family="Br" font-weight="800" font-size="56" fill="#fff">5</text>',
+'mar':f'<g transform="translate(350 30)"><rect x="-62" y="-20" width="124" height="170" rx="62" fill="url(#t)" stroke="{N}" stroke-width="11"/><path d="M-62 60H62M-62 92H62" {S(9)}/><path d="M-100 78a100 100 0 0 0 200 0M0 178v44M-70 224H70" {S(13)}/></g>'+''.join(f'<path d="M{350+a*170} {40+b}l{a*c} {d}" {S(12)}/>' for a in(-1,1) for b,c,d in((0,56,-22),(62,64,0),(124,56,22)))+f'<path d="M20 222h120M560 222h120" {S(12)}/><rect x="36" y="120" width="88" height="102" rx="8" fill="url(#t2)" stroke="{N}" stroke-width="9"/><rect x="576" y="120" width="88" height="102" rx="8" fill="url(#t2)" stroke="{N}" stroke-width="9"/>',
+'mer':''.join(f'<g transform="translate({x} 125)"><circle r="104" fill="{f}" stroke="{N}" stroke-width="12"/><circle r="80" fill="#fff"/>'+''.join(f'<path d="M0 -70v14" {S(7)} transform="rotate({i*30})"/>' for i in range(12))+f'<path d="M0 0L{44*np.sin(np.radians(a)):.0f} {-44*np.cos(np.radians(a)):.0f}" {S(13)}/><path d="M0 0L{62*np.sin(np.radians(b)):.0f} {-62*np.cos(np.radians(b)):.0f}" {S(9)}/></g>' for x,a,b,f in((112,255,180,'url(#t2)'),(350,270,0,'url(#t)'),(588,15,180,'url(#t2)'))),
+'jeu':f'<path d="M0 226H700" {S(12)}/><g transform="translate(30 196) rotate(-7)"><path d="M0 0L330 -16V22L0 26z" fill="url(#t)" stroke="{N}" stroke-width="10" stroke-linejoin="round"/><path d="M-6 -22l-22 14 14 12-20 14 24 10-10 20" {S(9)}/>'+''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="url(#t2)" stroke="{N}" stroke-width="10"/>' for x,y,r in((372,-52,66),(430,22,62),(462,-60,58)))+f'<path d="M330 2L420 -10M330 2L400 -52" {S(12)}/></g><g transform="translate(590 0)"><path d="M0 222V96M82 222V96" {S(12)}/><rect x="-34" y="60" width="150" height="58" rx="6" fill="#fff" stroke="{N}" stroke-width="10"/><path d="M-10 114L22 64M36 114L68 64M80 114l30-46" {S(17)}/><circle cx="41" cy="30" r="21" fill="{N}"/></g>',
+'ven':''.join(f'<g transform="translate({x} {y})"><path d="M-{a} -{b}h{2*a}a20 20 0 0 1 20 20v{2*b-40}a20 20 0 0 1 -20 20h-{2*a-60}l-34 34v-34h-26a20 20 0 0 1 -20 -20v-{2*b-40}a20 20 0 0 1 20 -20z" fill="{f}" stroke="{N}" stroke-width="11" stroke-linejoin="round"/><text x="0" y="{q}" text-anchor="middle" font-family="Br" font-weight="800" font-size="{z}" fill="{N}">{t}</text></g>' for x,y,a,b,f,t,z,q in((120,96,72,62,'#fff','?',104,34),(352,120,92,76,'url(#t2)','?',140,46),(588,92,70,62,'#fff','?',104,34)))+f'<g transform="translate(618 214)">'+''.join(f'<circle cx="{i*34}" r="10" fill="{N}"/>' for i in range(3))+'</g>',
+'tot':''}
+def pied(a,b):return f'<div style="position:absolute;left:52px;right:52px;top:{{Y}}px;border-top:5px dashed {N};padding-top:18px;display:flex;justify-content:space-between;align-items:end"><b style="font-size:58px;line-height:1">{a}</b><b style="font-size:118px;line-height:.8;letter-spacing:-.07em;margin-right:8px">{b}</b></div>'
+def tk(j,t,s,d,R,a,b,dy=116,fs=36,z=.96,h1=112,k_=''):
+    n=len(R);y=0
+    h=f'<span class="x" style="left:54px;top:62px;font:600 31px/1 Mo;letter-spacing:-.02em">{j}</span><span class="x" style="right:54px;top:62px;font:600 31px/1 Mo;letter-spacing:-.02em">{k_}</span><h1 class="x" style="left:46px;top:112px;font-size:{h1}px;line-height:.9;letter-spacing:-.065em">{t}</h1><i class="x" style="left:52px;top:{118+h1*.9:.0f}px;font-size:62px;line-height:1.06">{s}</i>'
+    y=118+h1*.9+88;g=''
+    if d:g+=f'<g transform="translate({52 if d!="mar" else 134} {y:.0f}) scale({.994 if d!="mar" else .76})">{TR}{DE[d]}</g>';y+=276 if d!='mar' else 206
+    h2,g2=rangs(R,52,y+8,dy,k=N,fs=fs,s=z,c='#fff',l='#fff',p='#fff');y+=8+n*dy+2
+    h+=h2+pied(a,b).replace('{Y}',f'{y:.0f}');y+=18+118+46
+    return f'<div style="position:absolute;inset:0;color:{N}">{h}{SV(g+g2,800,1600)}</div>',int(y)
+P=[('LUNDI','Cinq demandes','arrivées par cinq chemins','lun',[('post','Annoncer le loto','sur Facebook'),('site','Prévenir des travaux','sur le site'),('agenda','Corriger une date','dans l’agenda'),('photo','Trier les photos','de la cérémonie, pour Instagram'),('affiche','Relayer le tournoi','à l’affichage')],['20 min','20 min','15 min','45 min','20 min'],'2 h','2 h'),
+('MARDI','Les vœux','une soirée, six supports','mar',[('lettre','L’invitation','par courrier'),('site','L’annonce','sur le site'),('ecran','Le diaporama de l’année','à projeter'),('papier','Le discours','à mettre en page'),('photo','Les photos de la soirée','sur Facebook'),('presse','L’article','dans le bulletin')],['1 h','20 min','2 h','30 min','30 min','40 min'],'5 h','7 h'),
+('MERCREDI','Un guichet','trois horaires différents','mer',[('horaire','Trouver le bon','auprès du service'),('site','Le corriger','sur le site'),('carte','Le corriger','sur la fiche Google'),('affiche','Refaire l’affiche','sur la porte')],['15 min','15 min','15 min','15 min'],'1 h','8 h'),
+('JEUDI, 16 H','Un arbre tombe','la route est fermée','jeu',[('radio','Vérifier l’information','auprès des services'),('site','Prévenir','sur le site et Facebook'),('panneau','Afficher la déviation','sur le panneau lumineux'),('post','Annoncer la réouverture','partout où l’on a prévenu')],['15 min','20 min','10 min','15 min'],'1 h','9 h'),
+('VENDREDI','Douze messages','attendent une réponse','ven',[('post','« Les encombrants, quand ? »','sous la photo des vœux'),('mail','« Qui répare le lampadaire ? »','en message privé'),('post','« La route est rouverte ? »','sous l’alerte de jeudi')],['5 min','5 min','5 min'],'1 h','10 h')]
+def duree(t):return t.replace(' ','&nbsp;')
+def pg(p,i):
+    """en-tête, dessin, lignes chiffrées, total du jour, cumul reporté sur la page suivante"""
+    j,t,s,d,R,D,a,c=p;n=len(R);A=108 if len(t)<13 else 98;H=1240
+    h=f'<span class="x" style="left:54px;top:56px;font:600 36px/1 Mo;letter-spacing:-.03em">{j}</span><h1 class="x" style="left:48px;top:104px;font-size:{A}px;line-height:.95;letter-spacing:-.035em">{t}</h1><i class="x" style="left:52px;top:{112+A}px;font-size:60px;line-height:1.1;letter-spacing:-.04em">{s}</i>'
+    y=112+A+84;z={6:.62,5:.74,4:.92,3:1.0}[n];dh={6:158,5:196,4:246,3:266}[n];g=f'<g transform="translate({400-348*z:.0f} {y}) scale({z})">{TR}{DE[d]}</g>' if d else '';y+=dh+16 if d else 34
+    bas=1004;dy=(bas-22-y)/n
+    for k,(r,q) in enumerate(zip(R,D)):
+        yy=y+k*dy;zz=.84 if n<6 else .78;g+=ic(r[0],52,yy+2,zz,k=N,c='#fff',l='#fff',p='#fff');h+=f'<b class="x" style="left:148px;top:{yy+2:.0f}px;font-size:{37 if len(r[1])<30 else 34}px;line-height:1.1;letter-spacing:-.03em">{r[1]}</b><p class="x" style="left:148px;top:{yy+42:.0f}px;font:500 34px/1.2 It;letter-spacing:-.02em">{r[2]}</p><span class="x" style="right:54px;top:{yy+22:.0f}px;font:600 38px/1 Mo;letter-spacing:-.07em">{duree(q)}</span>'
+    v={'VENDREDI':'Total de la semaine'}.get(j,'Depuis lundi' if i else 'Déjà');J=j.split(',')[0].capitalize()
+    if j=='VENDREDI':h=h.replace('5&#8239;min</span>','5&#8239;min</span>')
+    h+=f'<div style="position:absolute;left:52px;right:52px;top:{bas}px;border-top:5px dashed {N}"></div><span class="x" style="left:54px;top:{bas+26}px;font:600 38px/1 Mo;letter-spacing:-.05em">{J+(" (12 x 5 min)" if j=="VENDREDI" else "")}</span><span class="x" style="right:54px;top:{bas+26}px;font:600 38px/1 Mo;letter-spacing:-.05em">{duree(a)}</span><b class="x" style="left:52px;top:{bas+114}px;font-size:{66 if j!="VENDREDI" else 55}px;line-height:1;letter-spacing:-.03em">{v}</b><b class="x" style="right:52px;top:{bas+84}px;font-size:118px;line-height:1;letter-spacing:-.04em">{duree(c)}</b>'
+    return f'<div style="position:absolute;inset:0;color:{N}">{h}{SV(g,800,H)}</div>'
+def seul(jj,t,s,R,pa,pb,A=108,L=('','')):
+    h=f'<span class="x" style="left:54px;top:56px;font:600 36px/1 Mo;letter-spacing:-.03em">{jj}</span><h1 class="x" style="left:48px;top:104px;font-size:{A}px;line-height:.95;letter-spacing:-.035em">{t}</h1><i class="x" style="left:52px;top:{112+A}px;font-size:60px;line-height:1.1;letter-spacing:-.04em">{s}</i>';g='';y0=348;dy=(1004-y0)/len(R)
+    for k,(q,a,b) in enumerate(R):
+        yy=y0+k*dy;g+=(f'<path d="M52 {yy-10}H748" stroke="{N}" stroke-width="3" stroke-dasharray="3 9"/>' if k else '')+ic(q,52,yy+34,1.2,k=N,c='#fff',l='#fff',p='#fff');h+=f'<b class="x" style="left:196px;top:{yy+22:.0f}px;font-size:46px;line-height:1.1;letter-spacing:-.03em">{a}</b><p class="x" style="left:197px;top:{yy+78:.0f}px;font:500 37px/1.3 It;letter-spacing:-.02em">{b}</p>'
+    h+=f'<div style="position:absolute;left:52px;right:52px;top:1004px;border-top:5px dashed {N}"></div><span class="x" style="left:54px;top:1030px;font:600 38px/1 Mo;letter-spacing:-.05em">{L[0]}</span><span class="x" style="right:54px;top:1030px;font:600 38px/1 Mo;letter-spacing:-.05em">{L[1]}</span><b class="x" style="left:52px;top:1118px;font-size:66px;line-height:1;letter-spacing:-.03em">{pa}</b><b class="x" style="right:52px;top:1088px;font-size:118px;line-height:1;letter-spacing:-.04em">{pb}</b>'
+    return f'<div style="position:absolute;inset:0;color:{N}">{h}{SV(g,800,1240)}</div>'
+def couverture():
+    r=np.random.default_rng(5);x=0;bars=''
+    while x<700:
+        w=int(r.choice([3,3,5,8,11]));bars+=f'<rect x="{x}" y="0" width="{w}" height="96" fill="#111"/>';x+=w+int(r.choice([3,4,6,9]))
+    L=''.join(f'<div style="display:grid;grid-template-columns:1fr auto;align-items:end;margin-top:17px"><div><span style="font:600 25px/1 Mo;letter-spacing:.02em">{a}</span><br><span style="font:600 38px/1.2 Mo;letter-spacing:-.06em">{b}</span></div><b style="font-size:62px;line-height:.92;letter-spacing:-.04em">{duree(c)}</b></div>' for a,b,c in (('LUNDI','Cinq demandes','2 h'),('MARDI','La soirée des vœux','5 h'),('MERCREDI','Des horaires à corriger','1 h'),('JEUDI','Une route fermée','1 h'),('VENDREDI','Douze messages','1 h')))
+    return f'''<div style="position:absolute;inset:0;padding:88px 52px 0;color:#111"><h1 style="font-size:126px;line-height:.9;letter-spacing:-.04em;white-space:nowrap;margin-left:-6px">Une semaine</h1><h1 style="font-size:126px;line-height:.94;letter-spacing:-.04em;margin-left:-6px">de com</h1><i style="display:block;font-size:74px;line-height:1.06;margin-top:12px;white-space:nowrap;letter-spacing:-.045em">combien d’heures ?</i><span style="display:block;font:600 29px/1 Mo;margin-top:22px;letter-spacing:-.03em">EXEMPLE, COMMUNE DE 3 000 HABITANTS</span>
+<div style="border-top:5px dashed #111;margin:20px 0 0"></div>{L}<div style="border-top:5px dashed #111;margin:22px 0 0"></div>
+<div style="display:flex;justify-content:space-between;align-items:end;margin-top:20px"><b style="font-size:84px;line-height:.9;letter-spacing:-.03em">Total</b><b style="font-size:142px;line-height:.82;letter-spacing:-.045em">10&nbsp;h</b></div>
+<div style="display:flex;justify-content:space-between;margin-top:20px;font:600 38px/1.2 Mo;letter-spacing:-.06em"><span>Prévu au planning</span><span>0 h</span></div>
+<svg style="position:static;margin-top:20px" width="696" height="84" viewBox="0 0 696 84">{bars}</svg></div>'''
+def thermique(t,hl=()):
+    a=t[...,3].astype('f4')/255*(1-t[...,:3].astype('f4').mean(2)/255);h,w=a.shape;yy,xx=np.mgrid[0:h,0:w].astype('f4');den=.93+.035*np.sin(yy*np.pi/2.2)+.035*bruit(h,w,1.5,2)+.035*bruit(1,w,3,4)+.03*bruit(h,1,20,5)
+    for c in(233,612,1290):den*=1-.34*np.exp(-((xx-c)/1.7)**2)
+    pap=np.ones((h,w,3),'f4')*np.array([0xF5,0xF8,0xFA],'f4')/255
+    # un coup de surligneur, par-dessus l'impression
+    for x0,y0,x1,y1,c in hl:
+        m=np.zeros((h,w),'u1');r=np.random.default_rng(int(y0));n=26;X=np.linspace(x0,x1,n)*2;u=np.r_[np.c_[X,(y0+r.normal(0,1.6,n)+np.linspace(3,-3,n))*2],np.c_[X[::-1],(y1+r.normal(0,1.6,n)+np.linspace(-3,3,n))*2]];cv2.fillPoly(m,[np.int32(u)],255,cv2.LINE_AA);k=m.astype('f4')/255*(.90+.05*bruit(1,w,40,3)+.03*bruit(h,w,60,2));C=np.array([int(c[i:i+2],16) for i in(5,3,1)],'f4')/255;pap*=1-k[...,None]*(1-C)
+    im=pap*(1-a*np.clip(den,0,1))[...,None]+(a*np.clip(den,0,1))[...,None]*np.array([.085,.06,.055])*np.minimum(pap*1.3,1);return (np.clip(im,0,1)*255).astype('u1')
+if __name__=='__main__':
+    co=['#FFB9A3','#CFC1FF'];PP=[pg(p,i) for i,p in enumerate(P)]
+    PP.append(seul('ET MAINTENANT ?','Dix heures','que personne n’a prévues',[('horaire','Prises sur autre chose','l’accueil, l’état civil,<br>les dossiers en cours'),('agenda','Chaque semaine','et le mardi change de sujet'),('papier','Rarement écrites','ni fiche de poste, ni planning')],'Prévu','0&nbsp;h',108,('Cette semaine-là','10&nbsp;h')))
+    q=('LA MÊME SEMAINE','Avec Fill','il vous reste une heure',None,[('mail','Transférer','les cinq demandes de lundi'),('papier','Relire','les supports des vœux'),('horaire','Donner le bon horaire','nous le corrigeons partout'),('panneau','Nous prévenir','pour l’arbre et la route'),('post','Répondre','aux avis et aux messages')],['10 min','25 min','5 min','5 min','15 min'],'9 h','1 h');PP.append(pg(q,1).replace('>La même semaine<','>Fait par Fill<').replace('>Depuis lundi<','>Fait par vous<'))
+    for i,h in enumerate(PP):
+        q=rendre(h,800,1240);A=108 if i!=0 else 98;al=q[250:420,:,3]>120;xs=np.where((al&(q[250:420,:,:3].mean(2)<90)).any(0))[0]
+        cv2.imwrite(f't{i+2}.png',thermique(q,[(xs.min()/2-14,120,xs.max()/2+14,116+A*.98,co[i%2])]))
+    cv2.imwrite('t1.png',thermique(rendre(couverture(),800,1500),[(40,210,440,322,'#FFB9A3')]))
+    im=[cv2.resize(cv2.imread(f't{i}.png'),(520,806 if i>1 else 975),interpolation=3)[:806] for i in range(1,9)];im=[cv2.copyMakeBorder(a,8,8,8,8,0,value=(107,138,255)) for a in im];cv2.imwrite('v.jpg',np.vstack([np.hstack(im[:4]),np.hstack(im[4:])]))
