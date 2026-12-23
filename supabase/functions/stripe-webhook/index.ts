@@ -2,7 +2,7 @@
 // Trie chaque paiement par sa référence : Fill (commande:, ouverture:, mensualite:), acompte Studio ES (acompte:),
 // carte cadeau Pierceval (carte:). Seuls les paiements Fill créditent des unités.
 // Commandes Studio ES en plusieurs fois (abonnements Stripe) : chaque échéance payée, refusée, ou l'arrêt de l'abonnement
-// prévient Studio ES par mail (facture Indy par échéance, relance en cas de refus).
+// prévient Studio ES par mail (facture envoyée au client par la fonction « projet », relance en cas de refus).
 import { CLE_ENVOI, envoyerSmtp } from "../_partage/smtp.ts";
 import { gabarit } from "../_partage/courriel.ts";
 import Stripe from "npm:stripe@17.7.0";
@@ -108,12 +108,18 @@ Deno.serve(async (req) => {
     // la première échéance est déjà annoncée par le mail « Commande en N fois »
     if (evt.type === "invoice.paid" && o.billing_reason === "subscription_create") return new Response("ok");
     const { data: a } = await sb.from("acompte").select("devis, structure, nom, email, mensuel, suivi, engagement").eq("id", md.acompte).maybeSingle();
+    // le prélèvement d'un projet suivi : sa facture part seule (fonction « projet »), Ewen en reçoit la copie
+    if (evt.type === "invoice.paid") {
+      const r = await fetch(`${URL_SB}/functions/v1/projet`, { method: "POST", headers: { Authorization: `Bearer ${CLE_SECRETE}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "prelevement", projet: md.projet, acompte: md.acompte, facture: o.id, montant: (o.amount_paid ?? 0) / 100 }) }).then((x) => x.json()).catch(() => null);
+      if (r?.ok) return new Response("ok");
+    }
     const qui = a?.structure || a?.nom || o.customer_email || "client";
     const euros = (c: number) => (c / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
     const lien = o.hosted_invoice_url ?? "https://dashboard.stripe.com/subscriptions";
     const devis = a?.devis ?? md.devis ?? "?";
     const [sujet, lignes] = evt.type === "invoice.paid"
-      ? [`Échéance reçue : ${qui} (${euros(o.amount_paid ?? 0)})`, [`Échéance payée par carte pour le devis n° ${devis}.`, "À faire : la facture Indy de cette échéance, même numéro de devis."]]
+      ? [`Échéance reçue : ${qui} (${euros(o.amount_paid ?? 0)})`, [`Échéance payée par carte pour le devis n° ${devis}.`, "À faire : la facture de cette échéance, dans Hors-champ, « Mes factures »."]]
       : evt.type === "invoice.payment_failed"
       ? [`Échéance refusée : ${qui} (${euros(o.amount_due ?? 0)})`, [`Le prélèvement de l'échéance du devis n° ${devis} a été refusé. Stripe réessaie automatiquement et prévient le client.`, `À faire : écrire au client${a?.email ? " (" + a.email + ")" : ""} si le deuxième essai échoue aussi.`]]
       : [`Abonnement arrêté : ${qui}`, [`L'abonnement du devis n° ${devis} est arrêté (fin normale ou résiliation).`, "À vérifier : toutes les échéances sont-elles réglées ? Le suivi du site continue-t-il ailleurs ?"]];

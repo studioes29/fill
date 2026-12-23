@@ -155,7 +155,7 @@ Deno.serve(async (req) => {
           : r.credit_le || r.credit_au_1er
             ? `Les unités de cette période seront créditées ${r.credit_le ? `le ${jourMois(String(r.credit_le))}` : "à son premier jour"}, date de son échéance.`
             : r.nouveau === false ? "Paiement déjà enregistré (notification en double)." : "Unités déjà présentes sur l’espace pour cette période.",
-      "Pensez à marquer la facture correspondante comme payée dans Indy.",
+      "La facture de ce mois se fait dans Hors-champ, « Mes factures ».",
     ];
     if (r.sans_organisation) texte.splice(0, 2, `Paiement Fill reçu sans organisation rattachée (session ${echap(r.session)}, ${r.montant != null ? euros(Number(r.montant)) : ""}). À rattacher à la main.`);
     if (r.nouveau === false && !r.doublon) return new Response("ok", { headers: h });
