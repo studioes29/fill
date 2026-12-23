@@ -1,5 +1,17 @@
 import { CLE_PUBLIABLE, CLE_SECRETE, cors, SITE } from '../_partage/cles.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
+import { envoyerSmtp } from "../_partage/smtp.ts";
+import { gabarit, prenomDe } from "../_partage/courriel.ts";
+import { mailInvite } from "../_partage/regles/mails.ts";
+// Le lien est créé par Supabase (generateLink) et le mail part de contact@studioes.fr, au gabarit commun :
+// mêmes droits et même durée de vie que l'invitation d'origine.
+const echap = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const ecrire = async (adresse, nom, d) => {
+  const brut = mailInvite(d), m = mailInvite({ ...d, invitant: echap(d.invitant), organisation: echap(d.organisation), lien: echap(d.lien) });
+  const r = await envoyerSmtp({ sender: { name: "Fill", email: "contact@studioes.fr" }, to: [{ email: adresse, name: nom }],
+    replyTo: { email: "contact@studioes.fr", name: "Fill" }, subject: brut.sujet, htmlContent: gabarit({ ...m, bonjour: echap(prenomDe(nom)) }) });
+  return r.ok;
+};
 var json = (corps, status = 200) => new Response(JSON.stringify(corps), { status, headers: { ...cors, "content-type": "application/json" } });
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -24,15 +36,17 @@ Deno.serve(async (req) => {
   if (existant && existant.organisation_id !== org.id) return json({ erreur: "Cette adresse a déjà un accès Fill pour une autre structure" }, 409);
   if (existant?.actif) return json({ erreur: "Cette personne a déjà accès à votre espace" }, 409);
   const plafondMensuel = role === "contributeur" ? Math.max(0, Math.min(500, Math.round(Number(plafond) || 0))) : 0;
+  const commun = { invitant: moi.nom, organisation: org.nom, role, plafond: plafondMensuel };
   if (existant) {
     await admin.from("profil").update({ actif: true, role, plafond_mensuel: plafondMensuel, nom: nomPropre }).eq("id", existant.id);
-    await admin.auth.resetPasswordForEmail(adresse, { redirectTo: `${SITE}/` });
+    const { data: l } = await admin.auth.admin.generateLink({ type: "recovery", email: adresse, options: { redirectTo: `${SITE}/` } });
+    const parti = l?.properties?.action_link ? await ecrire(adresse, nomPropre, { ...commun, rouvert: true, lien: l.properties.action_link }) : false;
+    // l'accès est rouvert même si le mail n'a pas pu partir : Supabase envoie alors le sien
+    if (!parti) await admin.auth.resetPasswordForEmail(adresse, { redirectTo: `${SITE}/` });
     return json({ id: existant.id, rouvert: true });
   }
-  const { data: inv, error } = await admin.auth.admin.inviteUserByEmail(adresse, {
-    redirectTo: `${SITE}/`,
-    data: { organisation: org.nom, invite_par: moi.nom }
-  });
+  const { data: inv, error } = await admin.auth.admin.generateLink({ type: "invite", email: adresse,
+    options: { redirectTo: `${SITE}/`, data: { organisation: org.nom, invite_par: moi.nom } } });
   if (error || !inv.user) {
     const deja = /already|registered|exists/i.test(error?.message ?? "");
     return json({ erreur: deja ? "Cette adresse a déjà un compte Fill" : "Invitation impossible pour le moment" }, deja ? 409 : 502);
@@ -41,6 +55,11 @@ Deno.serve(async (req) => {
   if (e2) {
     await admin.auth.admin.deleteUser(inv.user.id);
     return json({ erreur: "Invitation impossible pour le moment" }, 500);
+  }
+  if (!await ecrire(adresse, nomPropre, { ...commun, lien: inv.properties.action_link })) {
+    await admin.from("profil").delete().eq("id", inv.user.id);
+    await admin.auth.admin.deleteUser(inv.user.id);
+    return json({ erreur: "Le mail d’invitation n’est pas parti. Vérifiez l’adresse et réessayez." }, 502);
   }
   await admin.rpc("journaliser", { org: org.id, act: "invitation", cib: inv.user.id, det: { role, par: moi.id } }).then(() => null, () => null);
   return json({ id: inv.user.id });

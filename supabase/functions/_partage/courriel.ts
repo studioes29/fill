@@ -15,6 +15,10 @@
 //   etapes     [{ titre, texte? }] : une liste numérotée, pour ce qu'il y a à faire dans l'ordre
 //   encart     { titre?, texte } : l'information à garder sous la main (adresse, date, chiffres), sur carte sombre
 //   bouton     { libelle, lien }
+//   image      { src, alt, lien? } : une image pleine largeur sous le bandeau (lancement, lettre du trimestre)
+//   carte      { fond, accent, voix, titre, suite, bouton, lien, photo? } : une carte aux couleurs du client (aperçu de son site)
+//   feuilles   [{ ton: « doux » ou « sombre », titre, suite?, texte?, lignes?, prix?, etapes?, liste?, bouton?, apres? }] :
+//              des feuilles posées sous la première, pour un message qui aborde plusieurs sujets
 //   apres      paragraphes secondaires, toujours lisibles
 //   fin        dernière ligne avant la signature (« À très vite, » par défaut, false pour ne rien mettre)
 //   interne    true pour un message adressé à Ewen : ni signature ni pied de page
@@ -39,22 +43,54 @@ const encart = (e, m) => e ? `<table ${T} style="margin:8px 0 22px"><tr><td bgco
         <p style="margin:0;font:800 ${/@/.test(nu(e.texte)) ? (nu(e.texte).length > 36 ? 13 : nu(e.texte).length > 26 ? 15 : 18) : 22}px/1.25 ${TITRES};letter-spacing:-.03em;word-break:break-word;color:${m.clair}">${e.texte}</p>
       </td></tr></table>` : "";
 
-const montants = (l, m) => `<table ${T} style="margin:6px 0 24px">
-        ${l.map(([k, v], i) => `<tr><td valign="baseline" style="padding:13px 14px 13px 0;${i ? `border-top:1px solid ${m.trait};` : ""}font:400 17px/1.4 ${POLICE};color:#2A2724">${k}</td><td valign="baseline" align="right" style="padding:13px 0;${i ? `border-top:1px solid ${m.trait};` : ""}font:800 18px/1.3 ${TITRES};letter-spacing:-.03em;white-space:nowrap;color:${m.encre}">${v}</td></tr>`).join("")}
+const montants = (l, m, voix) => `<table ${T} style="margin:6px 0 24px">
+        ${l.map(([k, v], i) => `<tr><td valign="baseline" style="padding:13px 14px 13px 0;${i ? `border-top:1px solid ${m.trait};` : ""}font:400 17px/1.4 ${POLICE};color:${voix === "#57514B" ? "#2A2724" : voix}">${k}</td><td valign="baseline" align="right" style="padding:13px 0;${i ? `border-top:1px solid ${m.trait};` : ""}font:800 18px/1.3 ${TITRES};letter-spacing:-.03em;white-space:nowrap;color:${m.encre}">${v}</td></tr>`).join("")}
       </table>`;
 
-const table = (l, m, prix) => !l?.length ? "" : prix ? montants(l, m) : `<table ${T} style="margin:6px 0 24px">
-        ${l.map(([k, v], i) => `<tr><td valign="baseline" width="34%" style="padding:13px 10px 13px 0;${i ? `border-top:1px solid ${m.trait};` : ""}font:italic 400 18px/1.35 ${SUITE};letter-spacing:-.02em;color:#57514B">${k}</td><td valign="baseline" style="padding:13px 0;${i ? `border-top:1px solid ${m.trait};` : ""}font:800 18px/1.3 ${TITRES};letter-spacing:-.03em;color:${m.encre}">${v}</td></tr>`).join("")}
+const table = (l, m, prix, voix = "#57514B") => !l?.length ? "" : prix ? montants(l, m, voix) : `<table ${T} style="margin:6px 0 24px">
+        ${l.map(([k, v], i) => `<tr><td valign="baseline" width="34%" style="padding:13px 10px 13px 0;${i ? `border-top:1px solid ${m.trait};` : ""}font:italic 400 18px/1.35 ${SUITE};letter-spacing:-.02em;color:${voix}">${k}</td><td valign="baseline" style="padding:13px 0;${i ? `border-top:1px solid ${m.trait};` : ""}font:800 18px/1.3 ${TITRES};letter-spacing:-.03em;color:${m.encre}">${v}</td></tr>`).join("")}
       </table>`;
 
-const etapes = (l, m) => l?.length ? `<table ${T} style="margin:4px 0 16px">
+const etapes = (l, m, voix = "#4A453F") => l?.length ? `<table ${T} style="margin:4px 0 16px">
         ${l.map((x, i) => `<tr>
           <td width="58" valign="top" style="padding:0 0 22px;font:800 54px/.86 ${TITRES};letter-spacing:-3px;color:${m.encre}">${i + 1}</td>
           <td valign="top" style="padding:0 0 22px">
             <p style="margin:0;font:800 20px/1.15 ${TITRES};letter-spacing:-.7px;color:${m.encre}">${x.titre}</p>
-            ${x.texte ? `<p style="margin:5px 0 0;font:400 16px/1.5 ${POLICE};color:#4A453F">${x.texte}</p>` : ""}
+            ${x.texte ? `<p style="margin:5px 0 0;font:400 16px/1.5 ${POLICE};color:${voix}">${x.texte}</p>` : ""}
           </td></tr>`).join("")}
       </table>` : "";
+
+const bouton = (b, fond, voix) => b ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 24px"><tr><td bgcolor="${fond}" style="border-radius:18px;background:${fond}"><a href="${b.lien}" style="display:inline-block;padding:20px 28px;font:800 19px/1.1 ${TITRES};letter-spacing:-.02em;color:${voix};text-decoration:none;border-radius:18px">${b.libelle}&nbsp;&nbsp;<span style="font-family:Arial,sans-serif;font-weight:400">&rarr;</span></a></td></tr></table>` : "";
+
+const liste = (l, voix) => l?.length ? `<table ${T} style="margin:2px 0 16px">
+        ${l.map((t) => `<tr><td width="24" valign="top" style="padding:8px 0 0"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="10" height="10" bgcolor="#FF8A6B" style="width:10px;height:10px;border-radius:5px;background:#FF8A6B;font-size:0;line-height:0">&nbsp;</td></tr></table></td><td valign="top" style="padding:0 0 10px;font:400 17px/1.5 ${POLICE};color:${voix}">${t}</td></tr>`).join("")}
+      </table>` : "";
+
+const image = (i) => i ? `<tr><td style="padding:0 0 8px;font-size:0;line-height:0">${i.lien ? `<a href="${i.lien}" style="text-decoration:none">` : ""}<img src="${i.src}" width="600" alt="${i.alt}" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:30px;font:700 20px/1.4 ${POLICE};color:#1A1A1A">${i.lien ? "</a>" : ""}</td></tr>` : "";
+
+const carte = (k) => k ? `<tr><td style="padding:0 0 8px"><table ${T}><tr><td bgcolor="${k.fond}" style="background:${k.fond};border-radius:30px;overflow:hidden">
+      ${k.photo ? `<a href="${k.lien}" style="text-decoration:none"><img src="${k.photo}" width="600" alt="" style="display:block;width:100%;max-width:600px;height:260px;object-fit:cover;border:0;border-radius:30px 30px 0 0"></a>` : ""}
+      <table ${T}><tr><td class="cr" style="padding:30px 36px 32px">
+        <p style="margin:0;font:800 40px/1 ${TITRES};letter-spacing:-.045em;color:${k.voix}">${k.titre}</p>
+        <p style="margin:6px 0 22px;font:italic 300 30px/1.1 ${SUITE};letter-spacing:-.03em;color:${k.accent}">${k.suite}</p>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${k.accent}" style="border-radius:18px;background:${k.accent}"><a href="${k.lien}" style="display:inline-block;padding:20px 28px;font:800 19px/1.1 ${TITRES};letter-spacing:-.02em;color:${k.fond};text-decoration:none;border-radius:18px">${k.bouton}&nbsp;&nbsp;<span style="font-family:Arial,sans-serif;font-weight:400">&rarr;</span></a></td></tr></table>
+      </td></tr></table>
+    </td></tr></table></td></tr>` : "";
+
+const feuille = (f, m, fin) => {
+  const sombre = f.ton === "sombre", fond = sombre ? (m === MARQUES.studio ? "#242424" : m.encre) : m.doux;
+  const encre = sombre ? m.clair : m.encre, voix = sombre ? "#D8D2C9" : "#2A2724", mm = { ...m, encre, trait: sombre ? "#4A4744" : "#C6B9E3" };
+  return `<tr><td style="padding:8px 0 0"><table ${T}><tr><td class="cr" bgcolor="${fond}" style="background:${fond};border-radius:30px;padding:32px 36px 14px">
+      <h2 style="margin:0 0 18px;font:800 32px/1.04 ${TITRES};letter-spacing:-.045em;color:${encre}">${colle(f.titre)}${f.suite ? `<br><span style="font:italic 300 28px/1.12 ${SUITE};letter-spacing:-.03em">${colle(f.suite)}</span>` : ""}</h2>
+      ${(f.texte ?? []).map((t) => `<p style="margin:0 0 16px;font:400 17px/1.55 ${POLICE};color:${voix}">${t}</p>`).join("\n      ")}
+      ${table(f.lignes, mm, f.prix, voix)}
+      ${etapes(f.etapes, mm, voix)}
+      ${liste(f.liste, voix)}
+      ${bouton(f.bouton, encre, sombre ? "#1A1A1A" : m.clair)}
+      ${(f.apres ?? []).map((t) => `<p style="margin:0 0 14px;font:400 15px/1.55 ${POLICE};color:${sombre ? "#BDB6AC" : "#57514B"}">${t.replace(/<a (?!style)/g, `<a style="color:${encre}" `)}</p>`).join("\n      ")}
+      ${fin ? `<p style="margin:22px 0 16px;font:italic 400 21px/1.3 ${SUITE};letter-spacing:-.02em;color:${encre}">${fin}</p>` : ""}
+    </td></tr></table></td></tr>`;
+};
 
 const nu = (t) => String(t ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const lettres = (b) => `@font-face{font-family:'Bricolage Grotesque';font-weight:200 800;src:url(${b}/br.woff2) format('woff2')}@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(${b}/it.woff2) format('woff2')}@font-face{font-family:Urbanist;font-style:italic;font-weight:100 900;src:url(${b}/ur-i.woff2) format('woff2')}`;
@@ -84,6 +120,7 @@ const message = (c) => {
 <table ${T} bgcolor="${m.fond}" style="background:${m.fond}"><tr><td align="center" style="padding:14px 10px 30px">
   <table ${T} style="max-width:600px">
     <tr><td style="padding:0 0 8px;font-size:0;line-height:0"><a href="https://${m.site}" style="text-decoration:none"><img src="${entete}" width="600" alt="${alt}" style="display:block;width:100%;max-width:600px;height:auto;border:0;font:700 20px/1.4 ${POLICE};color:${fill ? m.encre : m.clair}"></a></td></tr>
+    ${image(c.image)}${carte(c.carte)}
     <tr><td class="cr" bgcolor="${m.feuille}" style="background:${m.feuille};border-radius:30px;padding:36px 36px 14px">
       <h1 style="margin:0 0 22px;font:800 ${taille}px/1.02 ${TITRES};letter-spacing:-.045em;color:${m.encre}">${c.titre}${c.suite ? `<br><span style="font:italic 300 ${nu(c.suite).replace(/&nbsp;/g, " ").length > 34 ? 27 : Math.min(taille, 38)}px/1.1 ${SUITE};letter-spacing:-.03em">${c.suite}</span>` : ""}</h1>
       ${c.bonjour == null ? "" : `<p style="${P}">Bonjour${c.bonjour ? " " + c.bonjour : ""},</p>`}
@@ -91,10 +128,11 @@ const message = (c) => {
       ${table(c.lignes, m, c.prix)}
       ${etapes(c.etapes, m)}
       ${encart(c.encart, m)}
-      ${c.bouton ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 24px"><tr><td bgcolor="${m.encre}" style="border-radius:18px;background:${m.encre}"><a href="${c.bouton.lien}" style="display:inline-block;padding:20px 28px;font:800 19px/1.1 ${TITRES};letter-spacing:-.02em;color:${m.clair};text-decoration:none;border-radius:18px">${c.bouton.libelle}&nbsp;&nbsp;<span style="font-family:Arial,sans-serif;font-weight:400">&rarr;</span></a></td></tr></table>` : ""}
+      ${bouton(c.bouton, m.encre, m.clair)}
       ${(c.apres ?? []).map((t) => `<p style="${P2}">${t}</p>`).join("\n      ")}
-      ${c.interne || c.fin === false ? "" : `<p style="margin:22px 0 16px;font:italic 400 21px/1.3 ${SUITE};letter-spacing:-.02em;color:${m.encre}">${c.fin ?? "À très vite,"}</p>`}
+      ${c.interne || c.fin === false || c.feuilles?.length ? "" : `<p style="margin:22px 0 16px;font:italic 400 21px/1.3 ${SUITE};letter-spacing:-.02em;color:${m.encre}">${c.fin ?? "À très vite,"}</p>`}
     </td></tr>
+    ${(c.feuilles ?? []).map((f, i, l) => feuille(f, m, i === l.length - 1 && c.fin !== false ? c.fin ?? "À très vite," : "")).join("\n    ")}
     ${c.interne ? "" : `<tr><td style="padding:8px 0 0;font-size:0;line-height:0"><a href="${RDV}" style="text-decoration:none"><img src="${m.images}/sig.png" width="600" alt="${m.signe}" style="display:block;width:100%;max-width:600px;height:auto;border:0;font:400 15px/1.5 ${POLICE};color:${fill ? m.encre : m.clair}"></a></td></tr>
     <tr><td style="padding:18px 16px 0;font:400 13px/1.6 ${POLICE};color:${m.pied}">
       ${m.role} <a href="https://${m.site}" style="color:${m.pied};text-decoration:none">${m.site}</a><br>
