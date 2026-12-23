@@ -16,6 +16,8 @@ const DEPOT = /^https:\/\/raw\.githubusercontent\.com\/studioes29\/dossiers\/[0-
 const echap = (t: unknown) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const sain = (n: string) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]+/g, '-').slice(0, 90) || 'fichier';
 const MIME: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', pdf: 'application/pdf', mp4: 'video/mp4', html: 'text/html', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', zip: 'application/zip', svg: 'image/svg+xml', gif: 'image/gif' };
+// le format se lit dans le fichier lui-même : un aperçu nommé « Affiche », sans extension, reste une image
+const format = (o: Uint8Array, nom: string) => { const t = String.fromCharCode(...o.slice(0, 12)); return t.startsWith('\x89PNG') ? 'image/png' : o[0] === 0xff && o[1] === 0xd8 ? 'image/jpeg' : t.startsWith('RIFF') && t.endsWith('WEBP') ? 'image/webp' : t.startsWith('GIF8') ? 'image/gif' : t.startsWith('%PDF') ? 'application/pdf' : MIME[nom.split('.').pop()!.toLowerCase()] ?? 'application/octet-stream'; };
 const hex = (b: Uint8Array) => { let s = '\\x'; for (const x of b) s += x.toString(16).padStart(2, '0'); return s; };
 
 Deno.serve(async (req) => {
@@ -56,15 +58,20 @@ Deno.serve(async (req) => {
       const lire = async (src: string) => { if (!/^[a-z0-9._-]+\.bin$/.test(src)) throw new Error(`nom de fichier refusé : ${src}`); const r = await fetch(b.base + src); if (!r.ok) throw new Error(`${src} introuvable (${r.status})`); const o = new Uint8Array(await r.arrayBuffer()); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: o.slice(0, 12) }, cle, o.slice(12))); };
       const pieces: unknown[] = [], fichiers: Record<string, unknown>[] = []; let n = 0;
       for (const f of b.fichiers) {
-        const mime = MIME[String(f.nom ?? '').split('.').pop()!.toLowerCase()] ?? 'application/octet-stream';
-        if (f.role === 'apercu' || (c.projet_id && f.role === 'livrable' && f.src)) { const o = await lire(f.src); pieces.push({ creation_id: c.id, projet_id: c.projet_id, demande_id: c.demande_id, genre: 'apercu', nom: f.libelle ?? f.nom, livrable: f.livrable ?? null, mime, octets: hex(o), ordre: n++ }); continue; }
+        if (f.role === 'apercu' || (c.projet_id && f.role === 'livrable' && f.src)) { const o = await lire(f.src); pieces.push({ creation_id: c.id, projet_id: c.projet_id, demande_id: c.demande_id, genre: 'apercu', nom: f.libelle ?? f.nom, livrable: f.livrable ?? null, mime: format(o, String(f.nom ?? '')), tour: b.tour ?? c.tour + 1, octets: hex(o), ordre: n++ }); continue; }
         if (f.role === 'source') continue;
         const e: Record<string, unknown> = { nom: f.nom ?? f.libelle, type: f.type, livrable: f.livrable, libelle: f.libelle, legende: f.legende || undefined, contenu: f.contenu || undefined };
-        if (f.src) { const chemin = `${c.demande.organisation_id}/${c.demande_id}/v${c.tour + 1}-${c.id.slice(0, 8)}-${sain(f.nom)}`; const { error } = await sb.storage.from('fichiers').upload(chemin, await lire(f.src), { contentType: mime, upsert: true }); if (error) throw new Error(`${f.nom} : ${error.message}`); e.chemin = chemin; }
+        if (f.src && !b.tour) { const o = await lire(f.src), chemin = `${c.demande.organisation_id}/${c.demande_id}/v${c.tour + 1}-${c.id.slice(0, 8)}-${sain(f.nom)}`; const { error } = await sb.storage.from('fichiers').upload(chemin, o, { contentType: format(o, String(f.nom ?? '')), upsert: true }); if (error) throw new Error(`${f.nom} : ${error.message}`); e.chemin = chemin; }
         fichiers.push(e);
       }
+      // « tour » : remet dans l'historique les images d'une version passée, sans rien changer d'autre
+      if (b.tour) { if (b.tour >= c.tour) throw new Error('seule une version passée se range dans l’historique'); await sb.from('hc_piece').delete().eq('creation_id', c.id).eq('genre', 'archive').eq('tour', b.tour); for (const p of pieces) await sb.from('hc_piece').insert({ ...(p as Record<string, unknown>), genre: 'archive' }); return new Response('ok'); }
       if (!pieces.length && !fichiers.some((f) => f.legende || f.contenu)) throw new Error('aucun aperçu déposé');
-      await sb.from('hc_piece').delete().eq('creation_id', c.id).in('genre', ['apercu', 'photo']);
+      // la version d'avant reste consultable dans l'historique ; les restes d'un dépôt manqué et les photos de travail s'effacent
+      await sb.from('hc_piece').delete().eq('creation_id', c.id).eq('genre', 'photo');
+      await sb.from('hc_piece').delete().eq('creation_id', c.id).eq('genre', 'apercu').eq('tour', c.tour + 1);
+      if (c.tour) await sb.from('hc_piece').update({ genre: 'archive' }).eq('creation_id', c.id).eq('genre', 'apercu').eq('tour', c.tour);
+      await sb.from('hc_piece').delete().eq('creation_id', c.id).eq('genre', 'apercu');
       for (const p of pieces) { const { error } = await sb.from('hc_piece').insert(p); if (error) throw new Error(error.message); }
       const { error } = await sb.from('creation').update({ statut: 'a_valider', fichiers, tour: c.tour + 1, erreur: null, maj: new Date().toISOString() }).eq('id', c.id); if (error) throw new Error(error.message);
       await prevenir(`À valider : ${c.titre} (${nom})`, `${c.tour ? 'Reprise prête' : 'Première version prête'} : « ${echap(c.titre)} »`, [`Pour <b>${echap(nom)}</b>${c.demande?.livraison ? `, à livrer le ${new Date(c.demande.livraison + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}` : ''}.`, echap(b.idee ?? ''), 'Rien n’est envoyé au client avant ta validation dans Hors-champ.'].filter(Boolean));
