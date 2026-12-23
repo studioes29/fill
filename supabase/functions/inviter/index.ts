@@ -6,6 +6,8 @@ import { mailInvite } from "../_partage/regles/mails.ts";
 // Le lien est créé par Supabase (generateLink) et le mail part de contact@studioes.fr, au gabarit commun :
 // mêmes droits et même durée de vie que l'invitation d'origine.
 const echap = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// l’Espace vérifie lui-même le jeton (verifierLienEmail) : un robot de messagerie qui ouvre le lien ne le consomme pas
+const ouvrir = (jeton, type) => `${SITE}/?token_hash=${encodeURIComponent(jeton)}&type=${type}`;
 const ecrire = async (adresse, nom, d) => {
   const brut = mailInvite(d), m = mailInvite({ ...d, invitant: echap(d.invitant), organisation: echap(d.organisation), lien: echap(d.lien) });
   const r = await envoyerSmtp({ sender: { name: "Fill", email: "contact@studioes.fr" }, to: [{ email: adresse, name: nom }],
@@ -40,7 +42,7 @@ Deno.serve(async (req) => {
   if (existant) {
     await admin.from("profil").update({ actif: true, role, plafond_mensuel: plafondMensuel, nom: nomPropre }).eq("id", existant.id);
     const { data: l } = await admin.auth.admin.generateLink({ type: "recovery", email: adresse, options: { redirectTo: `${SITE}/` } });
-    const parti = l?.properties?.action_link ? await ecrire(adresse, nomPropre, { ...commun, rouvert: true, lien: l.properties.action_link }) : false;
+    const parti = l?.properties?.hashed_token ? await ecrire(adresse, nomPropre, { ...commun, rouvert: true, lien: ouvrir(l.properties.hashed_token, "recovery") }) : false;
     // l'accès est rouvert même si le mail n'a pas pu partir : Supabase envoie alors le sien
     if (!parti) await admin.auth.resetPasswordForEmail(adresse, { redirectTo: `${SITE}/` });
     return json({ id: existant.id, rouvert: true });
@@ -56,7 +58,7 @@ Deno.serve(async (req) => {
     await admin.auth.admin.deleteUser(inv.user.id);
     return json({ erreur: "Invitation impossible pour le moment" }, 500);
   }
-  if (!await ecrire(adresse, nomPropre, { ...commun, lien: inv.properties.action_link })) {
+  if (!await ecrire(adresse, nomPropre, { ...commun, lien: ouvrir(inv.properties.hashed_token, "invite") })) {
     await admin.from("profil").delete().eq("id", inv.user.id);
     await admin.auth.admin.deleteUser(inv.user.id);
     return json({ erreur: "Le mail d’invitation n’est pas parti. Vérifiez l’adresse et réessayez." }, 502);

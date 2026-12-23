@@ -80,7 +80,16 @@ var seConnecter = async (e, t) => {
     });
     if (n.error) throw Error(messageErreurAuth(n.error.message));
   };
+// Mails d'accès au gabarit de Fill (fonction « acces ») ; si elle ne répond pas, Supabase envoie le sien.
+var demanderAcces = async (e) => {
+    let t = await clientSupabase.functions.invoke(`acces`, { body: e }).catch(() => ({ error: {} }));
+    if (!t.error) return !0;
+    let n = t.error.context;
+    if (!n || !n.status || n.status >= 500 || n.status === 404) return !1;
+    throw Error(messageErreurAuth((await n.json().catch(() => ({}))).erreur ?? ``));
+  };
 var inscrire = async (e, t, n) => {
+    if (await demanderAcces({ action: `inscription`, email: e, mdp: t, ouverture: n })) return !1;
     let r = await clientSupabase.auth.signUp({
       email: e,
       password: t,
@@ -96,6 +105,7 @@ var inscrire = async (e, t, n) => {
     return !!r.data.session;
   };
 var motDePasseOublie = async (e) => {
+    if (await demanderAcces({ action: `oublie`, email: e })) return;
     let t = await clientSupabase.auth.resetPasswordForEmail(e, {
       redirectTo: adresseRetour(),
     });
