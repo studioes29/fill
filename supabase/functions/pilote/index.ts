@@ -1,9 +1,11 @@
 // Pilote automatique de Fill, appelé par la tâche planifiée « fill-pilote » (pg_cron + pg_net) avec la clé secrète
 // ou un jeton vérifié par verifier_jeton_pilote. Il confirme les demandes déposées qui tiennent (puis lance l'atelier),
-// relance les clients en attente et émet les factures le premier jour ouvré du mois, selon les réglages de « parametre ».
+// Il passe à toute heure, tous les jours : une demande du soir ou du week-end est confirmée et produite aussitôt, mais elle
+// compte comme reçue le jour ouvré suivant, car Ewen valide du lundi au vendredi, de 7 h à 20 h. Relances et factures : ces heures-là seulement.
+// Il relance les clients en attente et émet les factures le premier jour ouvré du mois, selon les réglages de « parametre ».
 import { CLE_SECRETE } from '../_partage/cles.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
-import { ajouterJours, estOuvre, periodeDe } from '../_partage/regles/calendrier.ts';
+import { ajouterJours, ajouterOuvres, estOuvre, periodeDe } from '../_partage/regles/calendrier.ts';
 import { estimer } from '../_partage/regles/estimation.ts';
 import { aRelancer, decider } from '../_partage/regles/pilote.ts';
 import { etatPeriode } from '../_partage/regles/registre.ts';
@@ -68,6 +70,9 @@ Deno.serve(async (req) => {
     historique: (hist ?? []).filter((h) => h.demande_id === d.id).sort((a, b) => a.date.localeCompare(b.date)).map((h) => ({ date: h.date, statut: h.statut, type: h.type, par: h.par ?? "pilote" }))
   }));
   const registre = (reg ?? []).map((l) => ({ ...l, organisationId: l.organisation_id, demandeId: l.demande_id }));
+  const h = Number((/* @__PURE__ */ new Date()).toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", hourCycle: "h23" }).slice(0, 2));
+  const travail = estOuvre(auj, fermetures) && h >= 7 && h < 20;
+  const recue = estOuvre(auj, fermetures) && h < 20 ? auj : ajouterOuvres(auj, 1, fermetures); // jour d'où part le délai promis
   const bilan = { confirmees: 0, a_arbitrer: 0, relances: 0, factures: 0 };
   if (param.pilote_confirmation) {
     for (const d of demandes.filter((x) => x.statut === "deposee")) {
@@ -75,9 +80,9 @@ Deno.serve(async (req) => {
       const auteur = (profils ?? []).find((p) => p.id === d.auteurId);
       const po = await periodeOrg(o.id);
       const urgencesUtilisees = demandes.filter((x) => x.id !== d.id && x.organisationId === o.id && x.urgente && x.creee.slice(0, 10) >= po.debut && x.creee.slice(0, 10) <= po.fin).length;
-      const est = estimer({ lignes: d.lignes, urgente: d.urgente, parution: d.parution }, { formule: o.formule, depot: auj, urgencesUtilisees, disponibles: etatPeriode(registre, o.id, po.periode).disponible, fermetures });
+      const est = estimer({ lignes: d.lignes, urgente: d.urgente, parution: d.parution }, { formule: o.formule, depot: recue, urgencesUtilisees, disponibles: etatPeriode(registre, o.id, po.periode).disponible, fermetures });
       const engageAuteur = registre.filter((l) => l.periode === po.periode && l.type === "debit" && l.etat !== "restitue" && demandes.find((x) => x.id === l.demandeId)?.auteurId === d.auteurId).reduce((s, l) => s + l.unites, 0);
-      const dec = decider(d, { auj, organisation: o, estimation: est, demandes, capacite: param.capacite_semaine, fermetures, auteur: { role: auteur?.role ?? "referent", plafondMensuel: auteur?.plafond_mensuel }, engageAuteur });
+      const dec = decider(d, { auj: recue, organisation: o, estimation: est, demandes, capacite: param.capacite_semaine, fermetures, auteur: { role: auteur?.role ?? "referent", plafondMensuel: auteur?.plafond_mensuel }, engageAuteur });
       if (!dec.auto) {
         bilan.a_arbitrer++;
         continue;
@@ -95,7 +100,7 @@ Deno.serve(async (req) => {
       }
     }
   }
-  if (param.pilote_relances) {
+  if (param.pilote_relances && travail) {
     for (const d of demandes) if (aRelancer(d, auj, fermetures)) {
       const { error } = await sb.rpc("relancer", { p_demande: d.id });
       if (!error) {
@@ -104,7 +109,7 @@ Deno.serve(async (req) => {
       }
     }
   }
-  if (param.pilote_facturation) {
+  if (param.pilote_facturation && travail) {
     let premier = `${per}-01`;
     while (!estOuvre(premier, fermetures)) premier = ajouterJours(premier, 1);
     if (auj === premier) {
