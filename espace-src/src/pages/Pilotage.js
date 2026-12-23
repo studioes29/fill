@@ -73,7 +73,7 @@ var KS = H(
     1,
   ),
   jC = H(
-    `<!> <div class="feuille"><div class="w entre"><section class="carte pad bloc" aria-labelledby="t-pil"><div class="entete"><div><h2 class="t2" id="t-pil">Pilote automatique</h2><p class="mu petit">Ce que l’outil fait seul. Tout reste visible dans le journal de la production.</p></div></div> <ul class="reglages svelte-og3neb"></ul></section> <section class="carte pad bloc" aria-labelledby="t-charge"><div class="entete"><div><h2 class="t2" id="t-charge">Charge des six semaines</h2><p class="mu petit">Unités à livrer chaque semaine, face à votre capacité ; les jours fériés réduisent la semaine.</p></div> <div class="capa svelte-og3neb"><span class="libelle">Capacité</span><!><span class="petit mu">unités par semaine</span></div></div> <figure class="graph svelte-og3neb"><ol class="barres svelte-og3neb" aria-label="Charge par semaine"></ol> <figcaption class="leg tres-petit svelte-og3neb"><span class="svelte-og3neb"><i class="l-dans svelte-og3neb"></i>dans la capacité</span><span class="svelte-og3neb"><i class="l-deb svelte-og3neb"></i>au-delà</span><span class="svelte-og3neb"><i class="l-cap svelte-og3neb"></i>capacité de la semaine</span></figcaption></figure></section> <!> <!> <section class="carte pad bloc" aria-labelledby="t-fac"><div class="entete"><div><h2 class="t2" id="t-fac"> </h2><p class="mu petit">À terme échu, à la fin de la période de chaque client : abonnement, mise en place de la première période, unités hors forfait et commandées. Entreprises : récapitulatifs (R-), la facture se fait dans Indy. <a class="lien" href="./admin-virements.html">Virements reçus et liens de paiement</a></p></div> <!></div> <!></section> <section class="bloc" aria-labelledby="t-cli"><div class="entete"><h2 class="t2" id="t-cli">Clients<span class="it mu"> </span></h2></div> <ul class="clients svelte-og3neb"></ul></section></div></div> <!> <!>`,
+    `<!> <div class="feuille"><div class="w entre"><section class="carte pad bloc" aria-labelledby="t-pil"><div class="entete"><div><h2 class="t2" id="t-pil">Pilote automatique</h2><p class="mu petit">Ce que l’outil fait seul. Tout reste visible dans le journal de la production.</p></div></div> <ul class="reglages svelte-og3neb"></ul></section> <section class="carte pad bloc" aria-labelledby="t-charge"><div class="entete"><div><h2 class="t2" id="t-charge">Charge des six semaines</h2><p class="mu petit">Unités à livrer chaque semaine, face à votre capacité ; les jours fériés réduisent la semaine.</p></div> <div class="capa svelte-og3neb"><span class="libelle">Capacité</span><!><span class="petit mu">unités par semaine</span></div></div> <figure class="graph svelte-og3neb"><ol class="barres svelte-og3neb" aria-label="Charge par semaine"></ol> <figcaption class="leg tres-petit svelte-og3neb"><span class="svelte-og3neb"><i class="l-dans svelte-og3neb"></i>dans la capacité</span><span class="svelte-og3neb"><i class="l-deb svelte-og3neb"></i>au-delà</span><span class="svelte-og3neb"><i class="l-cap svelte-og3neb"></i>capacité de la semaine</span></figcaption></figure></section> <!> <!> <section class="carte pad bloc" aria-labelledby="t-fac"><div class="entete"><div><h2 class="t2" id="t-fac"> </h2><p class="mu petit">À terme échu, à la fin de la période de chaque client : abonnement, unités hors forfait et unités commandées. La facture se fait dans Indy, à partir de ce relevé. <a class="lien" href="./admin-virements.html">Virements reçus et liens de paiement</a></p></div> <!></div> <!></section> <section class="bloc" aria-labelledby="t-cli"><div class="entete"><h2 class="t2" id="t-cli">Clients<span class="it mu"> </span></h2></div> <ul class="clients svelte-og3neb"></ul></section></div></div> <!> <!>`,
     1,
   );
 function Pilotage(e, t) {
@@ -198,8 +198,8 @@ function Pilotage(e, t) {
       {
         cle: `facturation`,
         ic: `facture`,
-        nom: `Émettre les factures`,
-        det: `À la fin de la période de chaque client (sa date anniversaire), à terme échu ; préparées ici, à déposer sur Chorus Pro pour les collectivités ; récapitulatifs pour les entreprises, dont la facture se fait dans Indy.`,
+        nom: `Établir les relevés`,
+        det: `À la fin de la période de chaque client (sa date anniversaire), à terme échu. Le relevé donne le détail à facturer ; la facture se fait dans Indy, puis part sur Chorus Pro pour une collectivité.`,
       },
     ],
     te = async (e) => {
@@ -218,9 +218,9 @@ function Pilotage(e, t) {
       try {
         let e = await emettreFactures(D);
         toast(
-          `${e} facture${e > 1 ? `s` : ``} émise${e > 1 ? `s` : ``}`,
+          `${e} relevé${e > 1 ? `s` : ``} établi${e > 1 ? `s` : ``}`,
           `succes`,
-          `Collectivités : à déposer sur Chorus Pro. Entreprises : à envoyer par e-mail.`,
+          `Il reste à faire la facture de chacun dans Indy.`,
         );
       } catch (e) {
         toast(e.message, `erreur`);
@@ -780,7 +780,7 @@ function Pilotage(e, t) {
       });
       var r = R(n);
       (A(t),
-        z(() => W(r, `Émettre ${B(re).length > 1 ? `les ${B(re).length} factures` : `la facture`}`)),
+        z(() => W(r, `Établir ${B(re).length > 1 ? `les ${B(re).length} relevés` : `le relevé`}`)),
         V(`click`, t, ie),
         U(e, t));
     };
@@ -1359,7 +1359,7 @@ function Pilotage(e, t) {
   }
   (z(
     (e, t) => {
-      (W(Ne, `Factures des périodes ouvertes en ${e ?? ``}`),
+      (W(Ne, `Relevés des périodes ouvertes en ${e ?? ``}`),
         W(He, ` · unités de la période en cours de chaque client`));
     },
     [() => libelleMois(D), () => libelleMois(r)],
