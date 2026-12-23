@@ -32,9 +32,7 @@ ui/Fleche.js
 ui/Fete.js
 ui/Visite.js
 ui/couleurSelonFond.js
-pages/Connexion.js
-pages/Ouverture.js
-pages/NouveauMotDePasse.js
+regles/unites-sup.js
 ui/Bobine.js
 ui/FilEtat.js
 ui/CarteDemande.js

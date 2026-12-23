@@ -155,6 +155,14 @@ export const mailConfirmer = ({ structure, lien }) => ({
   bouton: { libelle: "Confirmer mon adresse", lien },
   apres: ["Ce lien est personnel et ne sert qu’une fois. S’il a expiré, inscrivez-vous de nouveau avec la même adresse : un autre lien part tout de suite.", "Vous n’avez rien demandé ? Ignorez ce message, aucun espace n’est ouvert."],
 });
+export const mailLien = ({ lien }) => ({
+  sujet: "Votre lien pour entrer dans l’espace Fill",
+  titre: "Votre lien", suite: "pour entrer",
+  aperçu: "Un geste, et vous êtes dans votre espace.",
+  texte: ["Touchez le bouton : votre espace s’ouvre, sans mot de passe à retrouver."],
+  bouton: { libelle: "Entrer dans mon espace", lien },
+  apres: ["Ce lien est personnel, il sert une fois et reste valable une heure. Votre mot de passe ne change pas.", "Vous n’avez rien demandé ? Ignorez ce message, et ne transmettez ce lien à personne."],
+});
 export const mailMotDePasse = ({ lien }) => ({
   sujet: "Choisissez un nouveau mot de passe",
   titre: "Un nouveau", suite: "mot de passe",

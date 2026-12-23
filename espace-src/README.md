@@ -41,7 +41,7 @@ npm run verifier
 `tests/verifier.mjs` fait deux contrôles :
 
 1. **Calendrier type** : le bundle de `../espace` (celui qui sera publié) doit porter exactement les données du calendrier type de `../assets/t.js`. Sinon le vérificateur échoue tout de suite : `assets/t.js` a été modifié sans relancer `npm run construire`.
-2. **Équivalence** : il compare l'Espace de référence (par défaut `espace/` de la branche `main`, c'est-à-dire ce que GitHub Pages sert) et un build neuf de `src/` : 123 écrans par largeur au 31 octobre 2026 (1440 et 390 px ; le nombre de fiches suit les données de démonstration), en démonstration avec les 9 profils (accueil, demandes, nouvelle demande, calendrier, unités, équipe, comptes, production, pilotage, fiches de demandes, saisie d'une demande) et en mode réel sans session (connexion, ouverture de compte, paiement annulé). Pour chaque écran : DOM rendu et styles calculés de chaque élément. Après une modification voulue, les écarts attendus apparaissent dans le dossier indiqué ; tout autre écart est une régression.
+2. **Équivalence** : il compare l'Espace de référence (par défaut `espace/` de la branche `main`, c'est-à-dire ce que GitHub Pages sert) et un build neuf de `src/` : 123 écrans par largeur au 31 octobre 2026 (1440 et 390 px ; le nombre de fiches suit les données de démonstration), en démonstration avec les 9 profils (accueil, demandes, nouvelle demande, calendrier, unités, équipe, comptes, production, pilotage, fiches de demandes, saisie d'une demande) et en mode réel sans session (renvoi vers les pages d’accès). Pour chaque écran : DOM rendu et styles calculés de chaque élément. Après une modification voulue, les écarts attendus apparaissent dans le dossier indiqué ; tout autre écart est une régression.
 
 Autres références : `npm run verifier -- --ref origin/main` (ou toute révision git), `npm run verifier -- --ref .` (le dossier `../espace` tel qu'il est sur le disque, utile juste après un `npm run construire` pour s'assurer qu'il n'y a plus aucun écart).
 
@@ -64,7 +64,7 @@ Limite : les états au survol, au focus et les pseudo-éléments (`::placeholder
 | `livraison.js`, `regles/livrables.js` | livraison par livrable dans la fiche, côté Fill : une ligne par élément commandé (`livrablesAttendus` : un par unité de quantité, un seul pour le bulletin, plusieurs fichiers pour un reportage photo, rien pour le point de suivi et la modération), texte pré-rempli par le premier jet de l'atelier, « Livrer pour validation » grisé tant qu'une ligne est vide. `livrerVersion` refuse aussi une version incomplète (`livrablesManquants`). Chaque fichier porte `livrable` (clé) et `libelle` (nom), repris par la page de relecture pour nommer ses volets. Contrôle : `node tests/livraison.mjs` (5 contrôles, axe compris) |
 | `preferences.js` | bloc « Vos e-mails » ajouté sous l'équipe (menu Équipe) pour chaque compte client : un interrupteur « Un e-mail à chaque étape » (colonne `profil.mails_etapes`, fonction `regler_mails_etapes` ; en démonstration, gardé dans le navigateur). Contrôle : `node tests/preferences.mjs` (8 contrôles, axe compris) |
 | `gestes.js`, `transfert.js` | modules ajoutés par-dessus les écrans, sans toucher aux composants. `transfert.js` : le lien `?mail=<identifiant>` des réponses de l'adresse de transfert ouvre la nouvelle demande pré-remplie (lecture de `mail_recu`, saisie gardée), puis `mail_rattacher` joint les pièces du mail à l'envoi. Contrôle : `node tests/transfert.mjs` (Supabase simulé) |
-| `pages/` | écrans : Connexion, Ouverture, NouveauMotDePasse, Accueil, Demandes, NouvelleDemande, Fiche, Unites, Calendrier, Production, Pilotage, Equipe, Comptes |
+| `pages/` | écrans : Accueil, Demandes, NouvelleDemande, Fiche, Unites, Calendrier, Production, Pilotage, Equipe, Comptes |
 | `ui/` | éléments communs : Icone, Logo, Toasts, Visite, Fete, Bobine (jauge d'unités), FilEtat, CarteDemande, CommandeUnites, bon de commande, Volet, Visionneuse, Livrable… |
 | `App.js` | coquille : menu, barre mobile, notifications, choix de l'écran |
 
@@ -83,8 +83,7 @@ node tests/bilan.mjs        # contrôle aussi le lien « Lancer » dans l'Espace
 | Écran | Actions | Appels (RPC, fonctions serveur, tables) |
 | --- | --- | --- |
 | Toutes (au chargement) | `charger` | lecture de organisation, profil, demande, demande_ligne, piece_jointe, message, version_livrable, historique, registre, fermeture, periode_preelectorale, commande, parametre, brouillon, journal, facture, acces_compte |
-| Connexion, NouveauMotDePasse | `seConnecter`, `motDePasseOublie`, `changerMotDePasse`, `verifierLienEmail` | Supabase Auth (mot de passe, lien e-mail) |
-| Ouverture | `creerCompte` | `creer_compte`, fonction `alerte` |
+| Pages d’accès (`acces/acces.js`, publiées dans `espace/entrer/`) | `seConnecter`, `lienParMail`, `motDePasseOublie`, `inscrire`, `changerMotDePasse`, `verifierLienEmail`, `api.creerCompte` | Supabase Auth, fonctions `acces` et `alerte`, `creer_compte` |
 | Visite | `fermerVisite` | `marquer_visite` |
 | NouvelleDemande | `deposerDemande`, `modifierDemande` | `deposer_demande`, `modifier_demande`, piece_jointe (insert), stockage `fichiers`, fonction `notifier` ; depuis un lien `?mail=` : lecture de mail_recu, `mail_rattacher` (`transfert.js`) |
 | Fiche | `confirmerDemande`, `repondreAccord`, `agir`, `livrerVersion`, `relancerAtelier`, `ecrireMessage` | `confirmer_demande`, `donner_accord`, `changer_statut`, version_livrable et message (insert), stockage `fichiers`, fonctions `atelier` et `notifier` |
@@ -103,3 +102,7 @@ Elles sont toutes dans cette source, puisqu'elle part du bundle en ligne :
 - de77b99 : règlement des entreprises (virement automatique ou carte), suppression de « HT » ;
 - 9a9582d : lien de paiement personnel pour les mensualités (fonction `mensualite`), récapitulatifs des entreprises ;
 - ab1c275 : période à la date anniversaire du premier paiement (`regles/periode.js` : `periodeAnniversaire`, `bornesPeriode`, `libellePeriode`).
+
+## Pages d’accès
+
+`espace/porte.js` renvoie vers `espace/entrer/` toute personne sans session et tout lien reçu par mail (`?token_hash=…&type=…`). Anciennes adresses conservées : `espace/#ouverture`, `?formule=…&type=…#ouverture`, `#nouvelle?titre=…` (repris après la connexion). La démonstration (`?demo`) n’y passe pas. Le SIRET est saisi par le client, avec contrôle des quatorze chiffres et de la clé. Style : `styles/acces.css`, images et polices : `espace/entrer/i/`.

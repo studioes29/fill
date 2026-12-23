@@ -14,7 +14,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { transform } from 'esbuild';
+import { build, transform } from 'esbuild';
 import { lireCalendrierType, expressionInjectee, PLACEHOLDER } from './calendrier-type.mjs';
 
 const ici = dirname(fileURLToPath(import.meta.url));
@@ -48,6 +48,17 @@ writeFileSync(join(assets, nomJs), js.code);
 writeFileSync(join(assets, nomCss), feuille.code);
 const page = readFileSync(join(ici, 'index.html'), 'utf8').replace('%JS%', nomJs).replace('%CSS%', nomCss);
 writeFileSync(join(sortie, 'index.html'), page);
+// pages d'accès (espace/entrer/) : même client Supabase et même offre, leur propre style
+const ACCES = ['amorce.js', 'regles/calendrier.js', 'regles/dates.js', 'regles/offre.js', 'vendor/supabase-js.js', 'donnees/supabase.js', 'acces/acces.js'];
+const jsAcces = (await build({ stdin: { contents: `try { sessionStorage.removeItem('fill-demo'); } catch {}\n` + ACCES.map((f) => readFileSync(join(ici, 'src', f), 'utf8')).join('\n'), loader: 'js' },
+  bundle: true, write: false, format: 'esm', target: 'es2022', minify: true, legalComments: 'none', charset: 'utf8' })).outputFiles[0].text;
+const cssAcces = (await transform(readFileSync(join(ici, 'styles', 'acces.css'), 'utf8'), { loader: 'css', minify: true, legalComments: 'none', charset: 'utf8' })).code;
+const entrer = join(sortie, 'entrer');
+const nomJsA = `entrer-${empreinte(jsAcces)}.js`, nomCssA = `entrer-${empreinte(cssAcces)}.css`;
+for (const f of readdirSync(entrer)) if (/^entrer-.*\.(js|css)$/.test(f)) rmSync(join(entrer, f));
+writeFileSync(join(entrer, nomJsA), jsAcces);
+writeFileSync(join(entrer, nomCssA), cssAcces);
+writeFileSync(join(entrer, 'index.html'), readFileSync(join(ici, 'entrer.html'), 'utf8').replace('%JS%', nomJsA).replace('%CSS%', nomCssA));
 // l'écran admin-virements reprend la feuille de l'Espace : son lien suit la nouvelle empreinte
 const admin = join(sortie, 'admin-virements.html');
 writeFileSync(admin, readFileSync(admin, 'utf8').replace(/\.\/assets\/index-[^"]+\.css/, `./assets/${nomCss}`));

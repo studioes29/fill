@@ -58,10 +58,13 @@ var donnees = (e) => {
     if (e.error) throw Error(e.error.message);
     return e.data;
   };
-var adresseRetour = () => location.origin + location.pathname;
+// toujours l'adresse de l'Espace : porte.js transmet aux pages d'accès (espace/entrer/)
+var adresseRetour = () => location.origin + location.pathname.replace(/entrer\/(index\.html)?$/, ``);
 var messageErreurAuth = (e) =>
     /invalid login|invalid credentials/i.test(e)
       ? `Adresse ou mot de passe incorrect.`
+      : /different from the old|same.password/i.test(e)
+        ? `C’est déjà votre mot de passe actuel. Choisissez-en un autre.`
       : /already registered|already exists/i.test(e)
         ? `Un compte existe déjà avec cette adresse. Connectez-vous, ou utilisez « Mot de passe oublié ».`
         : /password.*(short|least|characters)/i.test(e)
@@ -110,6 +113,10 @@ var motDePasseOublie = async (e) => {
       redirectTo: adresseRetour(),
     });
     if (t.error) throw Error(messageErreurAuth(t.error.message));
+  };
+// « Entrer sans mot de passe » : le lien reçu ouvre l'Espace, sans changer de mot de passe.
+var lienParMail = async (e) => {
+    if (!(await demanderAcces({ action: `lien`, email: e }))) throw Error(messageErreurAuth(``));
   };
 var changerMotDePasse = async (e) => {
     let t = await clientSupabase.auth.updateUser({
