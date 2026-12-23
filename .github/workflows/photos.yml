@@ -12,9 +12,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p img
-          while read n id; do
+          while read n id w; do
             [ -z "$n" ] && continue
-            curl -sSfL -o "img/$n.jpg" "https://images.unsplash.com/$id?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb&w=1800"
+            curl -sSfL -o "img/$n.jpg" "https://images.unsplash.com/$id?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb&w=${w:-1800}"
           done < liste.txt
           ls -la img
           git config user.name "photos-bot"; git config user.email "photos-bot@users.noreply.github.com"
