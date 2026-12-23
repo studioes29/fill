@@ -37,6 +37,17 @@ const appeler = async (corps) => {
   return d;
 };
 
+// ---------- corriger en touchant l'image : un repère numéroté par endroit, avec ce qui doit changer (pointer.js)
+
+const AIDE_IMAGE = `Touchez l’image là où quelque chose doit changer, puis écrivez quoi.`;
+const poseur = (zone, change) => {
+  const images = typeof Pointer === `function` ? [...(zone?.querySelectorAll(`.image img`) ?? [])] : [];
+  if (!images.length) return null;
+  const g = Pointer(change);
+  images.forEach((im, i) => g.image(im, images.length > 1 ? `image ${i + 1}` : ``));
+  return g;
+};
+
 // ---------- livrables
 
 const typeDe = (f) => f.type ?? (/\.(mp4|mov)$/i.test(f.nom ?? ``) ? `video` : /\.pdf$/i.test(f.nom ?? ``) ? `pdf` : `visuel`);
@@ -164,14 +175,19 @@ const barre = (d, decide, nombre = 1) => {
     poser(dans, h(`p`, { class: `question`, id: `q-valider` }, nombre > 1 ? `Valider les ${nombre} contenus de cette version ?` : `Valider cette version ?`), h(`div`, { class: `choix`, role: `group`, "aria-labelledby": `q-valider` }, h(`button`, { class: `bt cl`, type: `button`, onclick: depart }, `Retour`), oui), erreur);
     oui.focus();
   };
+  let pt = null;
   const correction = () => {
+    pt ??= poseur(main, () => {});
+    pt?.actif(true);
+    const lire = () => [pt?.texte(), champ.value.trim()].filter(Boolean).join(`\n`);
     const champ = h(`textarea`, { class: `saisie`, id: `remarque`, maxlength: `4000`, "aria-describedby": `aide-rem` });
-    const ok = h(`button`, { class: `bt`, type: `button`, onclick: () => (champ.value.trim().length < 3 ? (dire(`Indiquez ce qui est à corriger.`), champ.focus()) : envoyer(`correction`, champ.value.trim(), ok)) }, `Envoyer`);
+    const ok = h(`button`, { class: `bt`, type: `button`, onclick: () => (lire().length < 3 ? (dire(pt ? AIDE_IMAGE : `Indiquez ce qui est à corriger.`), pt || champ.focus()) : envoyer(`correction`, lire().slice(0, 4000), ok)) }, `Envoyer`);
     poser(dans, 
-      h(`label`, { for: `remarque` }, `Ce qui est à corriger`), champ,
+      pt ? h(`p`, { class: `aide-image` }, AIDE_IMAGE) : null,
+      h(`label`, { for: `remarque` }, pt ? `Une remarque sur l’ensemble (facultatif)` : `Ce qui est à corriger`), champ,
       h(`p`, { class: `aide`, id: `aide-rem` }, decide ? `Deux allers-retours sont inclus. Il vous en reste ${restantes}.` : `Votre remarque est transmise à ${d.demandeur ?? `votre interlocuteur`}.`),
-      h(`div`, { class: `choix` }, h(`button`, { class: `bt cl`, type: `button`, onclick: depart }, `Retour`), ok), erreur);
-    champ.focus();
+      h(`div`, { class: `choix` }, h(`button`, { class: `bt cl`, type: `button`, onclick: () => { pt?.actif(false); depart(); } }, `Retour`), ok), erreur);
+    if (!pt) champ.focus();
   };
   depart();
   document.body.append(zone);
@@ -179,17 +195,19 @@ const barre = (d, decide, nombre = 1) => {
 
 // ---------- plusieurs contenus : chacun reçoit sa réponse, le tout part en une fois
 
-const pret = (e) => e.r === `accord` || (e.r === `correction` && e.texte.trim().length >= 3);
+const remarqueDe = (e) => [e.pt?.texte(), e.texte.trim()].filter(Boolean).join(`\n`);
+const pret = (e) => e.r === `accord` || (e.r === `correction` && remarqueDe(e).length >= 3);
 
 const choixContenu = (i, titre, m, d, decide) => {
   const zone = h(`div`, { class: `choix-c` }), e = m.reponses[i];
   const bloque = decide && (d.demande.corrections_restantes ?? 2) < 1;
   const peindre = () => {
-    const non = h(`button`, { class: `bt sm${e.r === `correction` ? `` : ` cl`}`, type: `button`, "aria-pressed": String(e.r === `correction`), disabled: bloque, onclick: () => { e.r = `correction`; peindre(); m.maj(); zone.querySelector(`textarea`)?.focus(); } }, `À corriger`);
+    const non = h(`button`, { class: `bt sm${e.r === `correction` ? `` : ` cl`}`, type: `button`, "aria-pressed": String(e.r === `correction`), disabled: bloque, onclick: () => { e.r = `correction`; e.pt ??= poseur(zone.closest(`li`), () => m.maj()); peindre(); m.maj(); if (!e.pt) zone.querySelector(`textarea`)?.focus(); } }, `À corriger`);
     const oui = h(`button`, { class: `bt sm${e.r === `accord` ? `` : ` cl`}`, type: `button`, "aria-pressed": String(e.r === `accord`), onclick: () => { e.r = `accord`; peindre(); m.maj(); } }, `D’accord`);
     const champ = e.r === `correction` ? h(`textarea`, { class: `saisie`, maxlength: `1500`, "aria-label": `Ce qui est à corriger : ${titre}`, oninput: (ev) => { e.texte = ev.target.value; m.maj(); } }) : null;
-    if (champ) champ.value = e.texte;
-    poser(zone, h(`div`, { class: `choix`, role: `group`, "aria-label": `Votre réponse : ${titre}` }, non, oui), champ);
+    e.pt?.actif(e.r === `correction`);
+    if (champ) { champ.value = e.texte; if (e.pt) champ.placeholder = `Une remarque sur l’ensemble (facultatif)`; }
+    poser(zone, h(`div`, { class: `choix`, role: `group`, "aria-label": `Votre réponse : ${titre}` }, non, oui), champ && e.pt ? h(`p`, { class: `aide-image` }, AIDE_IMAGE) : null, champ);
   };
   m.peintres[i] = peindre;
   peindre();
@@ -207,7 +225,7 @@ const barreMulti = (d, decide, m, titres) => {
   const envoyer = async (bouton) => {
     dire(); bouton.disabled = true;
     const aCorriger = m.reponses.some((e) => e.r === `correction`);
-    const remarque = aCorriger ? m.reponses.map((e, i) => `${titres[i]} : ${e.r === `accord` ? `d’accord` : `à corriger. ${e.texte.trim()}`}`).join(`\n`) : null;
+    const remarque = aCorriger ? m.reponses.map((e, i) => `${titres[i]} : ${e.r === `accord` ? `d’accord` : `à corriger. ${remarqueDe(e)}`}`).join(`\n`) : null;
     try {
       const r = await appeler({ action: `repondre`, reponse: aCorriger ? `correction` : `accord`, remarque });
       if (!r.decision) fin(d, `Avis transmis`, `${d.demandeur ?? `Votre interlocuteur`} le reçoit par e-mail et décide. Vous pouvez fermer cette page.`, null);
