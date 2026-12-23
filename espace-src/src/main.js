@@ -15,5 +15,5 @@ var feuilleStyle = (e) =>
   (t.replaceChildren(), document.documentElement.classList.remove(`charge`));
   if (!equipe) return monterClient(t);
   Gr(App, { target: t });
-  for (let e of [gestesEquipe, famillesEquipe, physiqueEquipe, livraisonEquipe, coordonneesEquipe]) e();
+  for (let e of [gestesEquipe, famillesEquipe, physiqueEquipe, livraisonEquipe]) e();
 })();

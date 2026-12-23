@@ -97,8 +97,8 @@ var totalBon = (e) => e.lignes.reduce((e, t) => e + t.quantite * t.unitaire, 0);
 // « Commune de Lanvizec » se lit « Lanvizec » dans la phrase ; le nom complet figure dans le détail
 var nomCourt = (e) => e.replace(/^(Commune|Ville|Mairie) (de |d’|d'|du )/i, ``);
 var siretLisible = (e) => (e ?? ``).replace(/\D/g, ``).replace(/^(\d{3})(\d{3})(\d{3})(\d{5})$/, `$1 $2 $3 $4`);
-/* Le gabarit commun au bon de commande, au devis, à la facture et au récapitulatif (charte de décembre 2026) :
-   une feuille lavande porte la phrase qui dit tout, le détail suit sur les mêmes colonnes, un seul bloc sable en bas.
+/* Bon de commande d'unités (charte de décembre 2026) : une feuille lavande porte la phrase qui dit tout,
+   le détail suit sur les mêmes colonnes, un seul bloc sable en bas. Les factures se font dans Indy, jamais ici.
    phrase : lignes de morceaux, « *gras* » entre étoiles. rangees : [titre, texte (HTML), à droite (HTML)]. */
 var CSS_DOCUMENT = () => `@font-face{font-family:"Bricolage Grotesque";font-weight:200 800;src:url(${urlAbsolue(t_)}) format("woff2")}
 @font-face{font-family:"Inter Tight";font-weight:100 900;src:url(${urlAbsolue(n_)}) format("woff2")}
@@ -161,6 +161,7 @@ var phraseOffre = (e, t) => {
     return r ? [`*${e.unites} unités* par mois`, `pour *${euros(e.prix)}*`] : [`*${t ?? e.lignes[0].quantite} unité${e.lignes[0].quantite > 1 ? `s` : ``}*`, `pour *${euros(n)}*`];
   };
 var htmlBon = (e, t, n) => {
+    if (!e.commande) return htmlOffre(e, t, n, `Bon de commande`);
     let r = nomCourt(t.nom),
       i = phraseOffre(e);
     return htmlDocument({
@@ -175,54 +176,67 @@ var htmlBon = (e, t, n) => {
       pied: `À renvoyer signé depuis votre espace, rubrique Unités, ou par mail à ${EMETTEUR.email}.<br>Le numéro d’engagement suffit si vous n’envoyez pas le bon. `,
     });
   };
-// le devis reprend la commande préparée : même contenu, sans engagement, valable un mois
-var htmlDevis = (e, t, n) => {
-    let a = (e) => e.replace(/de ce bon( signé)?/g, `du devis signé`);
-    e = { ...e, lignes: e.lignes.map((e) => ({ ...e, detail: e.detail && a(e.detail) })), modalites: e.modalites.map(a) };
-    let r = nomCourt(t.nom),
-      i = phraseOffre(e);
-    return htmlDocument({
-      dense: e.modalites.length > 1,
-      type: `Devis`,
-      numero: e.numero.replace(/^BC/, `DE`),
-      date: e.date,
-      nom: t.nom,
-      phrase: [...(r.length > 9 ? [`*Fill* propose à`, ...nomEnLignes(r)] : [`*Fill* propose à *${r}*`]), i[0], i[1]],
-      rangees: [...lignesDocument(e.lignes, `Proposition`), rangeeClient(t, n), rangeeFournisseur(), [`Conditions`, blocConditions([...e.modalites, `Devis valable jusqu’au ${dateLongue(ajouterJours(e.date, 30))}.`])]],
-      bas: blocSignature(t),
-      pied: `Pour accepter : renvoyez ce devis signé ou votre propre bon de commande à ${EMETTEUR.email}.`,
-    });
+/* Devis et bon d'ouverture : un titre, le prix, trois lignes, la signature ; puis la page des conditions pour un abonnement.
+   Mêmes règles que les conditions générales (fill.studioes.fr/conditions, version CONDITIONS_VERSION) : modifier les deux ensemble. */
+var CONDITIONS_VERSION = `13 novembre 2026`;
+// la page des conditions attend la validation du 23 décembre : passer à !0 pour la joindre aux devis et bons d'abonnement
+var PAGE_CONDITIONS = !1;
+var CSS_DEVIS = `.dv{grid-template-rows:auto auto 1fr auto}.dv .tp{padding-bottom:40px}.dv .hd p:last-child b,.dv .hd b{white-space:nowrap}
+.ti{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:84px}.ti h1{font:800 108px/.78 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.055em;margin-left:-6px}.ti h1.lg{font-size:62px;line-height:.92;margin-left:-3px;letter-spacing:-.055em}
+.ti p{text-align:right;font:italic 330 27px/1.05 Urbanist,Arial,sans-serif;letter-spacing:-.04em;white-space:nowrap}.ti p b{display:block;font:800 54px/.9 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.06em;word-spacing:.05em;margin-bottom:6px}
+.dv .dt{padding-top:42px;gap:28px}.dv .dt p{font-size:14px}
+.cd{grid-template-rows:auto auto auto 1fr auto;padding-top:13mm;page-break-before:always}.cd>*{margin-left:15mm;margin-right:15mm}.cd .hd{grid-template-columns:166px 1fr auto}.cd h1{font:800 46px/.95 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.055em;margin-top:34px}.cd h1 i{font:italic 330 41px/1 Urbanist,Arial,sans-serif;letter-spacing:-.045em}
+.fr{display:grid;grid-template-columns:1.2fr 2.2fr 1.3fr;gap:6px;margin-top:24px}.fr div{border-radius:20px;padding:15px 17px;background:#E9E1FF}.fr div:nth-child(2){background:#B8A4FF}.fr div:nth-child(3){background:#F1EDE8}.fr b{display:block;font:800 18px/1.15 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.035em;margin-bottom:3px}.fr p{line-height:1.4}
+.ar{columns:2;column-gap:30px;margin-top:26px;align-self:start}.ar section{break-inside:avoid;margin-bottom:14px}.ar h2{font:800 16px/1.2 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.03em;margin-bottom:3px}.ar p{font-size:12.6px;line-height:1.44}
+@media print{.a4+.a4{break-before:page}}
+@media screen and (max-width:820px){.ti{display:block;margin-top:44px}.ti h1{font-size:74px;margin-left:-4px}.ti h1.lg{font-size:46px}.ti p{text-align:left;margin-top:26px}.cd{margin-top:14px!important;padding-top:24px!important}.cd>*{margin-left:20px;margin-right:20px}.cd .hd{grid-template-columns:1fr auto}.cd h1 i{display:block}.fr{grid-template-columns:1fr}.ar{columns:1}.ar p{font-size:14px}.cd .pi,.dv .pi{padding:0;margin-left:20px;margin-right:20px}}`;
+var conditionsAbonnement = (e, t) => [
+    [`Démarrage`, `L’abonnement commence le jour où nous validons ce document signé. Ce jour fixe votre date mensuelle. Sont compris, sans facturation à part : un audit, la récupération des accès, six gabarits, un calendrier éditorial par trimestre et la fiche de fonctionnement.`],
+    [`Vos unités`, `${e.unites} unités sont créditées à la validation, puis chaque mois à la même date. Celles qui restent passent une seule fois sur le mois suivant ; elles ne sont pas remboursées. Une unité supplémentaire coûte ${euros(OFFRE.uniteSup)} et n’est jamais engagée sans votre accord écrit.`],
+    [`Demandes et délais`, `Chaque demande vous est confirmée par écrit, avec son nombre d’unités et sa date de livraison. Comptez ${e.delai_j} jour${e.delai_j > 1 ? `s` : ``} ouvré${e.delai_j > 1 ? `s` : ``} pour une demande courante et ${e.creation_j} pour une création, du lundi au vendredi. Une urgence, livrée sous 24 h ouvrées, compte une unité de plus${e.urgences_incluses ? ` au-delà de ${e.urgences_incluses} par mois` : ``}.`],
+    [`Validation et corrections`, `Rien n’est publié sans l’accord de votre référent. Deux allers-retours sont compris pour chaque pièce. Au-delà, chacun compte une unité, avec votre accord. Nos erreurs sont corrigées sans unité.`],
+    [`Facturation`, `Une facture à la fin de chaque période, déposée sur Chorus Pro et payée à 30 jours. En cas de retard, les intérêts moratoires du code de la commande publique s’appliquent.`],
+    [`Prix`, `Les prix peuvent être révisés une fois par an, avec trois mois de préavis. Si Fill devient redevable de la TVA, elle s’ajoute aux prix. Dans les deux cas, vous pouvez résilier sans frais ; pour la TVA, le préavis est d’un mois.`],
+    [`Changer de formule`, `Une formule supérieure s’applique dès la période suivante, une formule inférieure à la fin de l’engagement en cours. Un marché à durée déterminée est possible.`],
+    [`Non compris`, `La présence sur place (hors reportage photo), la vidéo, l’impression, l’affranchissement, l’achat d’espace et les abonnements à vos logiciels.`],
+    [`Vos fichiers`, `Une fois payées, les créations et les photos sont à vous pour votre communication, sans limite de durée ni de lieu. Les fichiers sources vous sont remis au fur et à mesure. À la fin, vous récupérez tout, et vos données sont supprimées sous trois mois, sauf les factures, gardées dix ans.`],
+    [`Données personnelles`, `Fill agit comme votre sous-traitant (article 28 du RGPD) : seulement sur vos instructions, le temps du contrat, pour publier et diffuser vos contenus. Les données (contacts, abonnés, personnes photographiées) restent confidentielles et protégées. Vous êtes prévenus sans tarder en cas d’incident, aidés pour répondre aux demandes des personnes, et vous pouvez vérifier ces engagements. Nos prestataires techniques figurent dans les mentions légales du site.`],
+  ];
+var pageConditions = (e, t, n) => {
+    let r = formule(t.formule),
+      i = t.engagementMois,
+      a = { 6: `six`, 12: `douze` }[i] ?? i;
+    return `<div class="a4 cd"><header class="hd">${LOGO_SVG}<p><b>${echapperHtml(t.nom)}</b>Annexe au ${n}</p><p><b>${dateLongue(e.date)}</b>${e.numero}</p></header><h1>Conditions <i>ce que vous signez</i></h1>
+<div class="fr"><div><b>1er mois</b><p>Libre. Un mail avant la fin du mois suffit pour arrêter.</p></div><div><b>Jusqu’au ${i}e mois</b><p>Engagement de ${a} mois au total, premier mois compris, soit ${euros(r.prix * i)}. Il ne commence que si vous continuez après le premier mois.</p></div><div><b>Ensuite</b><p>De mois en mois. Un mois de préavis, par mail.</p></div></div>
+<div class="ar">${conditionsAbonnement(r).map(([e, t]) => `<section><h2>${e}</h2><p>${echapperHtml(t)}</p></section>`).join(``)}</div>
+<footer class="pi" style="padding:0"><p>Ces conditions sont complétées par les conditions générales de Fill, version du ${CONDITIONS_VERSION} : fill.studioes.fr/conditions</p><p>Page 2 sur 2</p></footer></div>`;
   };
-// facture d'une collectivité, ou récapitulatif d'une entreprise (sa facture est émise séparément).
-// c : coordonnées de règlement { titulaire, adresse, iban, bic }, gardées dans la base, jamais dans le code
-var htmlFacture = (e, t, n, c) => {
-    let r = nomCourt(t.nom),
-      i = t.type === `collectivite`,
-      a = e.date.slice(0, 10),
-      o = ajouterJours(a, 30),
-      s = bornesPeriode(t.id, e.periode),
-      l = e.lignes.map((e) => ({ libelle: e.libelle, detail: /^Abonnement/.test(e.libelle) ? `du ${jourMois(s.debut)} au ${jourMois(s.fin)} ${s.fin.slice(0, 4)}` : ``, quantite: e.quantite, unitaire: Math.round((e.total / (e.quantite || 1)) * 100) / 100 })),
-      u = maj1Doc(libelleMois(e.periode)).replace(/ \d{4}$/, ``);
-    return htmlDocument({
-      dense: l.length > 1,
-      type: i ? `Facture` : `Récapitulatif`,
-      numero: e.id,
-      date: a,
-      nom: t.nom,
-      phrase: i ? [...(r.length > 15 ? [...nomEnLignes(r), `règle *${euros(e.totalHT)}*`] : [`*${r}* règle`, `*${euros(e.totalHT)}* à Fill`]), `avant le *${jourMois(o)}*`] : [`*${u}* avec Fill`, `*${euros(e.totalHT)}* pour`, ...nomEnLignes(r)],
-      rangees: [
-        ...lignesDocument(l, i ? `Facturé` : `Période`),
-        ...(l.length > 1 ? [[`Total`, i ? `À régler avant le ${dateLongue(o)}` : `Sur la période`, `<b class="to">${euros(e.totalHT)}</b>`]] : []),
-        [`Client`, `<b>${echapperHtml(t.nom)}</b>${t.siret ? `<br>SIRET ${siretLisible(t.siret)}` : ``}`, [t.numeroEngagement && `Engagement ${echapperHtml(t.numeroEngagement)}`, t.codeService && `Code service ${echapperHtml(t.codeService)}`].filter(Boolean).join(`<br>`)],
-        rangeeFournisseur(c),
-        i
-          ? [`Règlement`, `Par virement, à 30 jours. En cas de retard : intérêts moratoires du code de la commande publique et indemnité forfaitaire de 40 € pour frais de recouvrement.`, `Déposée sur<br>Chorus Pro`]
-          : [`Règlement`, `Récapitulatif sans valeur de facture : votre facture vous est envoyée séparément, avec le RIB.`],
-      ],
-      bas: i && c?.iban ? `<section class="sg"><h2>Pour régler <i>par virement</i></h2><div class="ch"><div class="d">Titulaire<span>${echapperHtml(c.titulaire ?? ``)}</span></div><div>Référence à rappeler<span>${e.id}</span></div><div class="d">IBAN<span>${echapperHtml(ibanLisible(c.iban))}</span></div><div>BIC<span>${echapperHtml(c.bic ?? ``)}</span></div></div></section>` : ``,
-      pied: `Une question sur cette facture : ${EMETTEUR.email}`.replace(`cette facture`, i ? `cette facture` : `ce récapitulatif`),
-    });
+var htmlOffre = (e, t, n, r) => {
+    let i = !e.commande,
+      a = r === `Devis`,
+      o = i ? formule(t.formule) : null,
+      s = totalBon(e),
+      c = ajouterJours(e.date, 30),
+      l = e.lignes[0].quantite,
+      u = i
+        ? [
+            [`Formule ${o.nom}`, `${o.unites} unités par mois, à utiliser librement<br>sur tous vos supports`, `<b class="to">${euros(s)}</b><br>sur ${t.engagementMois} mois`],
+            [`Engagement`, `Vous pouvez arrêter après le premier mois.<br>Sinon ${{ 6: `six`, 12: `douze` }[t.engagementMois] ?? t.engagementMois} mois au total, puis un mois de préavis.`],
+            [`Règlement`, `Facture mensuelle sur Chorus Pro, à 30 jours`],
+          ]
+        : [
+            [`Commande`, `${l} unité${l > 1 ? `s` : ``} en plus de votre abonnement,<br>créditée${l > 1 ? `s` : ``} dès la réception du devis signé`, `<b class="to">${euros(s)}</b><br>${l} × ${euros(e.lignes[0].unitaire)}`],
+            [`Règlement`, `Facturé avec la période en cours, sur Chorus Pro, à 30 jours`],
+          ];
+    return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${r} ${e.numero}, ${echapperHtml(t.nom)}</title><style>${CSS_DOCUMENT()}${CSS_DEVIS}</style></head><body>
+<div class="imp"><button type="button">Imprimer ou enregistrer en PDF</button></div>
+<div class="a4 dv"><div class="tp"><header class="hd">${LOGO_SVG}<p><b>${echapperHtml(t.nom)}</b>${[n?.nom, t.siret && `SIRET ${siretLisible(t.siret)}`].filter(Boolean).map(echapperHtml).join(`, `)}</p><p><b>${dateLongue(e.date)}</b>${e.numero}</p></header>
+<div class="ti"><h1${a ? `` : ` class="lg"`}>${a ? r : `Bon de<br>commande`}</h1><p><b>${euros(i ? o.prix : s)}</b>${i ? `par mois` : `${l} unité${l > 1 ? `s` : ``}`}</p></div></div>
+<div class="dt">${u.map(([e, t, n]) => `<section><h2>${e}</h2><p>${t}</p>${n ? `<p class="m">${n}</p>` : ``}</section>`).join(``)}</div>
+<div class="bas">${blocSignature(t).replace(`à compléter et à signer`, a ? `avant le ${dateLongue(c)}` : `à compléter et à signer`)}</div>
+<footer class="pi"><p>Fill, Studio ES, Ewen Soupault EI, SIRET ${EMETTEUR.siret}, ${EMETTEUR.email}, ${EMETTEUR.telephone}<br>${i && PAGE_CONDITIONS ? `Conditions détaillées page suivante` : `Conditions générales : fill.studioes.fr/conditions`}</p><p>TVA non applicable,<br>article 293 B du CGI</p></footer></div>${i && PAGE_CONDITIONS ? pageConditions(e, t, a ? `devis` : `bon de commande`) : ``}</body></html>`.replace(/ (?=[:;?!€»])|(?<=«) |(?<=\d) (?=(?:h|jours?|mois|unités?)\b)|(?<=\bà) (?=\d)/g, `\u00a0`);
   };
+var htmlDevis = (e, t, n) => htmlOffre({ ...e, numero: e.numero.replace(/^BC/, `DE`) }, t, n, `Devis`);
 var ouvrirHtml = (e) => {
     let t = URL.createObjectURL(
         new Blob([e], {
