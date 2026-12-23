@@ -36,10 +36,10 @@ export const mailBienvenue = ({ prenom, organisation, collectivite, transfert, s
   ],
 });
 
-export const mailCredit = ({ unites, organisation, paiement, motif, lien }) => ({
+export const mailCredit = ({ unites, organisation, paiement, motif, facture = false, lien }) => ({
   sujet: `${unites} unités créditées sur votre espace Fill`,
   titre: "Vos unités sont là", suite: `${unites} de plus`,
-  texte: [paiement ? "Merci, votre paiement est bien arrivé." : `${motif}.`, `Les ${unites} unités sont disponibles dès maintenant dans l’espace de ${organisation}. On attend vos idées.`],
+  texte: [paiement || facture ? "Merci, votre règlement est bien arrivé." : `${motif}.`, `Les ${unites} unités sont disponibles dès maintenant dans l’espace de ${organisation}. On attend vos idées.`, ...(facture ? ["La facture est jointe à ce message. Vous la retrouvez aussi dans votre espace, rubrique Compte."] : [])],
   bouton: { libelle: "Déposer une demande", lien },
 });
 

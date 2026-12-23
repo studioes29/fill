@@ -44,8 +44,10 @@ Deno.serve(async (req) => {
     const { data: r } = await admin.from("registre").select("unites, motif, date").eq("organisation_id", o.id).in("type", ["credit", "ajustement"]).gt("unites", 0).order("date", { ascending: false }).limit(1).maybeSingle();
     if (!r || !recent(r.date, 10)) return new Response("Rien à signaler", { status: 409, headers: cors });
     const ref = (await profils(o.id)).find((p) => p.role === "referent");
-    if (ref) mails.push({ a: [{ email: ref.email, name: ref.nom }], ...mailCredit({ unites: r.unites, organisation: echap(o.nom), paiement: evenement === "paiement", motif: echap(r.motif ?? "Unités ajoutées par Fill"), lien: `${SITE}/#nouvelle` }) });
-    if (evenement === "paiement") mails.push({ a: [{ email: pourFill }], sujet: `Paiement reçu : ${o.nom}`, titre: `Paiement reçu : ${echap(o.nom)}`, texte: [`${r.unites} unités créditées automatiquement (${echap(r.motif ?? "")}).`], bouton: { libelle: "Ouvrir Hors-champ", lien: HORS_CHAMP } });
+    // la facture de ce règlement part dans le même mail ; Ewen reçoit sa copie par la fiche de suivi (fonction « projet »)
+    const fac = (await fetch(`${url}/functions/v1/projet`, { method: "POST", headers: { Authorization: `Bearer ${CLE_SECRETE}`, "Content-Type": "application/json" }, body: JSON.stringify({ action: "facturer_fill", organisation: o.id }) }).then((x) => x.json()).catch(() => null))?.jointes ?? [];
+    if (ref) mails.push({ a: [{ email: ref.email, name: ref.nom }], jointes: fac, ...mailCredit({ unites: r.unites, organisation: echap(o.nom), paiement: evenement === "paiement", motif: echap(r.motif ?? "Unités ajoutées par Fill"), facture: fac.length > 0, lien: `${SITE}/#nouvelle` }) });
+    if (evenement === "paiement" && !fac.length) mails.push({ a: [{ email: pourFill }], sujet: `Paiement reçu : ${o.nom}`, titre: `Paiement reçu : ${echap(o.nom)}`, texte: [`${r.unites} unités créditées automatiquement (${echap(r.motif ?? "")}).`], bouton: { libelle: "Ouvrir Hors-champ", lien: HORS_CHAMP } });
   } else if (evenement === "acces") {
     const NOMS = { facebook: "Page Facebook", instagram: "Instagram", linkedin: "Page LinkedIn", site: "Site internet", newsletter: "Newsletter", google: "Fiche Google" };
     const { data: a } = await admin.from("acces_compte").select("statut, note, maj").eq("organisation_id", orgId).eq("canal", canal).maybeSingle();
@@ -194,7 +196,8 @@ Deno.serve(async (req) => {
       to: m.a,
       replyTo: m.repondreA ?? { email: "contact@studioes.fr", name: "Ewen Soupault, Fill" },
       subject: `${essai ? "[Test] " : ""}${m.sujet}`,
-      htmlContent: gabarit({ ...m, a: undefined, interne: m.a[0].email === pourFill, bonjour: m.a[0].email === pourFill ? null : m.a.length === 1 ? echap(prenomDe(m.a[0].name)) : "" })
+      htmlContent: gabarit({ ...m, a: undefined, jointes: undefined, interne: m.a[0].email === pourFill, bonjour: m.a[0].email === pourFill ? null : m.a.length === 1 ? echap(prenomDe(m.a[0].name)) : "" }),
+      ...(m.jointes?.length ? { attachment: m.jointes } : {})
     })
   }));
   const res = await Promise.all(envois);
