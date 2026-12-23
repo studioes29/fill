@@ -98,6 +98,7 @@
         </fieldset>
         <fieldset class="pf-e" data-e="2" hidden>
           <legend>Vos coordonnées</legend>
+          <div class="champ" data-type><span class="lb">Vous êtes</span><div class="choix" role="radiogroup" aria-label="Vous êtes"><label><input type="radio" name="type" value="collectivité" required><span>Une collectivité</span></label><label><input type="radio" name="type" value="pme"><span>Une entreprise</span></label><label><input type="radio" name="type" value="asso"><span>Une association</span></label></div></div>
           <div class="grille2">
             <div class="champ"><label for="f-nom">Nom et prénom</label><input class="in" id="f-nom" name="nom" autocomplete="name" required></div>
             <div class="champ"><label for="f-st">Structure</label><input class="in" id="f-st" name="structure" autocomplete="organization" required></div>
@@ -117,7 +118,7 @@
       <div class="etat" data-ok hidden>
         <span class="ok" aria-hidden="true"><svg class="i"><use href="#ok"/></svg></span>
         <h2 tabindex="-1">Demande transmise</h2>
-        <p class="mu">La proposition vous parvient sous 48 h ouvrées. Pour aller plus vite, réservez l’échange de 30 minutes.</p>
+        <p class="mu">Un mail de confirmation vient de partir<span data-mel></span>. La proposition vous parvient sous 48 h ouvrées. Pour aller plus vite, réservez l’échange de 30 minutes.</p>
         <div class="bts"><a class="bt" href="../contact/" data-cal>Réserver l’échange <span class="ar"><svg class="i"><use href="#ar"/></svg></span></a><a class="lien" href="../note/">Note de présentation à imprimer <svg class="i"><use href="#ar"/></svg></a></div>
       </div>
     </div>

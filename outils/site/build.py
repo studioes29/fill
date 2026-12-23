@@ -236,7 +236,7 @@ def habille(ch,act=''):
     s,n=re.subn(r'(?=</body>)',f'<script src="{r}assets/n/chrome.js?v={V}" defer></script>\n',s);assert n==1
     s=s.replace('Les exemples présentés comme fictifs ne décrivent aucune structure réelle.','Les communes, commerces et entreprises des exemples (Lanvizec, Serres Rouvel, médiathèque L’Estran, Chez Lucette, Cycles Kerjean) ont été imaginés pour montrer le travail de Fill : ils ne décrivent aucune structure réelle.')
     s=re.sub(r'<section class="sec feuille lav-c" aria-labelledby="t-cm">.*?</section>','',s,flags=re.S)
-    s=s.replace('t.js?v=39','t.js?v=40').replace('>Le simulateur <','>Composer mon mois <').replace('>Le diagnostic<','>Estimer mon besoin<').replace('>Le diagnostic <','>Estimer mon besoin <')
+    s=s.replace('t.js?v=39','t.js?v=41').replace('>Le simulateur <','>Composer mon mois <').replace('>Le diagnostic<','>Estimer mon besoin<').replace('>Le diagnostic <','>Estimer mon besoin <')
     if re.match(r'ressources/.+/',ch):s=article(ch,s,r)
     open(N+ch,'w').write(s)
 RESTE=['404.html','conditions/index.html','demande/index.html','diagnostic/index.html','mentions-legales/index.html','simulateur/index.html','note/index.html','reglement/index.html']

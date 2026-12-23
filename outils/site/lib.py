@@ -157,7 +157,7 @@ def typoh(cor):
     nu=re.sub(r'<(script|style).*?</\1>','',cor,flags=re.S);nu=re.sub(r'<[^>]+>','',nu)
     x=re.search(r'.{0,20}[a-zé0-9] [:;?!»]',nu);assert not x,x
     return cor
-V=17
+V=18
 def tete(chemin,titre=None,desc=None):
     s=open(BASE+chemin).read();t=s[:s.index('</head>')]
     t=re.sub(r'\n?<link rel="stylesheet"[^>]*>','',t);t=re.sub(r'\n?<noscript><style>.*?</noscript>','',t,flags=re.S)

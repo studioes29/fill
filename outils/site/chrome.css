@@ -17,6 +17,7 @@ html[data-cible=e] :is(.nh,.nb,.nr,.nmn,.nf,.dit){--ac:#FF8A6B;--ac-p:#FFE0D5;--
 .nh nav a{position:relative;text-decoration:none;font-weight:600;padding:10px 0}
 .nh nav a::after{bottom:1px;clip-path:inset(0 100% 0 0)}
 @media(hover:hover){.nh nav a:hover::after{clip-path:inset(0)}}
+.nb.ec{opacity:0;pointer-events:none}
 .nb{position:fixed;z-index:45;right:max(12px,calc(var(--g) - 12px));top:12px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;transition:background .35s,color .35s,box-shadow .35s,transform .45s var(--doux),opacity .3s}
 .nb svg,.nm-x svg{width:26px;height:26px}
 .nb path,.nm-x path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}

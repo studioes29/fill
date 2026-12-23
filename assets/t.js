@@ -1624,12 +1624,13 @@
     $$('.champ', form).forEach(c => {
       const inp = $('input,select,textarea', c); if (!inp) return;
       let msg = '';
-      if (inp.required && !String(inp.value).trim()) msg = 'Ce champ est nécessaire.';
+      if (inp.required && inp.type === 'radio') { if (!$('input:checked', c)) msg = 'Choisissez une réponse.'; }
+      else if (inp.required && !String(inp.value).trim()) msg = 'Ce champ est nécessaire.';
       else if (inp.type === 'email' && inp.value && !/^\S+@\S+\.\S{2,}$/.test(inp.value)) msg = 'Cette adresse ne semble pas complète.';
       else if (inp.type === 'tel' && inp.value && inp.value.replace(/\D/g, '').length < 9) msg = 'Ce numéro semble incomplet.';
       c.classList.toggle('err', !!msg);
       let m = $('.msg-err', c);
-      if (msg) { if (!m) { m = document.createElement('p'); m.className = 'msg-err'; m.id = inp.id + '-err'; c.appendChild(m); } m.textContent = msg; inp.setAttribute('aria-invalid', 'true'); inp.setAttribute('aria-describedby', m.id); ok = false; premier = premier || inp; }
+      if (msg) { if (!m) { m = document.createElement('p'); m.className = 'msg-err'; m.id = (inp.id || inp.name) + '-err'; c.appendChild(m); } m.textContent = msg; inp.setAttribute('aria-invalid', 'true'); inp.setAttribute('aria-describedby', m.id); ok = false; premier = premier || inp; }
       else { if (m) m.remove(); inp.removeAttribute('aria-invalid'); inp.removeAttribute('aria-describedby'); }
     });
     if (premier) premier.focus();
@@ -1657,6 +1658,8 @@
     // reprise des réponses déjà saisies
     const c0 = etat.contact || {};
     $$('input,textarea', form).forEach(el => { if (!el.name || el.closest('.miel')) return; if (el.type === 'radio') { if (c0[el.name]) el.checked = el.value === c0[el.name]; } else if (c0[el.name]) el.value = c0[el.name]; });
+    // collectivité, entreprise ou association : le circuit de facturation en dépend. Déjà dit ailleurs sur le site, c'est coché.
+    { const e0 = relit(), t0 = e0.est && e0.est.rep && e0.est.rep.type, v0 = t0 === 'asso' ? 'asso' : t0 === 'pme' || e0.profil === 'pme' || cible === 'e' ? 'pme' : t0 || e0.profil ? 'collectivité' : '', rt = v0 && !$('input[name=type]:checked', form) && $$('input[name=type]', form).find(x => x.value === v0); if (rt) rt.checked = true; }
     if (qB) { const rb = $$('input[name=besoin]', form).find(x => x.value === qB); if (rb) rb.checked = true; }
     form.addEventListener('input', ev => { const el = ev.target; if (!el.name || el.closest('.miel')) return; const cc = Object.assign({}, etat.contact); cc[el.name] = String(el.value).slice(0, 2000); etat.contactT = Date.now(); maj('contact', cc); compte(mode === 'demande' ? 'demande-debut' : 'message-debut', true); });
     const ligne = (a, b) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`;
@@ -1672,7 +1675,7 @@
       if (ctx) ctx.hidden = true;
       if (!s) return;
       let h = ligne('Estimation', `${s.titre}${s.prix ? ' · ' + s.prix : ''}`);
-      if (s.lignes && s.lignes.length) h += ligne('Contenu', s.lignes.slice(0, 4).join(', ') + (s.lignes.length > 4 ? '…' : ''));
+      if (s.lignes && s.lignes.length) h += ligne('Contenu', s.lignes.slice(0, 4).join('. ') + (s.lignes.length > 4 ? '…' : ''));
       const cl = canauxL(); if (cl) h += ligne('Canaux', cl);
       h += `<a class="mod" href="${U(({ relais: 'relais', calendrier: 'calendrier', formule: 'formules' })[s.src] || 'simulateur') + '/'}${s.src === 'simulateur' || s.src === 'diagnostic' ? '#etape-4' : ''}">Modifier</a>`;
       recap.innerHTML = h;
@@ -1704,7 +1707,7 @@
       const s = mode === 'demande' ? selActuelle() : null;
       const fd = Object.fromEntries(new FormData(form).entries()); delete fd._honey;
       if (s) delete fd.besoin;
-      const type = (relit().est && relit().est.rep && relit().est.rep.type) || (cible === 'e' ? 'pme' : 'collectivité');
+      const type = fd.type || (relit().est && relit().est.rep && relit().est.rep.type) || (cible === 'e' ? 'pme' : 'collectivité'); delete fd.type;
       const champs = mode === 'demande'
         ? Object.assign({ _subject: `${SITE.nom} · Demande de proposition · ${fd.structure || fd.nom}`, _replyto: fd.email, 'Type': type, 'Sélection': s ? s.titre : 'Aucune', 'Estimation': s ? (s.prix || '') : '', 'Détail': s ? (s.lignes || []).join(' ; ') : '', 'Canaux souhaités': canauxL() || 'non précisé', 'Synthèse': s && s.synthese ? s.synthese : '', 'Lien de la sélection': s ? lienPartage('demande/', s) : '', 'Note à transmettre': s ? lienPartage('note/', s) : '', 'Bilan en ligne': bilan ? new URL(U('diagnostic-express/') + '?d=' + bilan, location.href).href : '' }, fd)
         : Object.assign({ _subject: `${SITE.nom} · Message · ${fd.structure || fd.nom}`, _replyto: fd.email }, fd);
@@ -1715,7 +1718,7 @@
         const rep = await envoie(champs);
         compte(mode === 'demande' ? 'demande-envoyee' : 'message-envoye');
         if (rep && rep.lent) { const m = $('.mu', ok); if (m) m.textContent = `Le service d’envoi tarde à confirmer, mais votre ${mode === 'demande' ? 'demande' : 'message'} est parti : inutile de le renvoyer. Sans réponse sous 48 h ouvrées, écrivez à ${SITE.email}.`; }
-        form.hidden = true; $$('.pf-p, [data-ctx]', pf).forEach(x => { x.hidden = true; }); ok.hidden = false; $('h2', ok).focus();
+        { const me = $('[data-mel]', ok); if (me && fd.email) me.textContent = ` à ${fd.email}`; } form.hidden = true; $$('.pf-p, [data-ctx]', pf).forEach(x => { x.hidden = true; }); ok.hidden = false; $('h2', ok).focus();
         delete etat.contact; delete etat.contactT; maj('envoye', { quand: Date.now(), titre: s ? s.titre : '' });
       } catch (er) {
         clearTimeout(lent); bSv.disabled = false; bSv.innerHTML = lab; err.hidden = false;
