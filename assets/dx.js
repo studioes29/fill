@@ -308,7 +308,7 @@
       + '<p>' + esc(d.formule.raison) + '</p>'
       + (f.mois ? '<p>Par exemple, un mois avec Fill : ' + esc(f.mois) + '.</p>' : '')
       + (d.rattrapage ? '<p>Le premier mois peut être consacré au rattrapage du site : actualités, agenda, page d’accueil.</p>' : '')
-      + '<p class="mu">' + esc(f.detail) + ' TVA non applicable, art. 293 B du CGI.</p></div>'
+      + '<p class="mu">' + esc(f.detail) + ' TVA non applicable, franchise en base.</p></div>'
       + '<div class="dx-a"><a class="bt" href="../contact/" data-cal>Prendre rendez-vous <span class="ar"><svg class="i"><use href="#ca"/></svg></span></a>'
       + '<a class="bt cl" href="../diagnostic/">Affiner mon besoin <span class="ar"><svg class="i"><use href="#ar"/></svg></span></a>'
       + '<a class="lien" href="' + f.lien + '">' + esc(f.lienT) + ' <svg class="i"><use href="#ar"/></svg></a></div></div>';

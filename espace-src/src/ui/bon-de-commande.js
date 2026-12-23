@@ -10,7 +10,7 @@ var EMETTEUR = {
     nom: `Studio ES (Fill)`,
     responsable: `Ewen Soupault, entrepreneur individuel`,
     siret: `834 922 486 00016`,
-    tva: `TVA non applicable, article 293 B du CGI`,
+    tva: `TVA non applicable, ${new Date().getFullYear() >= 2027 ? `article L. 233-3 du CIBS` : `article 293 B du CGI`}`,
     email: `contact@studioes.fr`,
     telephone: `06 51 22 21 07`,
     site: `fill.studioes.fr`,
@@ -98,7 +98,7 @@ var totalBon = (e) => e.lignes.reduce((e, t) => e + t.quantite * t.unitaire, 0);
 var nomCourt = (e) => e.replace(/^(Commune|Ville|Mairie) (de |d’|d'|du )/i, ``);
 var siretLisible = (e) => (e ?? ``).replace(/\D/g, ``).replace(/^(\d{3})(\d{3})(\d{3})(\d{5})$/, `$1 $2 $3 $4`);
 /* Bon de commande d'unités (charte de décembre 2026) : une feuille lavande porte la phrase qui dit tout,
-   le détail suit sur les mêmes colonnes, un seul bloc sable en bas. Les factures se font dans Indy, jamais ici.
+   le détail suit sur les mêmes colonnes, un seul bloc sable en bas. Les factures se font dans Hors-champ, jamais ici.
    phrase : lignes de morceaux, « *gras* » entre étoiles. rangees : [titre, texte (HTML), à droite (HTML)]. */
 var CSS_DOCUMENT = () => `@font-face{font-family:"Bricolage Grotesque";font-weight:200 800;src:url(${urlAbsolue(t_)}) format("woff2")}
 @font-face{font-family:"Inter Tight";font-weight:100 900;src:url(${urlAbsolue(n_)}) format("woff2")}
@@ -232,7 +232,7 @@ var htmlOffre = (e, t, n, r) => {
 <div class="ti"><h1${a ? `` : ` class="lg"`}>${a ? r : `Bon de<br>commande`}</h1><p><b>${euros(i ? o.prix : s)}</b>${i ? `par mois` : `${l} unité${l > 1 ? `s` : ``}`}</p></div></div>
 <div class="dt">${u.map(([e, t, n]) => `<section><h2>${e}</h2><p>${t}</p>${n ? `<p class="m">${n}</p>` : ``}</section>`).join(``)}</div>
 <div class="bas">${blocSignature(t).replace(`à compléter et à signer`, a ? `avant le ${dateLongue(c)}` : `à compléter et à signer`)}</div>
-<footer class="pi"><p>Fill, Studio ES, Ewen Soupault EI, SIRET ${EMETTEUR.siret}, ${EMETTEUR.email}, ${EMETTEUR.telephone}<br>${i ? `Conditions détaillées page suivante` : `Conditions générales : fill.studioes.fr/conditions`}</p><p>TVA non applicable,<br>article 293 B du CGI</p></footer></div>${i ? pageConditions(e, t, a ? `devis` : `bon de commande`) : ``}</body></html>`.replace(/ (?=[:;?!€»])|(?<=«) |(?<=\d) (?=(?:h|jours?|mois|unités?)\b)|(?<=\bà) (?=\d)/g, `\u00a0`);
+<footer class="pi"><p>Fill, Studio ES, Ewen Soupault EI, SIRET ${EMETTEUR.siret}, ${EMETTEUR.email}, ${EMETTEUR.telephone}<br>${i ? `Conditions détaillées page suivante` : `Conditions générales : fill.studioes.fr/conditions`}</p><p>${EMETTEUR.tva.replace(`, `, `,<br>`)}</p></footer></div>${i ? pageConditions(e, t, a ? `devis` : `bon de commande`) : ``}</body></html>`.replace(/ (?=[:;?!€»])|(?<=«) |(?<=\d) (?=(?:h|jours?|mois|unités?)\b)|(?<=\bà) (?=\d)/g, `\u00a0`);
   };
 var htmlDevis = (e, t, n) => htmlOffre({ ...e, numero: e.numero.replace(/^BC/, `DE`) }, t, n, `Devis`);
 var ouvrirHtml = (e) => {

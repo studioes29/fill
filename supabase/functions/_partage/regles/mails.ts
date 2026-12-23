@@ -192,7 +192,7 @@ export const mailLancement = () => ({
     { ton: "sombre", titre: "Trois formules,", suite: "un prix fixe", prix: true,
       lignes: [["Essentiel, 15 unités par mois", "490 €"], ["Régulier, 35 unités par mois", "990 €"], ["Soutenu, 75 unités par mois", "1 890 €"], ["Relais, pendant une absence, par semaine", "690 €"]],
       bouton: { libelle: "Voir les formules", lien: `${SITE_FILL}/formules/` },
-      apres: ["Une publication vaut 1 unité, une affiche 4. Premier mois sans engagement. TVA non applicable, article 293 B du CGI. Facturation par Chorus Pro pour le secteur public."] },
+      apres: ["Une publication vaut 1 unité, une affiche 4. Premier mois sans engagement. TVA non applicable, franchise en base. Facturation par Chorus Pro pour le secteur public."] },
   ],
   pied: 'Vous recevez ce message à votre adresse professionnelle, au titre de la communication de votre structure. <a href="{{ unsubscribe }}" style="color:#5F5953">Ne plus recevoir de messages de Fill</a>',
 });

@@ -187,7 +187,7 @@ function mailBilan(row: Record<string, any>) {
     ],
     lignes: cs.map((c) => [`<span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${PUCE[c.etat]};margin-right:8px"></span>${ETATS[c.etat]}`, `${esc(c.titre)}<br>${fin(`${esc(c.texte)}${c.source ? ` <a href="${esc(c.source)}">Voir la page</a>` : ""}`)}`]),
     etapes: prio.map((x) => ({ titre: esc(x.titre), texte: esc(x.texte) })),
-    encart: { titre: "Notre proposition", texte: `${o.nom}<br>${fin(`<b>${o.prix}</b><br>${esc(r.formule.raison)}<br><br>Par exemple, un mois avec Fill : ${o.mois}.${r.rattrapage ? " Le premier mois peut être consacré au rattrapage du site : actualités, agenda, page d’accueil." : ""}<br><br>${r.formule.id === "relais" ? "Sans abonnement, démarrage sous 24 h après l’accord." : "Premier mois sans engagement, puis 6 mois."} TVA non applicable, art. 293 B du CGI.`, true)}` },
+    encart: { titre: "Notre proposition", texte: `${o.nom}<br>${fin(`<b>${o.prix}</b><br>${esc(r.formule.raison)}<br><br>Par exemple, un mois avec Fill : ${o.mois}.${r.rattrapage ? " Le premier mois peut être consacré au rattrapage du site : actualités, agenda, page d’accueil." : ""}<br><br>${r.formule.id === "relais" ? "Sans abonnement, démarrage sous 24 h après l’accord." : "Premier mois sans engagement, puis 6 mois."} TVA non applicable, franchise en base.`, true)}` },
     bouton: { libelle: "En parler trente minutes", lien: RDV },
     apres: [
       "On regarde ensemble ce que vous publiez déjà, puis on voit ce que Fill peut prendre en charge. Vous pouvez aussi répondre simplement à ce message.",
