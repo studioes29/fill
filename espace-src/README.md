@@ -69,7 +69,6 @@ Limite : les états au survol, au focus et les pseudo-éléments (`::placeholder
 | `main.js` | point d'entrée : écrans de production pour l'équipe (`App.js` et ses compléments), `client/client.js` pour tous les comptes clients ; charge la feuille de style qui va avec |
 | `client/client.js`, `styles/client.css` | espace client (décembre 2026) : À valider, Demandes (messagerie), Calendrier, Unités, Compte, fiche d'une pièce et corrections entourées |
 | `client/demo-lanvizec.js` | démonstration publique `?demo` (commune fictive, dates relatives au jour de la visite) ; visuels de saison dans `../espace/entrer/i/`, à renouveler après janvier |
-| `coordonnees.js` | fiche « Coordonnées de règlement » du Pilotage (RIB des factures, table `coordonnees_reglement`) |
 | `App.js` | espace de production, coquille : menu, barre mobile, notifications, choix de l'écran |
 
 ## Pages sans compte

@@ -68,5 +68,4 @@ transfert.js
 livraison.js
 familles.js
 physique.js
-coordonnees.js
 main.js

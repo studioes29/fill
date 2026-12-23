@@ -25,7 +25,7 @@ var donneesLanvizec = () => {
     organisations: [{ id: org, nom: `Commune de Lanvizec`, type: `collectivite`, formule: `regulier`, debut: `${pre(4)}-01`, engagementMois: 6, statut: `active`, siret: `21290000000012`, periodePreelectorale: null,
       acces: [[`site`, `verifie`], [`facebook`, `verifie`], [`instagram`, `verifie`], [`newsletter`, `verifie`], [`linkedin`, `a_donner`], [`google`, `sans_objet`]].map(([canal, statut]) => ({ canal, statut, maj: h(`${pre(2)}-03`) })) }],
     utilisateurs: [u(M, `Marion Le Bihan`, `referent`), u(Y, `Yannick Coat`, `contributeur`, 4), u(`gaelle`, `Gaëlle Riou`, `lecteur`)],
-    demandes: D, registre: R, commandes: [], prochainNumero: num, fermetures: [], capacite: 30, pilote: { ...PILOTE_DEFAUT, confirmation: !1, relances: !1 }, journal: [], factures: [fa(1, 0), fa(2, 5), fa(3, 0)], questions: [], coordonnees: { titulaire: `Exemple`, adresse: ``, iban: `FR76 0000 0000 0000 0000 0000 000`, bic: `EXEMPLEXXXX` },
+    demandes: D, registre: R, commandes: [], prochainNumero: num, fermetures: [], capacite: 30, pilote: { ...PILOTE_DEFAUT, confirmation: !1, relances: !1 }, journal: [], factures: [fa(1, 0), fa(2, 5), fa(3, 0)], questions: [],
   };
 };
 var bilanLanvizec = () => ({ periode: periodeDe(ajouterJours(`${periodeDe(aujourdhui())}-01`, -1)), d: { demandes_livrees: 12, delais: { total: 12, a_la_date: 11 }, unites: { total: 40, utilisees: 36, reportees: 4 } } });

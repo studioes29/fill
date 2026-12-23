@@ -165,7 +165,7 @@ var charger = async () => {
         )
       ).map((e) => donnees(e)),
       f = await clientSupabase.from(`parametre`).select(`*`).maybeSingle(),
-      [p, m, h, g, qs, cr] = await Promise.all([
+      [p, m, h, g, qs] = await Promise.all([
         clientSupabase.from(`brouillon`).select(`*`),
         clientSupabase
           .from(`journal`)
@@ -177,7 +177,6 @@ var charger = async () => {
         clientSupabase.from(`facture`).select(`*`),
         clientSupabase.from(`acces_compte`).select(`*`),
         clientSupabase.from(`question`).select(`*`).order(`creee`),
-        clientSupabase.from(`coordonnees_reglement`).select(`titulaire, adresse, iban, bic`).maybeSingle(),
       ]),
       _ = g.error ? [] : (g.data ?? []),
       v = p.data ?? [],
@@ -388,8 +387,6 @@ var charger = async () => {
         date: e.date,
         lignes: e.lignes ?? [],
       })),
-      // RIB des factures : lisible par l'administrateur et les référents seulement
-      coordonnees: cr.error ? null : (cr.data ?? null),
       // conversation « Une question », hors de toute demande ; absente tant que la table n'existe pas
       questions: qs.error ? null : (qs.data ?? []).map((e) => ({ id: e.id, auteurId: e.auteur_id, texte: e.texte, date: e.creee })),
     };
@@ -625,7 +622,6 @@ var api = {
           })
           .eq(`id`, e),
       ),
-    coordonnees: async (e) => donnees(await clientSupabase.from(`coordonnees_reglement`).upsert({ id: !0, ...e, maj: new Date().toISOString() })),
     marquerVisite: () => appelRpc(`marquer_visite`, {}),
     // la correction et ses repères partent ensemble
     corriger: (e, t, n) => appelRpc(`demande_corriger`, { p_demande: e, p_texte: t, p_points: n ?? [] }),
