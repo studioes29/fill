@@ -20,7 +20,7 @@ export const mailBienvenue = ({ prenom, organisation, collectivite, transfert, s
     "Merci de nous confier votre communication. Votre espace est ouvert, et on est contents de commencer avec vous.",
     collectivite
       ? "On vous appelle sous 24 heures ouvrées pour caler le volume d’unités avec vous, puis on vous envoie le devis et le bon de commande. Vos unités arrivent dès réception du bon signé, à déposer dans votre espace."
-      : "Vos unités arrivent dès le premier règlement, à faire en ligne depuis l’accueil de votre espace. On vous appelle aussi pour faire connaissance et caler le volume avec vous.",
+      : "Vos unités arrivent dès le premier règlement, par carte ou par virement, depuis l’accueil de votre espace. On vous appelle aussi pour faire connaissance et caler le volume avec vous.",
     "Trois gestes pour bien démarrer :",
   ],
   etapes: [
