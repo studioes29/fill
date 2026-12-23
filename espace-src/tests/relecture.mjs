@@ -95,7 +95,7 @@ await test('un seul contenu : valider demande une confirmation, puis envoie « a
   await page.getByRole('button', { name: 'Oui, valider' }).click();
   await page.waitForSelector('.etat.fait');
   assert.deepEqual(appels[1], { action: 'repondre', reponse: 'accord', remarque: null, j: JETON });
-  assert.match(await page.textContent('.etat h2'), /Version validée/);
+  assert.match(await page.textContent('.etat h1'), /Version validée/);
   assert.equal(await page.locator('.barre').count(), 0);
   assert.deepEqual(erreurs, []);
   await ctx.close();
@@ -115,7 +115,7 @@ await test('un seul contenu : une correction exige une remarque ; le refus du se
   assert.equal(await page.getByLabel('Ce qui est à corriger').inputValue(), 'La date est le 12, pas le 13.');
   await page.getByRole('button', { name: 'Envoyer' }).click();
   await page.waitForSelector('.etat.fait');
-  assert.match(await page.textContent('.etat h2'), /Corrections transmises/);
+  assert.match(await page.textContent('.etat h1'), /Corrections transmises/);
   assert.equal(appels[2].remarque, 'La date est le 12, pas le 13.');
   await ctx.close();
 });
@@ -156,7 +156,7 @@ await test('deux contenus : « Tout valider » demande une confirmation, puis en
   await page.getByRole('button', { name: 'Oui, envoyer' }).click();
   await page.waitForSelector('.etat.fait');
   assert.deepEqual(appels[1], { action: 'repondre', reponse: 'accord', remarque: null, j: JETON });
-  assert.match(await page.textContent('.etat h2'), /Version validée/);
+  assert.match(await page.textContent('.etat h1'), /Version validée/);
   await ctx.close();
 });
 
@@ -166,7 +166,7 @@ await test('un avis n’annonce aucune décision, avec un contenu comme avec plu
   assert.equal(await a.page.locator('.autres').count(), 0, 'seul le référent peut inviter');
   await a.page.getByRole('button', { name: 'D’accord' }).click();
   await a.page.waitForSelector('.etat.fait');
-  assert.match(await a.page.textContent('.etat h2'), /Avis transmis/);
+  assert.match(await a.page.textContent('.etat h1'), /Avis transmis/);
   assert.equal(a.appels.length, 2);
   await a.ctx.close();
   const b = await ouvrir(`${base}#j=${JETON}`, { api: (c) => (c.action === 'lire' ? { body: vue('avis', { nom: 'Anne Kerbrat' }) } : { body: { ok: true, decision: false, statut: 'a_valider', usage: 'avis' } }) });
@@ -174,7 +174,7 @@ await test('un avis n’annonce aucune décision, avec un contenu comme avec plu
   assert.match(await b.page.textContent('.barre .question'), /Envoyer votre avis \?/);
   await b.page.getByRole('button', { name: 'Oui, envoyer' }).click();
   await b.page.waitForSelector('.etat.fait');
-  assert.match(await b.page.textContent('.etat h2'), /Avis transmis/);
+  assert.match(await b.page.textContent('.etat h1'), /Avis transmis/);
   await b.ctx.close();
 });
 
@@ -218,7 +218,7 @@ await test('liens fermés : chaque état s’explique en clair et ne propose auc
   const cas = { inconnu: /n’est pas valide/, expire: /a expiré/, repondu: /réponse est enregistrée/, depasse: /n’attend plus de réponse/, revoque: /a été retiré/ };
   for (const [etat, attendu] of Object.entries(cas)) {
     const { page, ctx } = await ouvrir(`${base}#j=${JETON}`, { api: () => ({ status: etat === 'inconnu' ? 404 : 200, body: etat === 'inconnu' ? { etat } : { ...vue(), etat, reponse: 'accord', version: null, demande: { titre: 'Newsletter de décembre' } } }) });
-    assert.match(await page.textContent('.etat h2'), attendu, etat);
+    assert.match(await page.textContent('.etat h1'), attendu, etat);
     assert.equal(await page.locator('.barre').count(), 0, `${etat} : pas de barre de réponse`);
     assert.deepEqual(await accessibilite(page), [], etat);
     await ctx.close();
@@ -227,11 +227,11 @@ await test('liens fermés : chaque état s’explique en clair et ne propose auc
 
 await test('sans jeton, rien n’est demandé au serveur ; une panne réseau propose de réessayer', async () => {
   const a = await ouvrir(base);
-  assert.match(await a.page.textContent('.etat h2'), /n’est pas valide/);
+  assert.match(await a.page.textContent('.etat h1'), /n’est pas valide/);
   assert.equal(a.appels.length, 0);
   await a.ctx.close();
   const b = await ouvrir(`${base}#j=${JETON}`, { api: () => ({ status: 500, body: {} }) });
-  assert.match(await b.page.textContent('.etat h2'), /Connexion impossible/);
+  assert.match(await b.page.textContent('.etat h1'), /Connexion impossible/);
   assert.equal(await b.page.getByRole('button', { name: 'Réessayer' }).count(), 1);
   await b.ctx.close();
 });

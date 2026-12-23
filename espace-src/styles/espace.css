@@ -8730,3 +8730,18 @@ label.depot.ph-sur:before {
 .bt.lg{font-size:17px;padding:8px 22px}
 .bt.cl{background:0 0;box-shadow:inset 0 0 0 1.5px currentColor}
 .bt .ar{background:none!important}
+/* corriger sur l'image (ui/corrections.js) */
+.rx,.rx-l { --rx-d: var(--d); --rx-f: var(--f); }
+.rx-l { --rx-li: var(--creux); }
+.rx .rx-l { --rx-li: rgba(247, 244, 236, .1); }
+.cor-i:not(:empty) { display: grid; gap: 10px; margin-bottom: 18px; }
+.correction .cor-l { order: -1; }
+.correction .cor-l:not(:empty) { display: grid; gap: 10px; margin-bottom: 16px; }
+.a-ouvrir .document img { cursor: zoom-in; }
+@media (width<=860px) { .outils.svelte-1o3b2d4 .bt.sm.remarquer:where(.svelte-1o3b2d4) { width: auto; padding: 0 14px; } .remarquer ~ .bt.blanc { display: none; } }
+.revoir { margin-top: 6px; min-height: 44px; }
+.remise { margin-top: 20px; }
+.remise ul { list-style: none; margin: 10px 0 0; padding: 0; }
+.remise li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: 1px solid var(--ligne); }
+.remise li span { min-width: 0; overflow-wrap: anywhere; }
+.remise .bt { flex: none; min-height: 44px; }

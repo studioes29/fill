@@ -31,8 +31,10 @@ const injecter = (f, t) => {
   return t.replace(`${PLACEHOLDER} null`, expressionInjectee(calendrierType));
 };
 if (!ordre.includes('regles/tempsforts.js')) throw new Error('regles/tempsforts.js absent de src/ordre.txt : calendrier type non injecté');
-const code = ordre.map((f) => injecter(f, readFileSync(join(ici, 'src', f), 'utf8'))).join('\n');
-const css = readFileSync(join(ici, 'styles', 'espace.css'), 'utf8');
+// la vue « corriger sur l'image » est la même que sur la page de relecture par lien : un seul fichier, dans espace/relecture/
+const relecture = (f) => readFileSync(join(ici, '..', 'espace', 'relecture', f), 'utf8');
+const code = [relecture('reperes.js'), ...ordre.map((f) => injecter(f, readFileSync(join(ici, 'src', f), 'utf8')))].join('\n');
+const css = readFileSync(join(ici, 'styles', 'espace.css'), 'utf8') + '\n' + relecture('reperes.css');
 
 const js = await transform(code, { loader: 'js', format: 'esm', target: 'es2022', minify: true, legalComments: 'none', charset: 'utf8' });
 const feuille = await transform(css, { loader: 'css', minify: true, legalComments: 'none', charset: 'utf8' });

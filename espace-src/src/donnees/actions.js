@@ -342,9 +342,9 @@ var majRegistre = (e, t) => {
         (statutConsomme(t) && n.etat === `reserve` && (n.etat = `consomme`),
         t === `annulee` && n.etat === `reserve` && (n.etat = `restitue`));
   };
-var agir = async (e, t, n) => {
+var agir = async (e, t, n, points) => {
     if (MODE_REEL) {
-      (await api.agir(e, t, n),
+      (await (t === `demander_correction` ? api.corriger(e, n, points) : api.agir(e, t, n)),
         api.notifier(`statut`, {
           demande: e,
         }),
@@ -364,6 +364,7 @@ var agir = async (e, t, n) => {
           auteurId: i.id,
           date: maintenant(),
           texte: n.trim(),
+          points: points?.length ? points : void 0,
         }),
       changerStatut(r, a),
       sauver());

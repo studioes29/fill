@@ -114,11 +114,30 @@ Deno.serve(async (req) => {
   if (b.action === 'livrer' || b.action === 'questionner') {
     const { data: demande, error } = await sb.rpc(b.action === 'livrer' ? 'creation_livrer' : 'creation_attendre', { p_id: c.id });
     if (error) { await sb.from('creation').update({ statut: b.action === 'livrer' ? 'a_valider' : 'question', erreur: error.message }).eq('id', c.id); return new Response(error.message, { status: 409 }); }
+    // un PDF sans image à côté (flyer, dépliant…) part avec ses pages en image : le client les lit et pose ses remarques dessus
+    if (demande && b.action === 'livrer') try {
+      const image = (n: unknown) => /\.(png|jpe?g|webp|gif)$/i.test(String(n ?? '')), F: Record<string, unknown>[] = c.fichiers ?? [];
+      const seuls = F.filter((f) => /\.pdf$/i.test(String(f.chemin ?? '')) && !F.some((g) => g !== f && g.livrable === f.livrable && image(g.chemin)));
+      if (seuls.length) {
+        const { data: P } = await sb.from('hc_piece').select('id, livrable, ordre').eq('creation_id', c.id).eq('genre', 'apercu').like('mime', 'image/%').order('ordre');
+        for (const f of seuls) {
+          const vues: string[] = [];
+          for (const p of (P ?? []).filter((p) => p.livrable === f.livrable).slice(0, 24)) {
+            const { data: x } = await sb.from('hc_piece').select('octets').eq('id', p.id).single(), h = String(x!.octets).slice(2), o = new Uint8Array(h.length / 2); for (let i = 0; i < o.length; i++) o[i] = parseInt(h.substr(i * 2, 2), 16);
+            const type = format(o, ''), chemin = `${c.demande.organisation_id}/${c.demande_id}/vue-${p.id}.${type.split('/')[1]}`, { error } = await sb.storage.from('fichiers').upload(chemin, o, { contentType: type, upsert: true }); if (!error) vues.push(chemin);
+          }
+          if (vues.length) f.vues = vues;
+        }
+        const { data: v } = await sb.from('version_livrable').select('id').eq('demande_id', c.demande_id).order('numero', { ascending: false }).limit(1).single();
+        if (v) await sb.from('version_livrable').update({ fichiers: F }).eq('id', v.id);
+      }
+    } catch (e) { console.error('vues', e); }
     if (demande) { const r = await notifier(demande); if (!r?.ok) await sb.from('creation').update({ erreur: 'Le client est servi, mais le mail qui le prévient n’est pas parti.' }).eq('id', c.id); }
     return new Response('ok');
   }
   if (b.action === 'alerte') {
     if (c.statut === 'question') await prevenir(`Il manque une information : ${c.titre} (${nom})`, `Avant de créer « ${echap(c.titre)} »`, [`<b>${echap(nom)}</b> : la question à lui poser est prête.`, `<i>${echap(c.question)}</i>`]);
+    else if (c.statut === 'a_valider' && c.erreur) await prevenir(`Une remarque à préciser : ${c.titre} (${nom})`, `« ${echap(c.titre)} » attend une précision`, [echap(c.erreur), 'Tes remarques sont gardées : complète-les dans Hors-champ, puis redemande la reprise.']);
     else if (c.statut === 'echec') await prevenir(`Création à reprendre : ${c.titre} (${nom})`, `« ${echap(c.titre)} » n’a pas abouti`, [echap(c.erreur), 'Relance-la ou prends la main dans Hors-champ.']);
     return new Response('ok');
   }

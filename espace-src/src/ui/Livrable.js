@@ -295,7 +295,7 @@ function Livrable(e, t) {
       (q(s, 1, `liv ${B(r) ?? ``}`, `svelte-1u77olj`),
         J(c, `aria-label`, `Relire ${t.f.nom ?? ``} en entier`),
         W(x, o[B(r)]),
-        W(C, t.f.nom));
+        W(C, t.f.libelle ?? t.f.nom));
     }),
     V(`click`, c, function (...e) {
       t.ouvrir?.apply(this, e);

@@ -228,14 +228,13 @@ var charger = async () => {
         })),
       x = async (e) => ({
         ...e,
-        src: e.chemin
-          ? (await clientSupabase.storage.from(`fichiers`).createSignedUrl(e.chemin, 3600)).data?.signedUrl
-          : void 0,
+        src: e.chemin ? await adresseSignee(e.chemin) : void 0,
+        ...(e.vues?.length ? { pages: (await Promise.all(e.vues.map(adresseSignee))).filter(Boolean) } : {}),
       }),
       S = await Promise.all(
         o.map(async (e) => ({
           ...e,
-          fichiers: await Promise.all((e.fichiers ?? []).map(x)),
+          fichiers: rangerFichiers(await Promise.all((e.fichiers ?? []).map(x))),
         })),
       );
     return {
@@ -275,6 +274,7 @@ var charger = async () => {
               date: e.creee,
               texte: e.texte,
               systeme: e.systeme,
+              points: e.points?.length ? e.points : void 0,
             })),
           versions: S.filter((t) => t.demande_id === e.id)
             .sort((e, t) => e.numero - t.numero)
@@ -398,6 +398,15 @@ var texteJournal = (e) =>
       acces_verifie: `Accès aux comptes vérifié`,
     })[e.action] ?? e.action;
 var appelRpc = async (e, t) => donnees(await clientSupabase.rpc(e, t));
+// une adresse signée sert cinquante minutes : la même image n'est pas rechargée à chaque relecture des données
+var signees = new Map();
+var adresseSignee = async (chemin) => {
+  const s = signees.get(chemin);
+  if (s && Date.now() - s.t < 3e6) return s.u;
+  const u = (await clientSupabase.storage.from(`fichiers`).createSignedUrl(chemin, 3600)).data?.signedUrl;
+  if (u) signees.set(chemin, { u, t: Date.now() });
+  return u;
+};
 var api = {
     deposer: async (e) => {
       let t = {
@@ -606,6 +615,13 @@ var api = {
           .eq(`id`, e),
       ),
     marquerVisite: () => appelRpc(`marquer_visite`, {}),
+    // la correction et ses repères partent ensemble
+    corriger: (e, t, n) => appelRpc(`demande_corriger`, { p_demande: e, p_texte: t, p_points: n ?? [] }),
+    telecharger: async (e, t) => {
+      let n = await clientSupabase.storage.from(`fichiers`).createSignedUrl(e, 600, { download: t || !0 });
+      if (n.error || !n.data?.signedUrl) throw Error(`Fichier introuvable`);
+      return n.data.signedUrl;
+    },
     lienFichier: async (e) => {
       let t = await clientSupabase.storage.from(`fichiers`).createSignedUrl(e, 600);
       if (t.error || !t.data?.signedUrl) throw Error(`Fichier introuvable`);

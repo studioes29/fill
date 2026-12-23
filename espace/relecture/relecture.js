@@ -37,16 +37,22 @@ const appeler = async (corps) => {
   return d;
 };
 
-// ---------- corriger en touchant l'image : un repère numéroté par endroit, avec ce qui doit changer (pointer.js)
+// ---------- corriger sur l'image : l'image s'ouvre en grand, on touche l'endroit, on écrit ; chaque remarque reste modifiable (reperes.js)
 
 const AIDE_IMAGE = `Touchez l’image là où quelque chose doit changer, puis écrivez quoi.`;
-const poseur = (zone, change) => {
-  const images = typeof Pointer === `function` ? [...(zone?.querySelectorAll(`.image img`) ?? [])] : [];
-  if (!images.length) return null;
-  const g = Pointer(change);
-  images.forEach((im, i) => g.image(im, images.length > 1 ? `image ${i + 1}` : ``));
-  return g;
+const images = [], points = [], suiveurs = new Set();
+const CLE = `fill-corr-lien-${jeton.slice(0, 16)}`;
+const garder = () => { try { points.length ? localStorage.setItem(CLE, JSON.stringify(points)) : localStorage.removeItem(CLE); } catch { /* sans stockage, la page garde ce qu'elle a */ } };
+const outil = Reperes({ images, points, change: () => { garder(); suiveurs.forEach((f) => f()); }, fin: () => suiveurs.forEach((f) => f()) });
+// le bloc à poser sous un contenu : le geste, puis tout ce qui a été noté ; null quand il n'y a pas d'image à toucher
+const poseur = (n, change) => {
+  const k = images.findIndex((a) => n == null || a.f === n);
+  if (k < 0) return null;
+  suiveurs.add(change);
+  const ouvrir = () => outil.ouvrir(k, null, true);
+  return { ouvrir, bloc: h(`div`, { class: `sur-image` }, h(`button`, { class: `bt cl`, type: `button`, onclick: ouvrir }, `Toucher l’endroit sur l’image`), outil.liste(n == null ? null : (q) => images[q.i]?.f === n)), texte: () => outil.texte(n == null ? null : (q) => images[q.i]?.f === n) };
 };
+const pointsA = (f = () => true) => { const L = outil.points().map(({ i, ...q }) => q).filter(f); return L.length ? L : undefined; };
 
 // ---------- livrables
 
@@ -55,9 +61,9 @@ const image = (src, alt) => h(`figure`, { class: `image` }, h(`img`, { src, alt,
 
 const livrable = (f, n, titre, choix) => {
   const type = typeDe(f), nom = TYPES[type] ?? `Fichier`, c = f.contenu, corps = h(`div`, { class: `corps` });
-  const images = [...(Array.isArray(f.srcs) ? f.srcs : []), ...(f.src && type !== `pdf` && type !== `video` ? [f.src] : [])];
+  const vues = f.pages?.length ? f.pages : [...(Array.isArray(f.srcs) ? f.srcs : []), ...(f.src && type !== `pdf` && type !== `video` ? [f.src] : [])], de = f.libelle?.trim() || (titre ?? nom);
   if (type === `video` && f.src) corps.append(h(`video`, { src: f.src, controls: true, playsinline: true, preload: `metadata` }));
-  images.forEach((src, i) => corps.append(image(src, `${nom} ${n}${images.length > 1 ? `, image ${i + 1}` : ``}`)));
+  vues.forEach((src, i) => { const k = images.push({ nom: vues.length > 1 ? `${de}, page ${i + 1}` : de, src, f: n - 1 }) - 1, im = image(src, `${nom} ${n}${vues.length > 1 ? `, image ${i + 1}` : ``}`); im.append(h(`button`, { class: `loupe`, type: `button`, "aria-label": `Voir en grand : ${images[k].nom}`, onclick: () => outil.ouvrir(k, null, false) })); corps.append(im); });
   if (c) {
     if (c.titre) corps.append(h(`h3`, {}, c.titre));
     if (c.chapo) corps.append(h(`p`, { class: `chapo` }, c.chapo));
@@ -92,6 +98,7 @@ const coche = () => {
   return s;
 };
 const fin = (d, titre, texte, suite) => {
+  points.length = 0; garder();
   document.querySelector(`.barre`)?.remove();
   const quoi = d?.demande?.titre ? h(`p`, { class: `quoi` }, `« ${d.demande.titre} »${d.version?.numero ? `, version ${d.version.numero}` : ``}`) : null;
   const carte = h(`section`, { class: `etat fait fin`, role: `status` },
@@ -143,6 +150,11 @@ const afficher = (d) => {
     h(`ul`, { class: `livrables` }, fichiers.length ? fichiers.map((f, i) => livrable(f, i + 1, titres[i], multi ? choixContenu(i, titres[i], multi, d, decide) : null)) : h(`li`, {}, h(`p`, { class: `absent` }, `Cette version ne contient pas de fichier à afficher.`))),
     d.usage === `referent` ? autres(d) : null,
   );
+  const total = {}, rang = {};
+  images.forEach((a) => { total[a.nom] = (total[a.nom] ?? 0) + 1; });
+  images.forEach((a) => { if (total[a.nom] > 1) { rang[a.nom] = (rang[a.nom] ?? 0) + 1; a.nom = `${a.nom}, page ${rang[a.nom]}`; } });
+  try { const L = JSON.parse(localStorage.getItem(CLE)); if (Array.isArray(L) && !points.length) points.push(...L.filter((q) => images.some((a) => a.nom === q.apercu))); } catch { /* rien à reprendre */ }
+  multi?.peintres.forEach((f) => f());
   if (multi) barreMulti(d, decide, multi, titres);
   else barre(d, decide);
 };
@@ -158,7 +170,7 @@ const barre = (d, decide, nombre = 1) => {
   const envoyer = async (reponse, remarque, bouton) => {
     dire(); bouton.disabled = true;
     try {
-      const r = await appeler({ action: `repondre`, reponse, remarque });
+      const r = await appeler({ action: `repondre`, reponse, remarque, points: reponse === `correction` ? pointsA() : undefined });
       if (!r.decision) fin(d, `Avis transmis`, `${d.demandeur ?? `Votre interlocuteur`} le reçoit par e-mail et décide. Vous pouvez fermer cette page.`, null);
       else if (reponse === `accord`) fin(d, `Version validée`, `Merci. Fill prend la suite :`, suiteValidee(d));
       else fin(d, `Corrections transmises`, `Fill reprend la version et vous en remet une nouvelle à relire.`, null);
@@ -177,20 +189,23 @@ const barre = (d, decide, nombre = 1) => {
   };
   let pt = null;
   const correction = () => {
-    pt ??= poseur(main, () => {});
-    pt?.actif(true);
+    pt ??= poseur(null, () => {});
     const lire = () => [pt?.texte(), champ.value.trim()].filter(Boolean).join(`\n`);
     const champ = h(`textarea`, { class: `saisie`, id: `remarque`, maxlength: `4000`, "aria-describedby": `aide-rem` });
-    const ok = h(`button`, { class: `bt`, type: `button`, onclick: () => (lire().length < 3 ? (dire(pt ? AIDE_IMAGE : `Indiquez ce qui est à corriger.`), pt || champ.focus()) : envoyer(`correction`, lire().slice(0, 4000), ok)) }, `Envoyer`);
+    const ok = h(`button`, { class: `bt`, type: `button`, onclick: () => (lire().length < 3 ? (dire(pt ? AIDE_IMAGE : `Indiquez ce qui est à corriger.`), champ.focus()) : envoyer(`correction`, lire().slice(0, 4000), ok)) }, `Envoyer`);
     poser(dans, 
-      pt ? h(`p`, { class: `aide-image` }, AIDE_IMAGE) : null,
+      pt?.bloc,
       h(`label`, { for: `remarque` }, pt ? `Une remarque sur l’ensemble (facultatif)` : `Ce qui est à corriger`), champ,
       h(`p`, { class: `aide`, id: `aide-rem` }, decide ? `Deux allers-retours sont inclus. Il vous en reste ${restantes}.` : `Votre remarque est transmise à ${d.demandeur ?? `votre interlocuteur`}.`),
-      h(`div`, { class: `choix` }, h(`button`, { class: `bt cl`, type: `button`, onclick: () => { pt?.actif(false); depart(); } }, `Retour`), ok), erreur);
+      h(`div`, { class: `choix` }, h(`button`, { class: `bt cl`, type: `button`, onclick: depart }, `Retour`), ok), erreur);
     if (!pt) champ.focus();
   };
   depart();
   document.body.append(zone);
+  // une remarque posée sur l'image ouvre la correction toute seule
+  const suivre = () => { if (points.length && !dans.querySelector(`#remarque`) && !(decide && restantes < 1)) correction(); };
+  suiveurs.add(suivre);
+  suivre();
 };
 
 // ---------- plusieurs contenus : chacun reçoit sa réponse, le tout part en une fois
@@ -202,12 +217,12 @@ const choixContenu = (i, titre, m, d, decide) => {
   const zone = h(`div`, { class: `choix-c` }), e = m.reponses[i];
   const bloque = decide && (d.demande.corrections_restantes ?? 2) < 1;
   const peindre = () => {
-    const non = h(`button`, { class: `bt sm${e.r === `correction` ? `` : ` cl`}`, type: `button`, "aria-pressed": String(e.r === `correction`), disabled: bloque, onclick: () => { e.r = `correction`; e.pt ??= poseur(zone.closest(`li`), () => m.maj()); peindre(); m.maj(); if (!e.pt) zone.querySelector(`textarea`)?.focus(); } }, `À corriger`);
+    const non = h(`button`, { class: `bt sm${e.r === `correction` ? `` : ` cl`}`, type: `button`, "aria-pressed": String(e.r === `correction`), disabled: bloque, onclick: () => { e.r = `correction`; peindre(); m.maj(); if (e.pt) e.pt.ouvrir(); else zone.querySelector(`textarea`)?.focus(); } }, `À corriger`);
     const oui = h(`button`, { class: `bt sm${e.r === `accord` ? `` : ` cl`}`, type: `button`, "aria-pressed": String(e.r === `accord`), onclick: () => { e.r = `accord`; peindre(); m.maj(); } }, `D’accord`);
     const champ = e.r === `correction` ? h(`textarea`, { class: `saisie`, maxlength: `1500`, "aria-label": `Ce qui est à corriger : ${titre}`, oninput: (ev) => { e.texte = ev.target.value; m.maj(); } }) : null;
-    e.pt?.actif(e.r === `correction`);
+    if (e.r === `correction` && !e.pt) { e.pt = poseur(i, () => m.maj()); }
     if (champ) { champ.value = e.texte; if (e.pt) champ.placeholder = `Une remarque sur l’ensemble (facultatif)`; }
-    poser(zone, h(`div`, { class: `choix`, role: `group`, "aria-label": `Votre réponse : ${titre}` }, non, oui), champ && e.pt ? h(`p`, { class: `aide-image` }, AIDE_IMAGE) : null, champ);
+    poser(zone, h(`div`, { class: `choix`, role: `group`, "aria-label": `Votre réponse : ${titre}` }, non, oui), champ && e.pt ? e.pt.bloc : null, champ);
   };
   m.peintres[i] = peindre;
   peindre();
@@ -227,7 +242,7 @@ const barreMulti = (d, decide, m, titres) => {
     const aCorriger = m.reponses.some((e) => e.r === `correction`);
     const remarque = aCorriger ? m.reponses.map((e, i) => `${titres[i]} : ${e.r === `accord` ? `d’accord` : `à corriger. ${remarqueDe(e)}`}`).join(`\n`) : null;
     try {
-      const r = await appeler({ action: `repondre`, reponse: aCorriger ? `correction` : `accord`, remarque });
+      const r = await appeler({ action: `repondre`, reponse: aCorriger ? `correction` : `accord`, remarque, points: aCorriger ? pointsA((q) => m.reponses[images.find((a) => a.nom === q.apercu)?.f]?.r === `correction`) : undefined });
       if (!r.decision) fin(d, `Avis transmis`, `${d.demandeur ?? `Votre interlocuteur`} le reçoit par e-mail et décide. Vous pouvez fermer cette page.`, null);
       else if (!aCorriger) fin(d, `Version validée`, `Merci. Fill prend la suite :`, suiteValidee(d));
       else fin(d, `Réponse transmise`, `Fill reprend ce qui est à corriger et vous remet une nouvelle version à relire. Ce que vous avez validé ne change pas.`, null);
@@ -259,6 +274,10 @@ const barreMulti = (d, decide, m, titres) => {
   };
   depart();
   document.body.append(zone);
+  // une remarque posée sur une image met ce contenu « à corriger » tout seul
+  const suivre = () => { let neuf = false; points.forEach((q) => { const k = images.find((a) => a.nom === q.apercu)?.f; if (q.t && m.reponses[k] && !m.reponses[k].r) { m.reponses[k].r = `correction`; m.peintres[k](); neuf = true; } }); if (neuf) m.maj(); };
+  suiveurs.add(suivre);
+  suivre();
 };
 
 // le référent peut demander un avis ou confier la validation, sans créer de compte
