@@ -7,7 +7,7 @@
 import { CLE_ENVOI, envoyerSmtp } from "../_partage/smtp.ts";
 import { gabarit } from "../_partage/courriel.ts";
 // l'accusé de réception est le même modèle que celui du suivi de projet (dépôt « dossiers »), montré tel quel dans Hors-champ
-import { mailDe, prenom } from "https://raw.githubusercontent.com/studioes29/dossiers/4eac7ae5ea354519050494f18603ef46f9a836ad/outils/projet/mails.js";
+import { mailDe, prenom } from "https://raw.githubusercontent.com/studioes29/dossiers/d9679b60e1068a70c9bb233aac2818f038598a0f/outils/projet/mails.js";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
 const lire = (nom: string) => {
@@ -150,7 +150,7 @@ Deno.serve(async (req) => {
       const voulue = new Date(propre(champs._fin, 10) + "T12:00:00Z");
       const contrat = sage(visibles.find(([k]) => /^contrat$/i.test(k))?.[1], 80);
       sujetA = "Résiliation de votre suivi : demande reçue";
-      htmlA = gabarit({ marque, titre: "C’est noté", suite: "votre suivi s’arrête", bonjour: esc(prenom({ contact: sage(nom, 60) })),
+      htmlA = gabarit({ marque, titre: "Demande reçue", suite: "la fin de votre suivi", bonjour: esc(prenom({ contact: sage(nom, 60) })),
         texte: ["Votre demande de résiliation est bien arrivée. Merci pour le temps passé ensemble."],
         lignes: [...(contrat ? [["Contrat", esc(contrat)]] : []), ["Reçue", `le ${jour(new Date())}`], ["Fin", `le ${jour(!isNaN(voulue.getTime()) && voulue > fin ? voulue : fin)}`]],
         apres: ["Jusqu’à cette date, l’hébergement et la maintenance sont assurés comme aujourd’hui. Je vous écris avant pour vous transmettre votre site.", "Une question, ou un changement d’avis ? Répondez à ce message."] });
