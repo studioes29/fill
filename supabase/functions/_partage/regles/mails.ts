@@ -125,13 +125,14 @@ export const mailRelanceRelais = ({ structure, date_fin, lien_stop }) => ({
 export const mailSitePaye = (x) => ({
   titre: "C’est parti", suite: x.prenom ? `merci, ${x.prenom}` : "merci", bonjour: x.prenom,
   texte: [`Merci pour votre confiance. Votre ${x.fois === 1 ? "paiement" : "premier paiement"} de ${x.premier} est bien arrivé pour le site de ${x.nom}.`,
-    "Rien n’est encore publié. Je vous écris sous 24 heures pour recueillir vos ajustements (textes, photos, horaires, couleurs) et réserver votre nom de domaine. Si vous avez déjà des idées, envoyez-les-moi en réponse à ce message."],
-  etapes: [{ titre: "Vos ajustements", texte: "Autant de remarques que nécessaire, sur la version que vous connaissez." }, { titre: "Votre accord", texte: "Le site n’est mis en ligne qu’une fois validé par vous." }, { titre: "La mise en ligne", texte: "À votre adresse, sous dix jours." }],
-  bouton: { libelle: "Revoir mon site", lien: x.lien },
-  apres: [x.fois === 1
+    x.page ? "Rien n’est encore publié. Dites-moi sur votre page ce qui doit changer : textes, photos, horaires, nom de domaine. Quatre questions, posées une seule fois, et vos fichiers se déposent au même endroit."
+      : "Rien n’est encore publié. Je vous écris sous 24 heures pour recueillir vos ajustements (textes, photos, horaires, couleurs) et réserver votre nom de domaine."],
+  etapes: [{ titre: "Vos ajustements", texte: "Deux séries comprises, à partir du site que vous connaissez." }, { titre: "Votre accord", texte: "Le site n’est mis en ligne qu’une fois validé par vous." }, { titre: "La mise en ligne", texte: "À votre adresse, sous dix jours." }],
+  bouton: x.page ? { libelle: "Donner mes ajustements", lien: x.page } : { libelle: "Revoir mon site", lien: x.lien },
+  apres: [...(x.page ? [`Votre site reste visible <a href="${x.lien}">à son adresse privée</a> jusqu’à sa mise en ligne.`] : []), x.fois === 1
     ? `Ce paiement comprend le site et le premier mois de suivi (hébergement, nom de domaine, sauvegardes). Le suivi continue ensuite à ${x.suivi} par mois, résiliable à tout moment avec un mois de préavis.`
     : `Les ${x.fois - 1} mensualités suivantes, de ${x.reste} dont ${x.suivi} de suivi, sont réglées automatiquement par carte${x.derniere ? `, jusqu’au ${x.derniere}` : ""}. Ensuite, seul le suivi continue, ${x.suivi} par mois, résiliable à tout moment avec un mois de préavis.`,
-    "Un reçu vous est envoyé à chaque prélèvement."],
+    "Une facture vous est envoyée à chaque prélèvement."],
 });
 
 // ---------- accès d'un collègue à l'espace (fonction inviter) ----------

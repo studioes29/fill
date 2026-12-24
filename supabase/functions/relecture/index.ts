@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         sender: { name: "Fill", email: Deno.env.get("EXPEDITEUR_EMAIL") ?? "contact@studioes.fr" },
         to: m.a,
-        replyTo: m.repondreA ?? { email: "contact@studioes.fr", name: "Ewen Soupault, Fill" },
+        replyTo: m.repondreA ?? { email: "contact@studioes.fr", name: "Fill" },
         subject: `${org?.essai ? "[Test] " : ""}${m.sujet}`,
         htmlContent: gabarit({ titre: m.titre, suite: m.suite, texte: m.texte, bouton: m.bouton, apres: m.apres, bonjour: m.a.length === 1 ? echap(prenomDe(m.a[0].name)) : "" }),
       }),

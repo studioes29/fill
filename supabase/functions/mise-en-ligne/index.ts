@@ -42,7 +42,7 @@ const jour = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month:
 async function courriel(a: { email: string; name?: string }[], sujet: string, m: Record<string, unknown>, repondreA?: { email: string; name?: string }) {
   if (!CLE_ENVOI || !a.length) return;
   await envoyerSmtp({
-    sender: { name: "Studio ES", email: Deno.env.get("EXPEDITEUR_EMAIL") ?? "contact@studioes.fr" }, to: a, replyTo: repondreA ?? { email: "contact@studioes.fr", name: "Ewen Soupault, Studio ES" },
+    sender: { name: "Studio ES", email: Deno.env.get("EXPEDITEUR_EMAIL") ?? "contact@studioes.fr" }, to: a, replyTo: repondreA ?? { email: "contact@studioes.fr", name: "Studio ES" },
     subject: sujet, htmlContent: gabarit({ marque: "studio", ...m }),
   }).catch((e: unknown) => console.error("courriel", String(e)));
 }
@@ -110,6 +110,9 @@ async function confirmer(sb: Sb, stripe: Stripe, sessionId: string) {
     if (ap?.expire) google = `Les photos et les avis repris de la fiche Google sont effacés le ${jour(new Date(ap.expire))} : demander au client ses propres photos et son accord sur les avis cités avant cette date.`;
   }
   const lienSite = `${PAGE}?${c.site}`;
+  // sa page projet, ouverte par la base au moment du paiement : il y donne ses ajustements
+  const { data: pj } = await sb.from("projet").select("jeton").eq("ref", `site:${c.id}`).maybeSingle();
+  const page = pj?.jeton ? `https://dossiers.studioes.fr/projet/#${pj.jeton}` : "";
   const limite = jour(new Date(maintenant.getTime() + 10 * 864e5));
   const reglement = fois === 1
     ? `${euros(premier)} payés par carte : le site (${euros(PRIX)}) et le premier mois de suivi (${euros(suivi)}). Le suivi continue ensuite, ${euros(suivi)} par mois.`
@@ -119,11 +122,11 @@ async function confirmer(sb: Sb, stripe: Stripe, sessionId: string) {
     { interne: true, titre: "Site commandé", suite: net(nom),
       texte: [reglement, ...(google ? [google] : []), ...(souci ? [souci] : [])],
       lignes: [["Client", client.nom || "nom non saisi"], ["Mail", client.email], ...(client.telephone ? [["Téléphone", client.telephone]] : []), ["Domaine", domaine || "non indiqué"], ["Référence", net(c.devis)], ["En ligne", `le ${limite} au plus tard`]],
-      apres: ["À faire : lui écrire sous 24 heures (ajustements, photos, nom de domaine). Sa facture part seule" + (fois > 1 ? ", puis une par échéance" : "") + ". Sa fiche est ouverte dans Hors-champ, la suite s'y fait."],
+      apres: ["Il donne ses ajustements sur sa page, le lien est dans sa confirmation. Les rappels partent seuls. Sa facture part seule" + (fois > 1 ? ", puis une par échéance" : "") + ". Sa fiche est ouverte dans Hors-champ, la suite s'y fait."],
       bouton: { libelle: "Voir le site", lien: `${lienSite}&moi` } }, client.email ? { email: client.email, name: client.nom } : undefined);
   if (client.email) await courriel([{ email: client.email, name: client.nom || undefined }],
     `Votre commande est confirmée : le site de ${nom}`,
-    mailSitePaye({ prenom: prenomDe(client.nom), nom: net(nom), fois, premier: euros(premier), reste: euros(mensuel + suivi), suivi: euros(suivi), derniere: derniere ? jour(derniere) : "", lien: lienSite }));
+    mailSitePaye({ prenom: prenomDe(client.nom), nom: net(nom), fois, premier: euros(premier), reste: euros(mensuel + suivi), suivi: euros(suivi), derniere: derniere ? jour(derniere) : "", lien: lienSite, page }));
   return etat({ ...c, statut: "paye", premier }, nom);
 }
 
