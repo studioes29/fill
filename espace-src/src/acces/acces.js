@@ -83,6 +83,10 @@ P.ouvert=function(){hdr.t="";S.fini=1;var f=formule(S.fo),c=S.org.type!=="entrep
  return duo("som","zpt",'<span class="pte" role="img" aria-label="Une porte s’ouvre sur une pièce éclairée"><span></span><b>'+(d[0]?"<small>"+esc(d[0])+"</small>":"")+esc(d[1])+"</b></span>","Votre espace","est ouvert",'<div class="ac" style="margin-top:24px"><button type="button" class="bt c" id="en0">Entrer '+F+"</button></div>")+'<section class="f"><div class="w"><h2>La suite<span class="re">en trois temps</span></h2><ol class="ses vs">'+L.map(function(x,i){return"<li><b>"+(i+1)+"</b><div><h3>"+ty(x[0])+"</h3><p>"+ty(x[1])+"</p></div></li>"}).join("")+"</ol></div></section>"};
 P.ouvert.apres=function(){$("en0").onclick=entrerEspace};
 
+/* venu d'une proposition alors qu'un autre espace est déjà ouvert sur cet appareil : on demande, on ne devine pas */
+P.autre=function(){hdr.t="";var a=S.autre;return duo("cla","zej","","Un nouvel espace",esc(a.pour),'<p class="ch1">'+ty("Cet appareil est déjà connecté à un autre espace"+(a.org?" : "+esc(a.org):"")+(S.mail?", avec "+esc(S.mail):"")+". Pour ouvrir le vôtre, nous fermons d’abord cette session. Rien n’est perdu : vous pourrez vous y reconnecter.")+'</p><div class="ac" style="margin-top:22px"><button type="button" class="bt" id="aNv">Ouvrir le nouvel espace '+F+'</button><button type="button" class="bt v" id="aRe">Rester sur '+esc(a.org||"cet espace")+"</button></div>")};
+P.autre.apres=function(){$("aRe").onclick=entrerEspace;$("aNv").onclick=async function(){this.disabled=true;try{await deconnecter()}catch(e){}S.ses=false;S.mail="";await preremplir(S.autre.jeton);aller("ouvrir")}};
+
 /* ---- ouvrir un compte, trois étapes ---- */
 P.ouvrir=function(){hdr.t='<a href="#connexion">J’ai déjà un compte</a>';S.fini=0;return'<section class="f cla t1 ax cote">'+scene([[affiche("min(50vw,400px)"),-1.5]])+'<div class="fm"><div class="w fx" id="et"></div></div></section>'};
 P.ouvrir.apres=function(){der="";etape()};
@@ -131,8 +135,11 @@ async function apresEntree(){var c=await compte();if(!c){S.ses=false;return alle
 async function terminer(o){try{var org=await api.creerCompte({structure:o.structure,type:o.type,siret:nu(o.siret),nom:o.nom,fonction:o.fonction||"",telephone:o.telephone||"",formule:o.fo,engagement:6,adresse:o.adresse||"",jeton:o.pj||""})}catch(x){if(/déjà rattaché/.test(x.message))return entrerEspace();throw x}
  api.alerter(org);S.org={nom:o.structure,type:o.type,siret:nu(o.siret),adr:o.adresse||""};S.nom=o.nom;S.fo=o.fo;S.mdp="";try{localStorage.setItem("fill-prenom",o.nom.split(" ")[0]);localStorage.setItem("fill-mail",S.mail)}catch(e){}aller("ouvert")}
 
+async function autreEspace(j){var d=(await clientSupabase.rpc("projet_prerempli",{p_jeton:j})).data;if(!d||!d.structure)return false;var c=await compte();if(!c||!c.p)return false;
+ var o=await clientSupabase.from("organisation").select("nom,siret").limit(2),l=o.data||[],n=l.length===1?l[0]:null;if(n&&nu(n.siret||"")&&nu(n.siret||"")===nu(d.siret||""))return false;
+ S.mail=c.u.email||"";S.autre={jeton:j,pour:d.structure,org:n?n.nom:""};return true}
 function aller(h){if(location.hash!=="#"+h)history.pushState(null,"","#"+h);rendre(1)}
-var BESOIN={motdepasse:function(){return S.ses},invitation:function(){return S.ses&&S.inv},ouvert:function(){return S.ses&&S.org.nom},envoye:function(){return S.renvoi},confirmez:function(){return S.renvoi}};
+var BESOIN={autre:function(){return S.autre},motdepasse:function(){return S.ses},invitation:function(){return S.ses&&S.inv},ouvert:function(){return S.ses&&S.org.nom},envoye:function(){return S.renvoi},confirmez:function(){return S.renvoi}};
 function rendre(f){var h=location.hash.slice(1).split("?")[0];if(h==="ouverture")h="ouvrir";if(!P[h]||BESOIN[h]&&!BESOIN[h]())h="connexion";der="";$("m").innerHTML=P[h]();$("hdr").innerHTML=hdr.t||"";document.body.classList.toggle("nuit",!!$("m").querySelector(".f.som.t1"));if(P[h].apres)P[h].apres();var t=$("m").querySelector("h1,h2");if(f&&t){t.tabIndex=-1;t.focus({preventScroll:true})}scrollTo(0,0);poser();document.title=t.firstChild.textContent+", Fill";if(document.fonts)document.fonts.ready.then(function(){poser();peindre()});[].forEach.call(document.images,function(i){if(!i.complete)i.addEventListener("load",poser)})}
 P.attente=function(){hdr.t="";return duo("cla","zej","","Un instant","nous vérifions votre lien","")};
 
@@ -150,6 +157,7 @@ P.attente=function(){hdr.t="";return duo("cla","zej","","Un instant","nous véri
   if(rate&&!id)history.replaceState(null,"","#expire");
   else if(id&&typ==="recovery"&&!Q.has("entrer"))history.replaceState(null,"","#motdepasse");
   else if(id&&(typ==="invite"||h==="invitation")){var c=await compte(),d=c&&c.u.user_metadata||{};if(c&&c.p){S.inv={org:d.organisation||"Votre espace",par:d.invite_par||"Votre collègue",nom:c.p.nom,role:c.p.role};history.replaceState(null,"","#invitation")}else return await apresEntree()}
+  else if(id&&pj&&await autreEspace(pj[1]))history.replaceState(null,"","#autre");
   else if(id&&h!=="motdepasse"){if(VENU&&!lien)S.mot="Votre espace n’a pas pu s’ouvrir. Réessayez dans un instant.";else return await apresEntree()}
  }catch(x){S.mot=x.message;history.replaceState(null,"","#connexion")}
  rendre()
