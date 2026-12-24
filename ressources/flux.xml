@@ -6,8 +6,17 @@
     <atom:link href="https://fill.studioes.fr/ressources/flux.xml" rel="self" type="application/rss+xml"/>
     <description>Guides, constats et études pour tenir la communication d’une commune ou d’une entreprise.</description>
     <language>fr-FR</language>
-    <lastBuildDate>Mon, 21 Dec 2026 09:00:00 +0100</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 09:00:00 +0100</lastBuildDate>
     <image><url>https://fill.studioes.fr/assets/icon-512.png</url><title>Ressources de Fill</title><link>https://fill.studioes.fr/ressources/</link></image>
+    <item>
+      <title>Portes ouvertes : le rétroplanning de communication sur six semaines</title>
+      <link>https://fill.studioes.fr/ressources/portes-ouvertes-retroplanning/</link>
+      <guid isPermaLink="true">https://fill.studioes.fr/ressources/portes-ouvertes-retroplanning/</guid>
+      <pubDate>Thu, 24 Dec 2026 09:00:00 +0100</pubDate>
+      <category>Guides</category>
+      <description>Le jour des portes ouvertes, on ouvre et on espère du monde. Mais la fréquentation se décide bien avant : le bulletin se boucle tôt, la presse locale prévoit sa semaine, et un samedi, les visiteurs le réservent. Voici les six semaines qui précèdent l’ouverture, découpées en six étapes, avec pour chacune le support à utiliser et la phrase à écrire. Elles valent pour un atelier, une école, une entreprise ou un nouvel équipement communal.</description>
+      <enclosure url="https://fill.studioes.fr/ressources/portes-ouvertes-retroplanning/img/couverture.jpg" type="image/jpeg" length="181677"/>
+    </item>
     <item>
       <title>Communication : douze réglages à faire en janvier pour une année tranquille</title>
       <link>https://fill.studioes.fr/ressources/douze-reglages-communication-2027/</link>
