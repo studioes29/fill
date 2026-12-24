@@ -1,13 +1,14 @@
-// Page de relecture par lien : un livrable à relire, deux réponses, sans compte.
+// Page de relecture par lien : la version pend au fil, une réponse par pièce, envoyée en une fois, sans compte.
 // Le jeton est lu dans le fragment de l'adresse (#j=…) et n'est envoyé qu'en POST à la fonction « relecture ».
 // Tout texte venu de la base est posé avec textContent : jamais de HTML interprété.
-// « ?demo », « ?demo=avis » ou « ?demo=delegation » montrent la page sans rien envoyer.
+// « ?demo », « ?demo=une », « ?demo=lot », « ?demo=avis » ou « ?demo=delegation » montrent la page sans rien envoyer.
 
 const API = `https://nfnbseonwgmtouxsaajd.supabase.co/functions/v1/relecture`;
 const JETON = /^[A-Za-z0-9_-]{43}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TYPES = { email: `Newsletter`, web: `Page du site`, post: `Publication`, story: `Story`, affiche: `Affiche`, visuel: `Visuel`, pdf: `Document`, video: `Vidéo`, photos: `Reportage` };
 
+const calme = matchMedia(`(prefers-reduced-motion:reduce)`).matches, GD = () => innerWidth >= 900;
 const main = document.getElementById(`contenu`);
 const demo = new URLSearchParams(location.search).get(`demo`);
 const jeton = (location.hash.match(/j=([A-Za-z0-9_-]+)/) ?? [])[1] ?? ``;
@@ -19,6 +20,7 @@ const h = (balise, attributs = {}, ...enfants) => {
     if (v === false || v == null) continue;
     if (k === `class`) e.className = v;
     else if (k.startsWith(`on`)) e.addEventListener(k.slice(2), v);
+    else if (k === `v`) for (const [p, x] of Object.entries(v)) e.style.setProperty(`--${p}`, x);
     else if (v === true) e.setAttribute(k, ``);
     else e.setAttribute(k, v);
   }
@@ -37,294 +39,242 @@ const appeler = async (corps) => {
   return d;
 };
 
-// ---------- corriger sur l'image : l'image s'ouvre en grand, on touche l'endroit, on écrit ; chaque remarque reste modifiable (reperes.js)
-
-const AIDE_IMAGE = `Touchez l’image là où quelque chose doit changer, puis écrivez quoi.`;
-const images = [], points = [], suiveurs = new Set();
-const CLE = `fill-corr-lien-${jeton.slice(0, 16)}`;
-const garder = () => { try { points.length ? localStorage.setItem(CLE, JSON.stringify(points)) : localStorage.removeItem(CLE); } catch { /* sans stockage, la page garde ce qu'elle a */ } };
-const outil = Reperes({ images, points, change: () => { garder(); suiveurs.forEach((f) => f()); }, fin: () => suiveurs.forEach((f) => f()) });
-// le bloc à poser sous un contenu : le geste, puis tout ce qui a été noté ; null quand il n'y a pas d'image à toucher
-const poseur = (n, change) => {
-  const k = images.findIndex((a) => n == null || a.f === n);
-  if (k < 0) return null;
-  suiveurs.add(change);
-  const ouvrir = () => outil.ouvrir(k, null, true);
-  return { ouvrir, bloc: h(`div`, { class: `sur-image` }, h(`button`, { class: `bt cl`, type: `button`, onclick: ouvrir }, `Toucher l’endroit sur l’image`), outil.liste(n == null ? null : (q) => images[q.i]?.f === n)), texte: () => outil.texte(n == null ? null : (q) => images[q.i]?.f === n) };
-};
-const pointsA = (f = () => true) => { const L = outil.points().map(({ i, ...q }) => q).filter(f); return L.length ? L : undefined; };
-
-// ---------- livrables
-
-const typeDe = (f) => f.type ?? (/\.(mp4|mov)$/i.test(f.nom ?? ``) ? `video` : /\.pdf$/i.test(f.nom ?? ``) ? `pdf` : `visuel`);
-const image = (src, alt) => h(`figure`, { class: `image` }, h(`img`, { src, alt, loading: `lazy`, decoding: `async` }));
-
-const livrable = (f, n, titre, choix) => {
-  const type = typeDe(f), nom = TYPES[type] ?? `Fichier`, c = f.contenu, corps = h(`div`, { class: `corps` });
-  const vues = f.pages?.length ? f.pages : [...(Array.isArray(f.srcs) ? f.srcs : []), ...(f.src && type !== `pdf` && type !== `video` ? [f.src] : [])], de = f.libelle?.trim() || (titre ?? nom);
-  if (type === `video` && f.src) corps.append(h(`video`, { src: f.src, controls: true, playsinline: true, preload: `metadata` }));
-  vues.forEach((src, i) => { const k = images.push({ nom: vues.length > 1 ? `${de}, page ${i + 1}` : de, src, f: n - 1 }) - 1, im = image(src, `${nom} ${n}${vues.length > 1 ? `, image ${i + 1}` : ``}`); im.append(h(`button`, { class: `loupe`, type: `button`, "aria-label": `Voir en grand : ${images[k].nom}`, onclick: () => outil.ouvrir(k, null, false) })); corps.append(im); });
-  if (c) {
-    if (c.titre) corps.append(h(`h3`, {}, c.titre));
-    if (c.chapo) corps.append(h(`p`, { class: `chapo` }, c.chapo));
-    for (const p of c.corps ?? []) corps.append(h(`p`, {}, p));
-    for (const s of c.sections ?? []) {
-      if (s.titre) corps.append(h(`h4`, {}, s.titre));
-      if (s.image) corps.append(image(s.image, s.titre ?? `Illustration`));
-      if (s.texte) corps.append(h(`p`, {}, s.texte));
-    }
-  }
-  if (f.legende) corps.append(h(`div`, { class: `legende` }, h(`small`, {}, type === `post` || type === `story` ? `Texte de la publication` : `Légende`), h(`p`, {}, f.legende)));
-  if (type === `pdf` && f.src) corps.append(h(`a`, { class: `bt cl`, href: f.src, target: `_blank`, rel: `noopener` }, `Ouvrir le document`));
-  if (!corps.childNodes.length) corps.append(h(`p`, { class: `absent` }, `Ce fichier ne peut pas être affiché ici.`));
-  // plusieurs contenus : un volet par contenu ; un seul : affiché tel quel
-  return h(`li`, {}, titre ? h(`details`, { class: `livrable`, open: n === 1 }, h(`summary`, {}, h(`span`, {}, titre), h(`span`, { class: `pastille` })), corps, choix) : h(`article`, { class: `livrable` }, corps));
-};
-
-// ---------- états sans réponse possible
-
-const etat = (titre, texte, action, fait = false) => {
-  document.querySelector(`.barre`)?.remove();
-  const bloc = h(`section`, { class: `etat${fait ? ` fait` : ``}`, role: `status` }, h(`h1`, {}, titre), h(`p`, {}, texte), action);
-  poser(main, bloc);
-  main.focus();
-  window.scrollTo({ top: 0 });
-};
-// fin de parcours : une carte, ce qui vient d'être fait, ce qui suit, et le message de confirmation
-const coche = () => {
-  const s = document.createElementNS(`http://www.w3.org/2000/svg`, `svg`);
-  s.setAttribute(`viewBox`, `0 0 24 24`); s.setAttribute(`aria-hidden`, `true`);
-  s.innerHTML = `<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+const NB = `\u00a0`;
+// insécables avant la ponctuation double, petits mots avec le mot suivant
+const ty = (t) => String(t ?? ``).replace(/ ([:;?!»€%])/g, `${NB}$1`).replace(/« /g, `«${NB}`).replace(/(^|[\s(])(à|a|de|du|des|et|le|la|les|un|une|en|au|aux|ou|sur) (?=\S)/gi, `$1$2${NB}`).replace(/(\d) (?=h\b|janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)/g, `$1${NB}`).replace(/(\dh?\u00a0h) (?=\d)/g, `$1${NB}`).replace(/(\p{L})-(?=\p{L})/gu, `$1\u2060-\u2060`);
+const NS = `http://www.w3.org/2000/svg`;
+const trace = (d, cl = `i`, vb = `0 0 24 24`) => { const s = document.createElementNS(NS, `svg`), p = document.createElementNS(NS, `path`); s.setAttribute(`viewBox`, vb); s.setAttribute(`class`, cl); s.setAttribute(`aria-hidden`, `true`); p.setAttribute(`d`, d); s.append(p); return s; };
+const FL = `M5 12h14M13 6l6 6-6 6`, OK = `M5 12.5l4.5 4.5L19 7.5`, CRA = `M4 20l4-1L19 8l-3-3L5 16z`;
+const LL = [[`#B8A4FF`, `M560 655C590 540 672 260 732 144C762 74 854 59 860 120C866 234 800 400 660 570C630 620 640 668 710 664C750 662 763 640 788 600`], [`#FF8A6B`, `M788 600C818 540 900 260 960 144C990 74 1082 59 1088 120C1094 234 1028 400 888 570C858 620 868 668 938 664C1038 660 1088 615 1188 612C1258 610 1288 600 1318 575`]];
+const logo = (entier) => {
+  const s = document.createElementNS(NS, `svg`); s.setAttribute(`viewBox`, entier ? `0 0 1376 720` : `500 20 860 720`); s.setAttribute(`aria-hidden`, `true`);
+  if (entier) for (const [t, a] of [[`path`, { d: `M100 700V262C100 158 168 90 274 90H300V214H282C246 214 224 236 224 274V700Z` }], [`rect`, { x: 18, y: 330, width: 282, height: 104, rx: 8 }], [`rect`, { x: 360, y: 330, width: 124, height: 370, rx: 8 }], [`circle`, { cx: 422, cy: 178, r: 72 }]]) { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); e.setAttribute(`fill`, `#1A1A1A`); s.append(e); }
+  for (const [c, d] of LL) { const p = document.createElementNS(NS, `path`); p.setAttribute(`d`, d); p.setAttribute(`fill`, `none`); p.setAttribute(`stroke`, c); p.setAttribute(`stroke-width`, entier ? 96 : 104); p.setAttribute(`stroke-linecap`, `round`); p.setAttribute(`stroke-linejoin`, `round`); s.append(p); }
   return s;
 };
-const fin = (d, titre, texte, suite) => {
-  points.length = 0; garder();
-  document.querySelector(`.barre`)?.remove();
-  const quoi = d?.demande?.titre ? h(`p`, { class: `quoi` }, `« ${d.demande.titre} »${d.version?.numero ? `, version ${d.version.numero}` : ``}`) : null;
-  const carte = h(`section`, { class: `etat fait fin`, role: `status` },
-    h(`span`, { class: `pastille` }, coche()),
-    h(`h1`, {}, titre), quoi, h(`p`, {}, texte),
-    suite?.length ? h(`ol`, { class: `suite` }, ...suite.map((t) => h(`li`, {}, t))) : null,
-    d?.usage === `referent` ? versEspace(d) : null);
-  poser(main, carte);
-  main.focus();
-  window.scrollTo({ top: 0 });
-};
-const suiteValidee = (d) => [
-  d?.demande?.parution ? `Fill publie le contenu ${date(d.demande.parution)}${heure(d.demande.heure)}, ou vous remet les fichiers finaux pour les supports imprimés.` : `Fill publie le contenu à la date prévue, ou vous remet les fichiers finaux pour les supports imprimés.`,
-  `Vous êtes prévenu dès que c’est en ligne ou livré, et tout reste disponible dans votre espace.`,
-];
-const versEspace = (d) => (d?.espace ? h(`a`, { class: `bt cl`, href: `${d.espace}/` }, `Ouvrir mon espace`) : null);
+const titreH = (n, t, suite, a = {}) => h(n, a, ty(t), suite ? h(`span`, { class: `re` }, ty(suite)) : null);
+const entete = (nom) => h(`header`, { class: `hd` }, h(`a`, { href: `https://fill.studioes.fr`, "aria-label": `Fill, le site` }, logo(true)), h(`p`, {}, nom ?? ``));
+const pl = (n, t) => `${n}${NB}${t}${n > 1 ? `s` : ``}`;
 
+// ---------- corriger sur l'image : reperes.js, le même outil que dans l'espace
+
+const images = [], points = [];
+const CLE = `fill-corr-lien-${jeton.slice(0, 16)}`;
+const garder = () => { if (!jeton) return; try { points.length ? localStorage.setItem(CLE, JSON.stringify(points)) : localStorage.removeItem(CLE); } catch { /* sans stockage, la page garde ce qu'elle a */ } };
+let suivre = () => {};
+const outil = Reperes({ images, points, change: () => { garder(); suivre(); }, fin: () => suivre(true) });
+
+// ---------- la corde : la même que dans l'espace client
+
+const fc = (a) => { const w = 2 * Math.PI / 28.8; return .62 * Math.sin(w * a) + .2 * Math.sin(2 * w * a + 1); };
+const corde = (feuilles, vu) => {
+  const cde = h(`div`, { class: `cd`, "aria-hidden": `true` }), ol = h(`ol`, { class: feuilles.length < 2 ? `un` : null }, feuilles), co = h(`div`, { class: `co` }, ol), boite = h(`div`, { class: `sc` }, cde, co);
+  let cour = 0, a = 0, v = 0, sx = 0, sy = 0, on = false, att;
+  const tirer = () => { cde.style.backgroundPositionX = `${-co.scrollLeft}px`; };
+  const poser0 = () => { if (!co.isConnected) return; const cw = innerWidth < 700 ? 760 : 1180, H = cw / 8, o = GD() ? 20 : 26; [ol, cde].forEach((e) => { e.style.setProperty(`--cw`, `${cw}px`); e.style.setProperty(`--ch`, `${H}px`); }); cde.style.top = `${o}px`; feuilles.forEach((l) => { const c = l.offsetLeft + l.offsetWidth / 2, x = (((c % cw) / cw) - .5) * 28.8; l.style.setProperty(`--y`, `${Math.round(H * (.5 - (fc(x) + .35) / 3.6) + o)}px`); }); ol.querySelectorAll(`.fe0 i`).forEach((i) => { i.style.webkitLineClamp = ``; i.style.webkitLineClamp = Math.max(1, Math.floor(i.parentNode.getBoundingClientRect().height ? (i.parentNode.clientHeight - (i.offsetTop - i.parentNode.offsetTop) - 22) / parseFloat(getComputedStyle(i).lineHeight) : 6)); }); tirer(); };
+  const pas = () => { if (!co.isConnected) { on = false; return; } const x = co.scrollLeft, y = scrollY, dx = x - sx + (y - sy) * .1; sx = x; sy = y; v += -a * .055 + Math.max(-1.5, Math.min(1.5, -dx * .05)); v *= .93; a += v; feuilles.forEach((l, i) => l.querySelector(`.pi`)?.style.setProperty(`--b`, `${(a * (1 - i * .12)).toFixed(2)}deg`)); if (Math.abs(a) + Math.abs(v) + Math.abs(dx) > .02) requestAnimationFrame(pas); else on = false; };
+  const eveil = (p) => { if (on || calme) return; on = true; sx = co.scrollLeft; sy = scrollY; if (p) v = p; requestAnimationFrame(pas); };
+  const viser = (n, net) => { const l = feuilles[n]; if (!l) return; cour = n; co.scrollTo({ left: l.offsetLeft + l.offsetWidth / 2 - co.clientWidth / 2, behavior: calme || net ? `auto` : `smooth` }); vu?.(n); };
+  co.addEventListener(`scroll`, () => { tirer(); eveil(); clearTimeout(att); att = setTimeout(() => { if (co.scrollWidth <= co.clientWidth + 4) return; const m = co.scrollLeft + co.clientWidth / 2; let b = 0, d = 1e9; feuilles.forEach((l, i) => { const x = Math.abs(l.offsetLeft + l.offsetWidth / 2 - m); if (x < d) { d = x; b = i; } }); if (b !== cour) { cour = b; vu?.(b); } }, 80); }, { passive: true });
+  addEventListener(`scroll`, () => eveil(), { passive: true }); addEventListener(`resize`, poser0);
+  const prete = () => Promise.all([...ol.querySelectorAll(`img`)].map((i) => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => { if (i.naturalWidth) haut(i.closest(`li`), i.naturalWidth / i.naturalHeight); }))).then(() => { poser0(); viser(cour, true); eveil(2.2); });
+  return { boite, viser, prete, elan: eveil };
+};
+// des pièces de même surface à l'œil, quel que soit leur format
+const haut = (l, r) => { let H = Math.min(560, Math.max(300, Math.sqrt(188000 / r))); const m = Math.min(GD() ? 560 : innerWidth * .8, 560); if (H * r > m) H = m / r; l.style.setProperty(`--h`, `${Math.round(GD() ? H : H * .86)}px`); };
+const penche = (i) => [-1.4, 1.1, -.8, 1.5, -1.1][i % 5];
+const pince = () => h(`span`, { class: `pn`, "aria-hidden": `true` });
+
+// ---------- les pièces de la version
+
+const typeDe = (f) => f.type ?? (/\.(mp4|mov)$/i.test(f.nom ?? ``) ? `video` : /\.pdf$/i.test(f.nom ?? ``) ? `pdf` : `visuel`);
+const texteDe = (f) => f.legende || [f.contenu?.chapo, ...(f.contenu?.corps ?? []), ...(f.contenu?.sections ?? []).map((s) => s.texte)].filter(Boolean).join(` `);
+const court = (t) => (t.length > 260 ? `${t.slice(0, 260).replace(/\s+\S*$/, ``)}…` : t);
+const piecesDe = (fichiers) => {
+  const noms = fichiers.map((f) => (typeof f.libelle === `string` && f.libelle.trim() ? f.libelle.trim() : TYPES[typeDe(f)] ?? `Fichier`));
+  return fichiers.map((f, i) => {
+    const type = typeDe(f), nom = noms.filter((x) => x === noms[i]).length > 1 ? `${noms[i]} ${noms.slice(0, i + 1).filter((x) => x === noms[i]).length}` : noms[i];
+    const vues = f.pages?.length ? f.pages : [...new Set([...(Array.isArray(f.srcs) ? f.srcs : []), ...(f.src && type !== `pdf` && type !== `video` ? [f.src] : [])])];
+    const k0 = images.length; vues.forEach((src, n) => images.push({ nom: vues.length > 1 ? `${nom}, page ${n + 1}` : nom, src, f: i }));
+    return { f, i, type, nom, vues, k: vues.length ? k0 : -1, r: null, texte: `` };
+  });
+};
+const feuille = (p, ouvrir) => {
+  const c = p.f.contenu;
+  const dedans = p.type === `video` && p.f.src ? h(`video`, { src: p.f.src, controls: true, playsinline: true, preload: `metadata` })
+    : p.vues.length ? h(`img`, { src: p.vues[0], alt: ``, draggable: `false` })
+    : h(`span`, { class: `fe0` }, c?.titre ? h(`small`, {}, p.nom) : null, h(`b`, {}, ty(c?.titre ?? p.nom)), h(`i`, {}, ty(court(texteDe(p.f)) || (p.f.src ? `À ouvrir juste en dessous` : ``))));
+  const l = h(`li`, { v: { r: penche(p.i) } }, p.type === `video` ? h(`div`, { class: `pi` }, dedans) : h(`button`, { class: `pi`, type: `button`, "aria-label": `${p.vues.length ? `Voir en grand` : `Lire`} : ${p.nom}`, onclick: ouvrir }, dedans, p.vues.length > 1 ? h(`span`, { class: `nb1` }, `${p.vues.length}${NB}pages`) : null), pince());
+  haut(l, .8);
+  return l;
+};
+// ce qui se lit : le texte qui paraît avec l'image, ou la page entière
+const lecture = (p) => {
+  const c = p.f.contenu, e = [];
+  if (p.f.legende) e.push(h(`div`, { class: `tx` }, h(`small`, {}, p.type === `post` || p.type === `story` ? `Le texte de la publication` : `La légende`), h(`p`, {}, ty(p.f.legende))));
+  if (c) e.push(h(`div`, { class: `tx` }, c.titre ? h(`h3`, {}, ty(c.titre)) : null, c.chapo ? h(`p`, {}, h(`b`, {}, ty(c.chapo))) : null, (c.corps ?? []).map((t) => h(`p`, {}, ty(t))), (c.sections ?? []).flatMap((s) => [s.titre ? h(`h3`, {}, ty(s.titre)) : null, s.image ? h(`img`, { src: s.image, alt: s.titre ?? ``, loading: `lazy` }) : null, s.texte ? h(`p`, {}, ty(s.texte)) : null])));
+  if (p.type === `pdf` && p.f.src) e.push(h(`a`, { class: `lk`, href: p.f.src, target: `_blank`, rel: `noopener` }, `Ouvrir le document`));
+  return e;
+};
+
+// ---------- liens fermés, et réponse envoyée
+
+const page = (nom, titre, suite, texte, action, feuilles, apres) => {
+  document.body.classList.toggle(`nuit`, Boolean(apres));
+  const c = corde(feuilles ?? [h(`li`, { v: { r: -3, h: `230px` } }, h(`span`, { class: `pi`, v: { r: 0 } }, h(`span`, { class: `sr` })), pince())]);
+  poser(main, h(`section`, { class: `f t1 fin` }, entete(nom), h(`div`, { class: `w` }, titreH(`h1`, titre, suite)), c.boite, h(`div`, { class: `w le`, role: `status` }, h(`p`, {}, ty(texte)), action)), apres);
+  main.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); c.prete();
+};
+const versEspace = (d) => (d?.espace ? h(`a`, { class: `bt`, href: `${d.espace}/` }, `Ouvrir mon espace`) : null);
 const fermes = {
-  inconnu: () => etat(`Ce lien n’est pas valide.`, `Vérifiez que l’adresse est complète, ou demandez un nouveau lien à la personne qui vous l’a envoyé.`),
-  expire: (d) => etat(`Ce lien a expiré.`, d.usage === `referent` ? `La version reste à relire dans votre espace.` : `Demandez un nouveau lien à ${d.demandeur ?? `la personne qui vous l’a envoyé`}.`, d.usage === `referent` ? versEspace(d) : null),
-  repondu: (d) => etat(`Votre réponse est enregistrée.`, d.reponse === `correction` ? `Vous avez demandé des corrections sur « ${d.demande.titre} ».` : `Vous avez donné votre accord sur « ${d.demande.titre} ».`),
-  depasse: (d) => etat(`Cette version n’attend plus de réponse.`, `Une décision a été prise sur « ${d.demande.titre} », ou une nouvelle version la remplace.`, d.usage === `referent` ? versEspace(d) : null),
-  revoque: () => etat(`Ce lien a été retiré.`, `La personne qui vous l’avait envoyé n’attend plus de réponse de votre part.`),
+  inconnu: () => page(``, `Lien introuvable`, `il n’est pas complet`, `Rouvrez-le depuis le mail, ou demandez un nouveau lien à la personne qui vous l’a envoyé.`),
+  expire: (d) => page(d.organisation, `Ce lien a expiré`, `« ${d.demande?.titre ?? `Version à relire`} »`, d.usage === `referent` ? `La version reste à relire dans votre espace.` : `Demandez un nouveau lien à ${d.demandeur ?? `la personne qui vous l’a envoyé`}.`, d.usage === `referent` ? versEspace(d) : null),
+  repondu: (d) => page(d.organisation, d.reponse === `correction` ? `Corrections envoyées` : `Votre accord est donné`, `« ${d.demande.titre} »`, d.reponse === `correction` ? `Une nouvelle version vous sera envoyée à relire.` : `Fill a pris la suite, vous n’avez plus rien à faire ici.`, d.usage === `referent` ? versEspace(d) : null),
+  depasse: (d) => page(d.organisation, `Déjà décidé`, `« ${d.demande.titre} »`, `Une réponse a été donnée, ou une nouvelle version remplace celle-ci.`, d.usage === `referent` ? versEspace(d) : null),
+  revoque: (d) => page(d.organisation, `Lien retiré`, `plus rien à relire`, `La personne qui vous l’avait envoyé n’attend plus votre réponse.`),
 };
 
-// ---------- page ouverte
+// ---------- la réponse est partie : les pièces quittent la corde et tombent dans l'enveloppe
 
+const svg = (vb, cl, ...L) => { const s = document.createElementNS(NS, `svg`); s.setAttribute(`viewBox`, vb); s.setAttribute(`class`, cl); s.setAttribute(`aria-hidden`, `true`); for (const [d, c] of L) { const p = document.createElementNS(NS, `path`); p.setAttribute(`d`, d); p.setAttribute(`fill`, c); s.append(p); } return s; };
+const enveloppe = (P) => {
+  const L = [...P].sort((a, b) => Boolean(a.vues.length) - Boolean(b.vues.length)).slice(-5), n = L.length;
+  return h(`div`, { class: `ev`, v: { n }, "aria-hidden": `true` },
+    svg(`0 0 1000 1115`, `rab`, [`M56 478 455 180q24-18 48 0L901 478Z`, `#F0795D`], [`M58 474H899V800H58Z`, `#C9563E`]),
+    L.map((p, i) => { const t = n < 2 ? 0 : (i - (n - 1) / 2) / ((n - 1) / 2); return h(`span`, { class: `pz`, v: { i, x: `${t * 5}%`, r: n < 2 ? -2.5 : t * 6 } }, p.vues.length ? h(`img`, { src: p.vues[0], alt: `` }) : h(`span`, { class: `fe0` }, p.f.contenu?.titre ? h(`small`, {}, p.nom) : null, h(`b`, {}, ty(p.f.contenu?.titre ?? p.nom)))); }),
+    h(`img`, { class: `poc`, src: `../entrer/i/carton.webp`, alt: `` }),
+    h(`span`, { class: `tp` }, h(`i`, {}, trace(OK)), `Envoyé`));
+};
+const confirmer = async (d, P, titre, suite, texte, action, apres) => {
+  if (!calme) { window.scrollTo({ top: 0, behavior: `smooth` }); main.classList.add(`part`); await new Promise((r) => setTimeout(r, 620)); }
+  main.classList.remove(`part`); document.body.classList.remove(`nuit`); setTimeout(() => document.body.classList.add(`nuit`), 700);
+  poser(main, h(`section`, { class: `f t1 lav cfm` }, entete(d.organisation), h(`div`, { class: `w` }, enveloppe(P), h(`div`, { class: `ct`, role: `status` }, titreH(`h1`, titre, suite), h(`p`, {}, ty(texte)), action))), apres);
+  window.scrollTo({ top: 0 }); main.focus({ preventScroll: true });
+  if (!calme && navigator.vibrate) setTimeout(() => navigator.vibrate(18), 1100);
+};
+
+// ---------- la version ouverte
+
+const etiquette = (r, p) => h(`span`, { class: p?.vues.length ? `tp` : `tp bas` }, h(`i`, {}, trace(r === `accord` ? OK : CRA)), r === `accord` ? `Validée` : `À corriger`);
 const afficher = (d) => {
-  document.documentElement.dataset.cible = d.cible === `e` ? `e` : `c`;
-  document.getElementById(`client`).textContent = d.organisation ?? ``;
   document.title = `${d.demande?.titre ?? `Version à relire`} · Fill`;
   if (d.etat !== `ouvert`) return (fermes[d.etat] ?? fermes.inconnu)(d);
-
-  const decide = d.usage !== `avis`;
-  const contexte = d.usage === `avis` ? `${d.demandeur ?? d.organisation} vous demande votre avis. La décision lui revient.`
-    : d.usage === `delegation` ? `${d.demandeur ?? d.organisation} vous confie la validation. Votre réponse lance la suite.`
-    : null;
-  const v = d.version, fichiers = v.fichiers ?? [];
-  // le nom du livrable commandé quand la version le porte (« Affiche », « Publication 2 »), sinon le type de fichier
-  const noms = fichiers.map((f) => (typeof f.libelle === `string` && f.libelle.trim() ? f.libelle.trim() : TYPES[typeDe(f)] ?? `Fichier`));
-  const titres = noms.map((nom, i) => (fichiers.length < 2 ? null : noms.filter((x) => x === nom).length > 1 ? `${nom} ${noms.slice(0, i + 1).filter((x) => x === nom).length}` : nom));
-  // plusieurs contenus : une réponse par contenu, envoyée en une fois
-  const multi = fichiers.length > 1 ? { reponses: fichiers.map(() => ({ r: null, texte: `` })), peintres: [], maj: () => {} } : null;
-  poser(main,
-    h(`h1`, {}, d.demande.titre),
-    h(`p`, { class: `reperes` }, [`Version ${v.numero}`, d.demande.parution ? `parution ${date(d.demande.parution)}${heure(d.demande.heure)}` : null].filter(Boolean).join(` · `)),
-    contexte ? h(`p`, { class: `contexte` }, contexte) : null,
-    v.note ? h(`p`, { class: `mot` }, h(`b`, {}, `Fill : `), v.note) : null,
-    h(`ul`, { class: `livrables` }, fichiers.length ? fichiers.map((f, i) => livrable(f, i + 1, titres[i], multi ? choixContenu(i, titres[i], multi, d, decide) : null)) : h(`li`, {}, h(`p`, { class: `absent` }, `Cette version ne contient pas de fichier à afficher.`))),
-    d.usage === `referent` ? autres(d) : null,
-  );
-  const total = {}, rang = {};
-  images.forEach((a) => { total[a.nom] = (total[a.nom] ?? 0) + 1; });
-  images.forEach((a) => { if (total[a.nom] > 1) { rang[a.nom] = (rang[a.nom] ?? 0) + 1; a.nom = `${a.nom}, page ${rang[a.nom]}`; } });
+  const decide = d.usage !== `avis`, V = d.version, restantes = d.demande.corrections_restantes ?? 2, bloque = decide && restantes < 1, chef = d.demandeur ?? d.organisation;
+  const P = piecesDe(V.fichiers ?? []), n = P.length;
+  if (!n) return page(d.organisation, d.demande.titre, `version ${V.numero}`, `Cette version ne contient pas encore de pièce. Écrivez à Fill, on vous la renvoie.`, h(`a`, { class: `bt`, href: `mailto:contact@studioes.fr` }, `Écrire à Fill`));
   try { const L = JSON.parse(localStorage.getItem(CLE)); if (Array.isArray(L) && !points.length) points.push(...L.filter((q) => images.some((a) => a.nom === q.apercu))); } catch { /* rien à reprendre */ }
-  multi?.peintres.forEach((f) => f());
-  if (multi) barreMulti(d, decide, multi, titres);
-  else barre(d, decide);
-};
 
-// barre de réponse, toujours visible en bas d'écran
-const barre = (d, decide, nombre = 1) => {
-  document.querySelector(`.barre`)?.remove();
-  const dans = h(`div`, { class: `dans` }), zone = h(`div`, { class: `barre`, role: `region`, "aria-label": `Votre réponse` }, dans);
-  const erreur = h(`p`, { class: `erreur`, role: `alert`, hidden: true });
-  const dire = (m) => { erreur.textContent = m ?? ``; erreur.hidden = !m; };
-  const restantes = d.demande.corrections_restantes ?? 2;
+  let cour = 0, erreur = ``, envoi = false;
+  const notes = (p) => (p.k < 0 ? `` : outil.texte((q) => images[q.i]?.f === p.i)), remarque = (p) => [notes(p), p.texte.trim()].filter(Boolean).join(`\n`);
+  const pret = (p) => p.r === `accord` || (p.r === `correction` && remarque(p).length >= 3);
+  const corriger = (p) => { p.r = `correction`; peindre(); if (p.k >= 0) outil.ouvrir(p.k, null, true); else ecrire(); };
+  const ecrire = () => { const t = bloc.querySelector(`textarea`); if (!t) return; t.focus({ preventScroll: true }); t.scrollIntoView({ behavior: calme ? `auto` : `smooth`, block: `center` }); };
 
-  const envoyer = async (reponse, remarque, bouton) => {
-    dire(); bouton.disabled = true;
+  const av = h(`div`, { class: `av`, "aria-live": `polite` }), nom = h(`div`), bloc = h(`div`, { class: `g` }), barre = h(`div`, { class: `cb`, role: `region`, "aria-label": `Votre réponse` });
+  const feuilles = P.map((p) => feuille(p, () => { if (GD() && p.i !== cour) return fil.viser(p.i); if (p.k >= 0) outil.ouvrir(p.k, null, false); else nom.scrollIntoView({ behavior: calme ? `auto` : `smooth`, block: `start` }); }));
+  const fil = corde(feuilles, (i) => { if (i !== cour) erreur = ``; cour = i; peindre(true); });
+  const mot = V.note ? h(`div`, { class: `bu` }, h(`i`, {}, logo(false)), h(`b`, {}, `Fill`), h(`p`, {}, ty(V.note))) : null;
+  const quand = d.demande.parution ? `parution ${date(d.demande.parution)}${heure(d.demande.heure)}` : V.numero > 1 ? `version ${V.numero}, corrigée` : null;
+
+  const suivant = () => { const k = P.findIndex((p) => !pret(p)); if (k >= 0) fil.viser(k); };
+  const peindre = (change) => {
+    const p = P[cour], faits = P.filter(pret), ok = P.filter((x) => x.r === `accord`).length, ko = faits.length - ok, fini = faits.length === n;
+    // le compte, comme à l'accueil de l'espace
+    poser(av, n > 1 ? h(`ol`, { class: n > 4 ? `nb` : null, "aria-hidden": `true` }, P.map((x) => h(`li`, { class: !pret(x) ? null : x.r === `accord` ? `ok` : `cr0` }))) : null, h(`span`, {}, n > 1 ? (faits.length ? `${pl(faits.length, `pièce`)} sur ${n}` : `${pl(n, `pièce`)} à relire`) : fini ? `Prête à envoyer` : `1${NB}pièce à relire`));
+    feuilles.forEach((l, i) => { const x = P[i], r = pret(x) ? x.r : null; l.classList.toggle(`on`, i === cour); l.classList.toggle(`fait`, Boolean(r)); if (l.dataset.r !== String(r)) { l.dataset.r = String(r); l.querySelector(`.tp`)?.remove(); if (r) l.querySelector(`.pi`).append(etiquette(r, x)); } });
+    if (change || !nom.firstChild) poser(nom, titreH(`h2`, p.nom, n > 1 ? `${p.i + 1} sur ${n}` : null, { class: `ti` }));
+    if (change || bloc.dataset.p !== `${p.i}${p.r}`) {
+      bloc.dataset.p = `${p.i}${p.r}`;
+      const champ = p.r === `correction` ? h(`textarea`, { id: `rem`, maxlength: `4000`, placeholder: p.k < 0 ? `Ce qui doit changer` : `Une remarque sur l’ensemble, si besoin`, oninput: (e) => { p.texte = e.target.value; peindre(); } }) : null;
+      if (champ) champ.value = p.texte;
+      poser(bloc, nom, champ ? h(`div`, { class: `co0` }, h(`h3`, {}, `Vos corrections`), p.k >= 0 ? outil.liste((q) => images[q.i]?.f === p.i) : null, h(`label`, { class: `sr`, for: `rem` }, `Ce qui doit changer`), champ) : null, lecture(p));
+    }
+    // une seule réponse à la fois, puis l'envoi
+    const gauche = (t, f, a = {}) => h(`button`, { class: `bt v`, type: `button`, onclick: f, ...a }, t), droite = (f, ...t) => h(`button`, { class: `bt`, type: `button`, onclick: f, disabled: envoi }, ...t);
+    const defaire = () => { P.forEach((x) => { if (x.i === p.i) x.r = null; }); peindre(); };
+    let texte, sous = null, boutons, bas = null;
+    if (fini) {
+      const bilan = !decide ? `` : !ko ? (n > 1 ? `${pl(n, `pièce`)} validées` : `Pièce validée`) : !ok ? `${pl(ko, `pièce`)} à corriger` : `${ok}${NB}validée${ok > 1 ? `s` : ``}, ${ko}${NB}à corriger`;
+      texte = n > 1 ? `Tout est relu, il reste à envoyer` : `Il reste à envoyer votre réponse`;
+      sous = !decide ? `${chef} la reçoit et décide.` : !ko ? `${bilan}. Votre accord lance la suite.` : `${bilan}. Il vous reste ${restantes > 1 ? `deux corrections comprises` : `une correction comprise`}, celle-ci incluse.`;
+      boutons = [gauche(`Modifier`, defaire), droite(envoyer, envoi ? `Envoi…` : `Envoyer à Fill`, envoi ? null : trace(FL))];
+      if (!decide) boutons[1] = droite(envoyer, envoi ? `Envoi…` : `Envoyer mon avis`, envoi ? null : trace(FL));
+    } else if (p.r === `accord` || pret(p)) {
+      texte = p.r === `accord` ? `C’est validé` : `C’est noté`;
+      boutons = [gauche(`Modifier`, defaire), droite(suivant, n - faits.length > 1 ? `Pièce suivante` : `Dernière pièce`, trace(FL))];
+    } else if (p.r === `correction`) {
+      texte = p.k >= 0 ? `Touchez l’image à l’endroit à changer, ou écrivez votre remarque.` : `Écrivez ce qui doit changer.`;
+      boutons = [gauche(`Annuler`, defaire), p.k >= 0 ? droite(() => outil.ouvrir(p.k, null, true), `Corriger sur l’image`) : droite(ecrire, `Écrire`)];
+    } else {
+      texte = bloque ? `Vos deux corrections comprises sont utilisées.` : null;
+      sous = bloque ? `Pour en demander une autre, écrivez-nous depuis votre espace.` : null;
+      boutons = [gauche(decide ? `Je corrige` : `À revoir`, () => corriger(p), { disabled: bloque }), droite(() => { p.r = `accord`; peindre(); fil.elan(2.4); if (navigator.vibrate) navigator.vibrate(12); if (P.some((x) => !pret(x))) setTimeout(suivant, calme ? 0 : 1250); }, decide ? `Je valide` : `C’est bon pour moi`, trace(OK))];
+      if (n > 2 && !faits.length) bas = h(`button`, { class: `lk`, type: `button`, onclick: () => { P.forEach((x) => { x.r = `accord`; }); peindre(); } }, `Valider les ${n}${NB}pièces`);
+    }
+    const garde = barre.contains(document.activeElement);
+    barre.classList.toggle(`fini`, fini);
+    poser(barre, erreur ? h(`p`, { class: `er`, role: `alert` }, erreur) : null, texte ? h(`p`, {}, ty(texte), sous ? h(`small`, {}, ty(sous)) : null) : null, h(`div`, {}, boutons), bas);
+    if (garde) barre.querySelector(`div .bt:last-child`)?.focus({ preventScroll: true });
+    hauteur();
+  };
+  const hauteur = () => document.documentElement.style.setProperty(`--bas`, GD() ? `0px` : `${barre.offsetHeight + 24}px`);
+  addEventListener(`resize`, hauteur);
+  // une remarque posée sur l'image met la pièce « à corriger » toute seule ; à la fermeture de l'image, la page se met à jour
+  suivre = (ferme) => { if (!main.contains(barre)) return; points.forEach((q) => { const p = P[images.find((a) => a.nom === q.apercu)?.f ?? images[q.i]?.f]; if (q.t && p && p.r !== `correction` && !bloque) p.r = `correction`; }); peindre(); };
+
+  const envoyer = async () => {
+    envoi = true; erreur = ``; peindre();
+    const aCorriger = P.some((p) => p.r === `correction`), liste = aCorriger ? outil.points().map(({ i, ...q }) => q).filter((q) => P[images.find((a) => a.nom === q.apercu)?.f]?.r === `correction`) : [];
+    const texte = !aCorriger ? null : n > 1 ? P.map((p) => `${p.nom} : ${p.r === `accord` ? `d’accord` : `à corriger. ${remarque(p)}`}`).join(`\n`) : remarque(P[0]);
     try {
-      const r = await appeler({ action: `repondre`, reponse, remarque, points: reponse === `correction` ? pointsA() : undefined });
-      if (!r.decision) fin(d, `Avis transmis`, `${d.demandeur ?? `Votre interlocuteur`} le reçoit par e-mail et décide. Vous pouvez fermer cette page.`, null);
-      else if (reponse === `accord`) fin(d, `Version validée`, `Merci. Fill prend la suite :`, suiteValidee(d));
-      else fin(d, `Corrections transmises`, `Fill reprend la version et vous en remet une nouvelle à relire.`, null);
-    } catch (e) { bouton.disabled = false; dire(e.message); }
+      const r = await appeler({ action: `repondre`, reponse: aCorriger ? `correction` : `accord`, remarque: texte?.slice(0, 4000) ?? null, points: liste.length ? liste : undefined });
+      points.length = 0; garder();
+      const bloc2 = (t, L) => h(`section`, { class: `f som` }, h(`div`, { class: `w` }, titreH(`h2`, t, null), h(`ol`, { class: `su` }, L.map(([a, b]) => h(`li`, {}, h(`h3`, {}, ty(a)), b ? h(`p`, {}, ty(b)) : null)))));
+      const recu = bloc2(`Votre réponse`, P.map((p) => [p.nom, p.r === `accord` ? `Validée.` : remarque(p)])), espace = d.usage === `referent` ? versEspace(d) : null;
+      if (!r.decision) await confirmer(d, P, `Avis envoyé`, `merci`, `${chef} le reçoit par mail et décide. Vous pouvez fermer cette page.`, null, recu);
+      else if (!aCorriger) await confirmer(d, P, `C’est validé`, `Fill prend la suite`, `Un mail vous le confirme.`, espace, bloc2(`La suite`, [[d.demande.parution ? `Parution ${date(d.demande.parution)}` : `Mise en ligne`, d.demande.parution ? `Les contenus en ligne paraissent${heure(d.demande.heure)}. Pour l’impression, vous recevez les fichiers prêts.` : `Les contenus en ligne paraissent à la date prévue. Pour l’impression, vous recevez les fichiers prêts.`], [`Un mail quand c’est fait`, `Avec le lien ou les fichiers. Tout reste rangé dans votre espace.`]]));
+      else await confirmer(d, P, `C’est noté`, `une nouvelle version arrive`, n > 1 && P.some((p) => p.r === `accord`) ? `Fill reprend ce qui est à corriger. Ce que vous avez validé ne change pas.` : `Fill reprend la version, vous la recevez à relire.`, espace, recu);
+    } catch (e) { envoi = false; erreur = e.message; peindre(); }
   };
 
-  const depart = () => {
-    const accord = h(`button`, { class: `bt`, type: `button`, onclick: () => (decide ? confirmer() : envoyer(`accord`, null, accord)) }, `D’accord`);
-    const corriger = h(`button`, { class: `bt cl`, type: `button`, onclick: () => correction(), disabled: decide && restantes < 1 }, `À corriger`);
-    poser(dans, h(`div`, { class: `choix` }, corriger, accord), decide && restantes < 1 ? h(`p`, { class: `aide` }, `Les deux allers-retours inclus sont utilisés. Pour une nouvelle correction, écrivez à Fill depuis votre espace.`) : null, erreur);
-  };
-  const confirmer = () => {
-    const oui = h(`button`, { class: `bt`, type: `button`, onclick: () => envoyer(`accord`, null, oui) }, `Oui, valider`);
-    poser(dans, h(`p`, { class: `question`, id: `q-valider` }, nombre > 1 ? `Valider les ${nombre} contenus de cette version ?` : `Valider cette version ?`), h(`div`, { class: `choix`, role: `group`, "aria-labelledby": `q-valider` }, h(`button`, { class: `bt cl`, type: `button`, onclick: depart }, `Retour`), oui), erreur);
-    oui.focus();
-  };
-  let pt = null;
-  const correction = () => {
-    pt ??= poseur(null, () => {});
-    const lire = () => [pt?.texte(), champ.value.trim()].filter(Boolean).join(`\n`);
-    const champ = h(`textarea`, { class: `saisie`, id: `remarque`, maxlength: `4000`, "aria-describedby": `aide-rem` });
-    const ok = h(`button`, { class: `bt`, type: `button`, onclick: () => (lire().length < 3 ? (dire(pt ? AIDE_IMAGE : `Indiquez ce qui est à corriger.`), champ.focus()) : envoyer(`correction`, lire().slice(0, 4000), ok)) }, `Envoyer`);
-    poser(dans, 
-      pt?.bloc,
-      h(`label`, { for: `remarque` }, pt ? `Une remarque sur l’ensemble (facultatif)` : `Ce qui est à corriger`), champ,
-      h(`p`, { class: `aide`, id: `aide-rem` }, decide ? `Deux allers-retours sont inclus. Il vous en reste ${restantes}.` : `Votre remarque est transmise à ${d.demandeur ?? `votre interlocuteur`}.`),
-      h(`div`, { class: `choix` }, h(`button`, { class: `bt cl`, type: `button`, onclick: depart }, `Retour`), ok), erreur);
-    if (!pt) champ.focus();
-  };
-  depart();
-  document.body.append(zone);
-  // une remarque posée sur l'image ouvre la correction toute seule
-  const suivre = () => { if (points.length && !dans.querySelector(`#remarque`) && !(decide && restantes < 1)) correction(); };
-  suiveurs.add(suivre);
-  suivre();
-};
-
-// ---------- plusieurs contenus : chacun reçoit sa réponse, le tout part en une fois
-
-const remarqueDe = (e) => [e.pt?.texte(), e.texte.trim()].filter(Boolean).join(`\n`);
-const pret = (e) => e.r === `accord` || (e.r === `correction` && remarqueDe(e).length >= 3);
-
-const choixContenu = (i, titre, m, d, decide) => {
-  const zone = h(`div`, { class: `choix-c` }), e = m.reponses[i];
-  const bloque = decide && (d.demande.corrections_restantes ?? 2) < 1;
-  const peindre = () => {
-    const non = h(`button`, { class: `bt sm${e.r === `correction` ? `` : ` cl`}`, type: `button`, "aria-pressed": String(e.r === `correction`), disabled: bloque, onclick: () => { e.r = `correction`; peindre(); m.maj(); if (e.pt) e.pt.ouvrir(); else zone.querySelector(`textarea`)?.focus(); } }, `À corriger`);
-    const oui = h(`button`, { class: `bt sm${e.r === `accord` ? `` : ` cl`}`, type: `button`, "aria-pressed": String(e.r === `accord`), onclick: () => { e.r = `accord`; peindre(); m.maj(); } }, `D’accord`);
-    const champ = e.r === `correction` ? h(`textarea`, { class: `saisie`, maxlength: `1500`, "aria-label": `Ce qui est à corriger : ${titre}`, oninput: (ev) => { e.texte = ev.target.value; m.maj(); } }) : null;
-    if (e.r === `correction` && !e.pt) { e.pt = poseur(i, () => m.maj()); }
-    if (champ) { champ.value = e.texte; if (e.pt) champ.placeholder = `Une remarque sur l’ensemble (facultatif)`; }
-    poser(zone, h(`div`, { class: `choix`, role: `group`, "aria-label": `Votre réponse : ${titre}` }, non, oui), champ && e.pt ? e.pt.bloc : null, champ);
-  };
-  m.peintres[i] = peindre;
-  peindre();
-  return zone;
-};
-
-const barreMulti = (d, decide, m, titres) => {
-  document.querySelector(`.barre`)?.remove();
-  const dans = h(`div`, { class: `dans` }), zone = h(`div`, { class: `barre`, role: `region`, "aria-label": `Votre réponse` }, dans);
-  const erreur = h(`p`, { class: `erreur`, role: `alert`, hidden: true });
-  const dire = (t) => { erreur.textContent = t ?? ``; erreur.hidden = !t; };
-  const pluriel = (n) => `${n} contenu${n > 1 ? `s` : ``}`;
-  let confirme = false;
-
-  const envoyer = async (bouton) => {
-    dire(); bouton.disabled = true;
-    const aCorriger = m.reponses.some((e) => e.r === `correction`);
-    const remarque = aCorriger ? m.reponses.map((e, i) => `${titres[i]} : ${e.r === `accord` ? `d’accord` : `à corriger. ${remarqueDe(e)}`}`).join(`\n`) : null;
-    try {
-      const r = await appeler({ action: `repondre`, reponse: aCorriger ? `correction` : `accord`, remarque, points: aCorriger ? pointsA((q) => m.reponses[images.find((a) => a.nom === q.apercu)?.f]?.r === `correction`) : undefined });
-      if (!r.decision) fin(d, `Avis transmis`, `${d.demandeur ?? `Votre interlocuteur`} le reçoit par e-mail et décide. Vous pouvez fermer cette page.`, null);
-      else if (!aCorriger) fin(d, `Version validée`, `Merci. Fill prend la suite :`, suiteValidee(d));
-      else fin(d, `Réponse transmise`, `Fill reprend ce qui est à corriger et vous remet une nouvelle version à relire. Ce que vous avez validé ne change pas.`, null);
-    } catch (e) { bouton.disabled = false; dire(e.message); }
-  };
-  const depart = () => {
-    confirme = false;
-    const reste = m.reponses.filter((e) => !pret(e)).length;
-    const tout = h(`button`, { class: `bt cl`, type: `button`, onclick: () => { m.reponses.forEach((e) => { e.r = `accord`; }); m.peintres.forEach((f) => f()); m.maj(); confirmer(); } }, decide ? `Tout valider` : `Tout est bon`);
-    const env = h(`button`, { class: `bt`, type: `button`, disabled: reste > 0, onclick: () => confirmer() }, `Envoyer`);
-    poser(dans, h(`p`, { class: `aide` }, reste ? `Une réponse par contenu : il en reste ${reste}.` : `Votre réponse est prête.`), h(`div`, { class: `choix` }, tout, env), erreur);
-  };
-  const confirmer = () => {
-    confirme = true;
-    const ok = m.reponses.filter((e) => e.r === `accord`).length, ko = m.reponses.length - ok;
-    const question = !decide ? `Envoyer votre avis ?` : !ko ? `Valider les ${pluriel(ok)} ?` : !ok ? `Demander la correction des ${pluriel(ko)} ?` : `Valider ${pluriel(ok)} et demander la correction de ${pluriel(ko)} ?`;
-    const oui = h(`button`, { class: `bt`, type: `button`, onclick: () => envoyer(oui) }, `Oui, envoyer`);
-    poser(dans, h(`p`, { class: `question`, id: `q-envoyer` }, question), h(`div`, { class: `choix`, role: `group`, "aria-labelledby": `q-envoyer` }, h(`button`, { class: `bt cl`, type: `button`, onclick: depart }, `Retour`), oui), erreur);
-    oui.focus();
-  };
-  // à chaque réponse : la pastille du volet, puis la barre
-  m.maj = () => {
-    document.querySelectorAll(`details.livrable > summary .pastille`).forEach((p, i) => {
-      const e = m.reponses[i];
-      p.textContent = e.r === `accord` ? `D’accord` : e.r === `correction` ? `À corriger` : ``;
-      p.className = `pastille${e.r === `accord` ? ` bon` : e.r === `correction` ? ` att` : ``}`;
-    });
-    if (!confirme) depart();
-  };
-  depart();
-  document.body.append(zone);
-  // une remarque posée sur une image met ce contenu « à corriger » tout seul
-  const suivre = () => { let neuf = false; points.forEach((q) => { const k = images.find((a) => a.nom === q.apercu)?.f; if (q.t && m.reponses[k] && !m.reponses[k].r) { m.reponses[k].r = `correction`; m.peintres[k](); neuf = true; } }); if (neuf) m.maj(); };
-  suiveurs.add(suivre);
-  suivre();
+  const contexte = d.usage === `avis` ? `${chef} vous demande votre avis. La décision lui revient.` : d.usage === `delegation` ? `${chef} vous confie la validation. Votre réponse vaut la sienne.` : null;
+  const referent = d.usage === `referent`;
+  document.body.classList.toggle(`nuit`, referent);
+  poser(main,
+    h(`section`, { class: `f t1` }, entete(d.organisation),
+      h(`div`, { class: `w` }, h(`div`, { class: `tt` }, titreH(`h1`, d.demande.titre, quand, { class: d.demande.titre.length > 34 ? `lg` : null }), contexte ? h(`p`, { class: `cx` }, ty(contexte)) : null), av),
+      fil.boite, h(`div`, { class: `w le` }, bloc, h(`div`, { class: `d g` }, barre, mot))),
+    referent ? autres(d) : null);
+  const plus = main.querySelector(`.som`);
+  if (plus && window.IntersectionObserver) new IntersectionObserver(([e]) => barre.classList.toggle(`loin`, e.isIntersecting), { rootMargin: `0px 0px -45% 0px` }).observe(plus);
+  peindre(true); suivre(); fil.prete(); hauteur();
 };
 
 // le référent peut demander un avis ou confier la validation, sans créer de compte
 const autres = (d) => {
-  const liste = h(`ul`, { class: `invites` }), msg = h(`p`, { class: `erreur`, role: `alert`, hidden: true });
-  const dire = (m) => { msg.textContent = m ?? ``; msg.hidden = !m; };
+  const liste = h(`ul`, { class: `iv` }), msg = h(`p`, { class: `er`, role: `alert`, hidden: true }), dire = (m) => { msg.textContent = m ?? ``; msg.hidden = !m; };
   let invitations = d.invitations ?? [];
-  const peindre = () => liste.replaceChildren(...invitations.map((x) => {
-    const quoi = x.usage === `avis` ? `Avis demandé` : `Validation confiée`;
-    const p = x.reponse ? h(`span`, { class: `pastille${x.reponse === `accord` ? ` bon` : ` att`}` }, x.reponse === `accord` ? `D’accord` : `À corriger`) : h(`span`, { class: `pastille` }, x.ouvert ? `En attente` : `Lien expiré`);
-    const retirer = !x.reponse && x.ouvert ? h(`button`, { class: `lien`, type: `button`, "aria-label": `Retirer l’invitation de ${x.nom}`, onclick: async (e) => {
-      e.target.disabled = true; dire();
-      try { await appeler({ action: `retirer`, lien: x.id }); invitations = invitations.filter((y) => y.id !== x.id); peindre(); } catch (err) { e.target.disabled = false; dire(err.message); }
-    } }, `Retirer`) : null;
-    return h(`li`, { class: `invite` }, h(`p`, {}, h(`b`, {}, x.nom), ` `, p, h(`small`, {}, `${quoi}${x.fonction ? ` · ${x.fonction}` : ``}${x.remarque ? ` · « ${x.remarque} »` : ``}`)), retirer);
-  }));
+  const peindre = () => liste.replaceChildren(...invitations.map((x) => h(`li`, {}, h(`div`, {}, h(`b`, {}, x.nom), h(`small`, {}, `${x.reponse ? (x.reponse === `accord` ? `D’accord` : `À corriger`) : x.ouvert ? (x.usage === `avis` ? `Son avis est attendu` : `Sa validation est attendue`) : `Lien expiré`}${x.remarque ? ` : « ${x.remarque} »` : ``}`)),
+    !x.reponse && x.ouvert ? h(`button`, { class: `lk`, type: `button`, "aria-label": `Retirer l’invitation de ${x.nom}`, onclick: async (e) => { e.target.disabled = true; dire(); try { await appeler({ action: `retirer`, lien: x.id }); invitations = invitations.filter((y) => y.id !== x.id); peindre(); } catch (err) { e.target.disabled = false; dire(err.message); } } }, `Retirer`) : null)));
   peindre();
-
-  const nom = h(`input`, { class: `saisie`, id: `i-nom`, autocomplete: `off`, maxlength: `120` });
-  const email = h(`input`, { class: `saisie`, id: `i-email`, type: `email`, inputmode: `email`, autocomplete: `off`, autocapitalize: `none`, maxlength: `254` });
-  const radio = (v, titre, detail, coche) => h(`label`, { class: `radio` }, h(`input`, { type: `radio`, name: `usage`, value: v, checked: coche }), h(`span`, {}, h(`b`, {}, titre), h(`small`, {}, detail)));
-  const bouton = h(`button`, { class: `bt sm`, type: `button` }, `Envoyer le lien`);
-  const form = h(`div`, { class: `form` },
-    h(`label`, { class: `champ`, for: `i-nom` }, h(`span`, {}, `Nom`), nom),
-    h(`label`, { class: `champ`, for: `i-email` }, h(`span`, {}, `Adresse e-mail`), email),
-    h(`fieldset`, { class: `radios` }, h(`legend`, { class: `sr` }, `Ce que vous attendez`),
-      radio(`avis`, `Pour avis`, `Vous décidez ensuite.`, true),
-      radio(`delegation`, `Pour validation`, `Sa réponse vaut la vôtre.`, false)),
-    bouton, msg);
-  bouton.addEventListener(`click`, async () => {
-    const usage = form.querySelector(`input[name=usage]:checked`)?.value;
+  const nom = h(`input`, { type: `text`, placeholder: `Son nom`, "aria-label": `Son nom`, autocomplete: `off`, maxlength: `120` }), email = h(`input`, { type: `email`, inputmode: `email`, placeholder: `Son adresse mail`, "aria-label": `Son adresse mail`, autocomplete: `off`, autocapitalize: `none`, maxlength: `254` });
+  const radio = (v, t, x, c) => h(`label`, {}, h(`input`, { type: `radio`, name: `usage`, value: v, checked: c }), h(`span`, {}, h(`b`, {}, t), h(`small`, {}, x)));
+  const bouton = h(`button`, { class: `bt`, type: `submit` }, `Envoyer le lien`, trace(FL));
+  const form = h(`form`, { novalidate: true, onsubmit: async (ev) => {
+    ev.preventDefault(); const usage = form.querySelector(`input[name=usage]:checked`)?.value;
     if (nom.value.trim().length < 2) return (dire(`Indiquez le nom de la personne.`), nom.focus());
-    if (!EMAIL.test(email.value.trim())) return (dire(`Cette adresse e-mail n’est pas valide.`), email.focus());
+    if (!EMAIL.test(email.value.trim())) return (dire(`Cette adresse mail n’est pas valide.`), email.focus());
     dire(); bouton.disabled = true;
-    try {
-      const r = await appeler({ action: `inviter`, usage, nom: nom.value, email: email.value });
-      invitations = [...invitations, { id: r.lien, usage: r.usage, nom: r.nom, fonction: null, reponse: null, ouvert: true }];
-      peindre();
-      nom.value = email.value = ``;
-    } catch (e) { dire(e.message); }
+    try { const r = await appeler({ action: `inviter`, usage, nom: nom.value, email: email.value }); invitations = [...invitations, { id: r.lien, usage: r.usage, nom: r.nom, fonction: null, reponse: null, ouvert: true }]; peindre(); nom.value = email.value = ``; } catch (e) { dire(e.message); }
     bouton.disabled = false;
-  });
-  return h(`details`, { class: `autres`, open: invitations.length > 0 }, h(`summary`, {}, `Faire relire par quelqu’un d’autre`), form, liste);
+  } }, nom, email, h(`fieldset`, { class: `mo` }, h(`legend`, { class: `sr` }, `Ce que vous attendez`), radio(`avis`, `Pour avis`, `Vous décidez ensuite.`, true), radio(`delegation`, `Pour validation`, `Sa réponse vaut la vôtre.`, false)), msg, bouton);
+  return h(`section`, { class: `f som` }, h(`div`, { class: `w` }, titreH(`h2`, `Une autre personne ?`, `faites-lui relire, sans compte`), h(`div`, { class: `au` }, form, liste)));
 };
 
 // ---------- démonstration : rien n'est envoyé
 
+const LOT = [[`post`, `voeux`, `Les vœux`], [`post`, `sapins`, `La collecte des sapins`], [`post`, `recensement`, `Le recensement`], [`affiche`, `nuit-v1`, `La Nuit de la lecture`]].map(([type, n, libelle]) => ({ type, libelle, nom: `${n}.webp`, src: `../entrer/i/${n}.webp` }));
+const VOEUX = { type: `post`, nom: `publication.jpg`, src: `../entrer/i/voeux.webp`, legende: `Bon vent pour 2027 !\n\nLe maire et le conseil municipal vous présentent leurs vœux le vendredi 8 janvier à 18 h 30, à la salle du port. Un moment pour revenir sur l’année et partager la galette.\n\nOuvert à toutes et à tous.` };
 const repondreDemo = async (corps) => {
   await new Promise((r) => setTimeout(r, 350));
   const usage = demo === `avis` || demo === `delegation` ? demo : `referent`;
@@ -333,27 +283,27 @@ const repondreDemo = async (corps) => {
   if (corps.action === `retirer`) return { ok: true };
   const dans = (n) => { const j = new Date(); j.setDate(j.getDate() + n); return j.toISOString().slice(0, 10); };
   return {
-    etat: `ouvert`, usage, nom: usage === `referent` ? `Yann Le Gall` : `Anne Kerbrat`, demandeur: `Yann Le Gall`,
-    organisation: `Commune de Saint-Ivenec`, cible: `c`, expire: dans(7), espace: `..`,
-    demande: { titre: `Forum des associations : annonce`, parution: dans(3), heure: `18:00`, corrections_restantes: 2 },
+    etat: `ouvert`, usage, nom: usage === `referent` ? `Marion Le Bihan` : `Yann Le Gall`, demandeur: `Marion Le Bihan`,
+    organisation: `Commune de Lanvizec`, cible: `c`, expire: dans(7), espace: `..`,
+    demande: { titre: `Les vœux du maire`, parution: `2027-01-04`, heure: `10:00`, corrections_restantes: 2 },
     version: {
-      numero: 1, date: dans(0), note: `La photo vient du forum de l’an dernier. Dites-moi si l’horaire d’ouverture a changé.`,
-      fichiers: [
-        { type: `post`, nom: `publication-facebook.jpg`, src: `../assets/ev-forum-BTXOXytj.webp`, legende: `Le forum des associations se tient samedi, de 10 h à 17 h, à la salle omnisports. Quarante-deux clubs et associations vous y attendent pour les inscriptions de la saison.` },
-        { type: `web`, nom: `actualite-site`, contenu: { titre: `Forum des associations : rendez-vous samedi`, chapo: `Quarante-deux clubs et associations seront présents à la salle omnisports, de 10 h à 17 h.`, corps: [`Sport, culture, solidarité : chaque association tient un stand pour présenter ses activités et prendre les inscriptions de la saison.`, `Des démonstrations ont lieu toute la journée sur le parquet. L’entrée est libre et le parking de la rue du Stade est ouvert.`] } },
+      numero: 1, date: dans(0), note: `Le voilier vient de votre photothèque. Dites-nous si vous préférez une vue du port.`,
+      fichiers: demo === `une` ? [VOEUX] : demo === `lot` ? LOT : [
+        VOEUX,
+        { type: `web`, nom: `actualite-site`, contenu: { titre: `Les vœux à la population, vendredi 8 janvier`, chapo: `Le maire et le conseil municipal présentent leurs vœux à 18 h 30, à la salle du port.`, corps: [`Un moment pour revenir sur l’année écoulée, présenter les projets de 2027 et partager la galette.`, `La salle ouvre à 18 h. L’entrée est libre, le parking du port reste accessible toute la soirée.`] } },
       ],
     },
     invitations: [],
   };
 };
 
+
 // ---------- départ
 
 (async () => {
   if (demo == null && !JETON.test(jeton)) return fermes.inconnu();
-  try {
-    afficher(await appeler({ action: `lire` }));
-  } catch (e) {
-    etat(`Connexion impossible.`, `La version n’a pas pu être ouverte. Vérifiez votre connexion, puis réessayez.`, h(`button`, { class: `bt`, type: `button`, onclick: () => location.reload() }, `Réessayer`));
+  if (demo && fermes[demo]) return afficher({ etat: demo, usage: `referent`, organisation: `Commune de Lanvizec`, demande: { titre: `Les vœux du maire` }, espace: `..` });
+  try { afficher(await appeler({ action: `lire` })); } catch (e) {
+    page(``, `Connexion impossible`, `la version n’a pas pu s’ouvrir`, `Vérifiez votre connexion, puis réessayez.`, h(`button`, { class: `bt`, type: `button`, onclick: () => location.reload() }, `Réessayer`));
   }
 })();
