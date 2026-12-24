@@ -198,6 +198,7 @@ var charger = async () => {
           essai: e.essai ?? !1,
           jetonPaiement: e.jeton_paiement ?? void 0,
           virement: e.virement_le ?? void 0,
+          fin: e.fin ?? void 0,
           relaisSemaine: e.relais_semaine ?? !1,
           anniversaire: e.anniversaire ?? void 0,
           sansIA: e.sans_ia,
@@ -646,6 +647,9 @@ var api = {
     },
     confier: (e, t, n) => appelRpc(`confier_validation`, { p_profil: e, p_des: t ?? null, p_jusqu_au: n ?? null }),
     mailsEtapes: (e) => appelRpc(`regler_mails_etapes`, { p_actif: e }),
+    monAbonnement: () => appelRpc(`mon_abonnement`, {}),
+    arreterAbonnement: (mot, date) => appelRpc(`arreter_abonnement`, { p_mot: mot || null, p_date: date }),
+    garderAbonnement: () => appelRpc(`garder_abonnement`, {}),
     question: async (e, t, n) => donnees(await clientSupabase.from(`question`).insert({ organisation_id: e, auteur_id: t, texte: n })),
     avis: async (e, t, n) => {
       let r = await clientSupabase.functions.invoke(`relecture`, { body: { action: `creer`, demande: e, usage: `avis`, nom: t, fonction: ``, email: n } });
