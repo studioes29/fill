@@ -69,3 +69,6 @@ html[data-cible=e] .pas{background:#FFEAE2!important}
 .pf-r>div{display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:start;gap:2px;padding:0 0 10px!important;border:0!important}.pf-r b{text-align:left!important}
 .pf-r a{text-decoration:none!important;border:0!important;background:none!important;font-weight:650;box-shadow:none!important}
 .ph:has(+.sec #est) h1 .it{white-space:nowrap}
+
+/* lien du bilan sur la carte noire : lisible */
+.ra-cta .lien,.ra-cta-d .lien{color:#D9CCFF!important}
