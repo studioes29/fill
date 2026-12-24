@@ -149,7 +149,7 @@ Deno.serve(async (req) => {
       const fin = new Date(); fin.setMonth(fin.getMonth() + 1);
       const voulue = new Date(propre(champs._fin, 10) + "T12:00:00Z");
       const contrat = sage(visibles.find(([k]) => /^contrat$/i.test(k))?.[1], 80);
-      sujetA = "Résiliation de votre suivi : demande reçue";
+      sujetA = "Votre demande est bien arrivée : la fin du suivi";
       htmlA = gabarit({ marque, titre: "Demande reçue", suite: "la fin de votre suivi", bonjour: esc(prenom({ contact: sage(nom, 60) })),
         texte: ["Votre demande de résiliation est bien arrivée. Merci pour le temps passé ensemble."],
         lignes: [...(contrat ? [["Contrat", esc(contrat)]] : []), ["Reçue", `le ${jour(new Date())}`], ["Fin", `le ${jour(!isNaN(voulue.getTime()) && voulue > fin ? voulue : fin)}`]],

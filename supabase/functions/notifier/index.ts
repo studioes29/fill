@@ -1,5 +1,7 @@
 import { CLE_ENVOI, envoyerSmtp } from '../_partage/smtp.ts';
 import { CLE_PUBLIABLE, CLE_SECRETE, cors, SITE } from '../_partage/cles.ts';
+// l'étiquette signée d'un mail : la réponse d'un abonné rejoint sa demande (dossiers, outils/projet/courrier.ts)
+import { identifiant } from 'https://raw.githubusercontent.com/studioes29/dossiers/c0dc177010264de596abcfbef1fea1782e170035/outils/projet/identifiants.ts';
 import { gabarit, prenomDe } from '../_partage/courriel.ts';
 import { mailAcces, mailCredit, mailDeposee, mailEtape, mailMessage, mailReponse } from '../_partage/regles/mails.ts';
 import { issue } from '../_partage/regles/cycle.ts';
@@ -189,7 +191,7 @@ Deno.serve(async (req) => {
       }
     } else return new Response("Événement inconnu", { status: 400, headers: cors });
   }
-  const envois = mails.filter((m) => m.a.length).map((m) => envoyerSmtp({
+  const envois = mails.filter((m) => m.a.length).map(async (m) => envoyerSmtp({
     method: "POST",
     headers: { "api-key": cle, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({
@@ -197,6 +199,7 @@ Deno.serve(async (req) => {
       to: m.a,
       replyTo: m.repondreA ?? { email: "contact@studioes.fr", name: "Ewen Soupault, Fill" },
       subject: `${essai ? "[Test] " : ""}${m.sujet}`,
+      ...(demandeId && m.a[0].email !== pourFill ? { headers: { "Message-ID": await identifiant(CLE_SECRETE, "d", demandeId) } } : {}),
       htmlContent: gabarit({ ...m, a: undefined, jointes: undefined, interne: m.a[0].email === pourFill, bonjour: m.a[0].email === pourFill ? null : m.a.length === 1 ? echap(prenomDe(m.a[0].name)) : "" }),
       ...(m.jointes?.length ? { attachment: m.jointes } : {})
     })
