@@ -24,4 +24,7 @@ jobs:
             git add -A ressources sitemap.xml llms.txt
             git commit -m "Ressources : publication programmée du $(date +%d/%m/%Y)"
             git push
+            # une publication faite ici ne lance pas les autres actions : les moteurs sont prévenus tout de suite
+            sleep 150
+            python3 -c "import json,re,urllib.request as q;h='fill.studioes.fr';k='7170da5cd65f359696796fa4ae91ab22';u=[x for x in re.findall(r'<loc>(.*?)</loc>',open('sitemap.xml').read()) if '/ressources/' in x];print(q.urlopen(q.Request('https://api.indexnow.org/indexnow',json.dumps(dict(host=h,key=k,keyLocation='https://'+h+'/'+k+'.txt',urlList=u)).encode(),{'Content-Type':'application/json; charset=utf-8'})).status)"
           fi
