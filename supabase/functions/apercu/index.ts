@@ -576,7 +576,8 @@ Deno.serve(async (req) => {
     const { data } = await sb.from("apercu").select("id, expire, donnees, textes, style, vues, debloque").eq("id", id).maybeSingle();
     if (!data || !data.debloque) return json(req, { erreur: "introuvable" }, 404, true);
     if (!data.donnees || new Date(data.expire) < new Date()) return json(req, { erreur: "expiré" }, 410, true);
-    sb.from("apercu").update({ vues: (data.vues ?? 0) + 1, vu_le: new Date().toISOString() }).eq("id", id).then(() => {});
+    // &moi : relecture depuis Hors-champ, la visite n'est pas comptée
+    if (!url.searchParams.has("moi")) sb.from("apercu").update({ vues: (data.vues ?? 0) + 1, vu_le: new Date().toISOString() }).eq("id", id).then(() => {});
     return new Response(JSON.stringify({ id: data.id, expire: data.expire, site: data.donnees, textes: data.textes, style: data.style }),
       { headers: { ...cors(req, true), "Content-Type": "application/json", "Cache-Control": "no-store" } });
   }
