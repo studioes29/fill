@@ -99,7 +99,8 @@ Deno.serve(async (req) => {
       await sb.from('hc_piece').delete().eq('creation_id', c.id).eq('genre', 'apercu');
       for (const p of pieces) { const { error } = await sb.from('hc_piece').insert(p); if (error) throw new Error(error.message); }
       const { error } = await sb.from('creation').update({ statut: 'a_valider', fichiers, tour: c.tour + 1, erreur: null, maj: new Date().toISOString() }).eq('id', c.id); if (error) throw new Error(error.message);
-      await prevenir(`À valider : ${c.titre} (${nom})`, `${c.tour ? 'Reprise prête' : 'Première version prête'} : « ${echap(c.titre)} »`, [`Pour <b>${echap(nom)}</b>${c.demande?.livraison ? `, à livrer le ${new Date(c.demande.livraison + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}` : ''}.`, echap(b.idee ?? ''), 'Rien n’est envoyé au client avant ta validation dans Hors-champ.'].filter(Boolean));
+      // le relevé d'un brief rejoint la fiche tout seul : rien à valider
+      if (c.etape !== 'brief') await prevenir(`À valider : ${c.titre} (${nom})`, `${c.tour ? 'Reprise prête' : 'Première version prête'} : « ${echap(c.titre)} »`, [`Pour <b>${echap(nom)}</b>${c.demande?.livraison ? `, à livrer le ${new Date(c.demande.livraison + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}` : ''}.`, echap(b.idee ?? ''), 'Rien n’est envoyé au client avant ta validation dans Hors-champ.'].filter(Boolean));
       return new Response('ok');
     } catch (e) { await sb.from('creation').update({ erreur: `Dépôt : ${(e as Error).message}`.slice(0, 400), maj: new Date().toISOString() }).eq('id', c.id); return new Response(String(e), { status: 422 }); }
   }
