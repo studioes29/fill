@@ -213,7 +213,7 @@ var charger = async () => {
           accord: e.accord ?? null,
           lancement: e.brief ? { brief: e.brief } : void 0,
           valideur: e.valideur ?? null,
-          passation: e.formule === `relais` ? (e.dossier_url ?? void 0) : void 0,
+          passation: e.dossier_url ?? void 0,
           relaisSemaine: e.relais_semaine ?? !1,
           anniversaire: e.anniversaire ?? void 0,
           sansIA: e.sans_ia,

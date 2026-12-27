@@ -30,7 +30,7 @@ const REGLES = {
   avisIntervalleJours: 365,
   avisAvantFinJours: 30,
   finRattrapageJours: 7,
-  relanceRelaisJours: 90,
+  relanceRelaisJours: 82, // une semaine au moins avant l'effacement de l'espace (trois mois après la fin)
 };
 const CREATIONS = ["affiche", "flyer", "news", "page", "video"];
 
@@ -38,6 +38,9 @@ const sb = createClient(URL_SB, CLE, { auth: { persistSession: false } });
 const auj = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
 const jours = (a: string, b: string) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a.slice(0, 10) + "T12:00:00Z")) / 864e5);
 const dateFr = (s: string) => new Date(s + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+// le dernier jour où l'espace est encore en ligne : la veille des trois mois, comme espace_echeance() en base
+const dernierJour = (fin: string) => { const [a, m, d] = fin.slice(0, 10).split("-").map(Number); return new Date(Date.UTC(a, m + 2, Math.min(d, new Date(Date.UTC(a, m + 3, 0)).getUTCDate()) - 1)).toISOString().slice(0, 10); };
+const ajouter = (d: string, n: number) => new Date(Date.parse(d + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 const echap = (t: unknown) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as Record<string, string>)[c]);
 const duree = (mois: number) => mois >= 24 && mois % 12 === 0 ? `${mois / 12} ans` : mois === 12 ? "douze mois" : `${mois} mois`;
 
@@ -100,10 +103,10 @@ async function quotidien(simuler: boolean): Promise<Ligne[]> {
     const livrees = ds.filter((d) => d.statut === "livree");
     const dateLivraison = (id: string) => (hist ?? []).filter((h) => h.demande_id === id).map((h) => h.date).sort().pop();
 
-    if (o.fin && o.fin <= j && jours(o.fin, j) <= REGLES.finRattrapageJours) {
-      const type = o.formule === "relais" ? "fin_relais" : "fin_abonnement";
-      const cle = `${type}:${o.id}:${o.fin}`;
-      const deja = (await sb.from("mail_envoi").select("statut").eq("cle", cle).maybeSingle()).data;
+    const type = o.formule === "relais" ? "fin_relais" : "fin_abonnement", cleFin = `${type}:${o.id}:${o.fin}`;
+    const deja = o.fin && o.fin <= j ? (await sb.from("mail_envoi").select("statut").eq("cle", cleFin).maybeSingle()).data : null;
+    // un dossier prêt en retard part quand même : tant qu'il n'est pas remis, l'espace ne s'efface pas
+    if (o.fin && o.fin <= j && !o.efface_le && (jours(o.fin, j) <= REGLES.finRattrapageJours || (o.dossier_url && deja?.statut !== "envoye"))) {
       if (!deja || deja.statut !== "envoye") {
         if (!o.dossier_url) {
           bilan.push({ quoi: type === "fin_relais" ? "Fin de Relais" : "Fin d’abonnement", qui: `${o.nom} (${ref.nom})`, statut: "bloqué", detail: "le lien du dossier n’est pas renseigné : le mail partira dès qu’il le sera" });
@@ -116,14 +119,14 @@ async function quotidien(simuler: boolean): Promise<Ligne[]> {
             nb_semaines: String(Math.max(1, Math.ceil(jours(o.debut, o.fin) / 7))), nb_livrables: String(livrees.length),
             nb_demandes: String(ds.filter((d) => d.statut !== "annulee").length),
             nb_publications: String(sdl((p) => p === "post")), nb_creations: String(sdl((p) => CREATIONS.includes(p))),
-            lien_dossier: o.dossier_url,
+            lien_dossier: o.dossier_url, jusqu_au: dateFr([dernierJour(o.fin), ajouter(j, 7)].sort().pop()!),
           };
           const sujet = type === "fin_relais" ? "Fin du relais : votre dossier de passation est prêt" : "Fin d’abonnement : votre dossier de restitution est prêt";
           if (!simuler) {
             try {
               await envoyer({ a: [{ email, name: ref.nom }], sujet, html: habiller((type === "fin_relais" ? mailFinRelais : mailRestitution)(E({ ...params, avis: avec })), ref.nom), tags: [type] });
-              if (deja) await sb.from("mail_envoi").delete().eq("cle", cle);
-              await journal({ cle, type, email, organisation_id: o.id, statut: "envoye", avec_avis: avec });
+              if (deja) await sb.from("mail_envoi").delete().eq("cle", cleFin);
+              await journal({ cle: cleFin, type, email, organisation_id: o.id, statut: "envoye", avec_avis: avec });
             } catch (e) { bilan.push({ quoi: sujet, qui: `${o.nom} (${ref.nom})`, statut: "erreur", detail: String(e) }); continue; }
           }
           bilan.push({ quoi: type === "fin_relais" ? "Fin de Relais" : "Fin d’abonnement", qui: `${o.nom} (${ref.nom})`, statut: simuler ? "prévu" : "envoyé", detail: avec ? "avec la demande d’avis" : "sans la demande d’avis", avisRecu: avec ? email : undefined });
@@ -145,7 +148,7 @@ async function quotidien(simuler: boolean): Promise<Ligne[]> {
       if (!simuler) {
         try {
           await envoyer({ a: [{ email, name: ref.nom }], sujet: "Trois mois après le relais", tags: ["relance_relais"],
-            html: habiller(mailRelanceRelais(E({ structure: structure(o.nom), date_fin: dateFr(o.fin), lien_stop: await lien("stop", email) })), ref.nom) });
+            html: habiller(mailRelanceRelais(E({ structure: structure(o.nom), date_fin: dateFr(o.fin), jusqu_au: dateFr(dernierJour(o.fin)), lien_stop: await lien("stop", email) })), ref.nom) });
           await journal({ cle, type: "relance_relais", email, organisation_id: o.id, statut: "envoye" });
         } catch (e) { bilan.push({ quoi: "Relance à trois mois", qui: `${o.nom} (${ref.nom})`, statut: "erreur", detail: String(e) }); continue; }
       }
