@@ -1,0 +1,130 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:B;font-weight:200 800;src:url(a/br.woff2)}@font-face{font-family:I;font-weight:100 900;src:url(a/it.woff2)}@font-face{font-family:T;src:url(a/sansita-latin-900-normal.woff2)}
+@font-face{font-family:S;font-weight:500;src:url(a/instrument-sans-latin-500-normal.woff2)}@font-face{font-family:S;font-weight:600;src:url(a/instrument-sans-latin-600-normal.woff2)}
+*{margin:0;box-sizing:border-box}html,body{background:#15120f;overflow:hidden}
+#cadre{position:absolute;width:1080px;height:1920px;overflow:hidden;background:#EDE9DF}
+#cadre *{position:absolute}img{display:block}
+.sc{inset:0;overflow:hidden;display:none;transform-origin:50% 40%}.fd{inset:0}
+.om{left:-200px;top:-150px;width:1500px;height:2300px;background:url(a/ombre.png);mix-blend-mode:multiply}
+.gr{inset:0;background:url(a/grain.png);mix-blend-mode:soft-light;opacity:.5}
+.feuille{background:#FBFAF6;box-shadow:0 2px 3px rgba(40,30,20,.18),18px 34px 46px rgba(50,38,28,.30)}
+.photo{background:#fff;padding:0;box-shadow:0 2px 3px rgba(40,30,20,.2),16px 30px 40px rgba(50,38,28,.34)}.photo i{inset:20px;background-size:cover;background-position:center}
+.t{font-family:T;letter-spacing:-.015em;line-height:.88;white-space:nowrap}
+#band{left:0;bottom:0;width:1080px;height:1920px}#band .p{left:0;width:1080px;background:#15120f}
+.tx{left:74px;color:#F2E8D9;white-space:nowrap;overflow:hidden}.tx.a{height:120px;width:960px}.tx.b{height:130px;width:960px}.tx>div{left:0;top:0}
+.tx.a>div{font:800 98px/1.1 B;letter-spacing:-.05em}.tx.b>div{font:400 45px/1.32 B;letter-spacing:-.018em}
+.tel{width:640px;height:1330px;border-radius:104px;background:#121214;box-shadow:inset 0 0 0 5px #3a3a3f,inset 0 0 0 9px #0c0c0d,-3px 3px 0 #2a2a2e,-6px 7px 0 #1c1c20,70px 90px 70px rgba(20,20,40,.36),24px 34px 26px rgba(20,20,40,.25)}
+.ec{left:23px;top:23px;right:23px;bottom:23px;border-radius:82px;overflow:hidden;background:#fff}.ile{left:50%;top:24px;width:186px;height:52px;margin-left:-93px;border-radius:30px;background:#0b0b0c}
+.st{font:600 26px S;color:#111}
+.post{left:0;width:594px;height:1010px;background:#fff}.post .av{left:24px;top:22px;width:62px;height:62px;border-radius:50%;background:url(a/profil.jpg) center/cover}.post b{left:102px;top:36px;font:600 27px S;color:#111}.post img.v{left:0;top:106px;width:594px;height:742px}
+.post svg{top:868px;width:48px;height:48px}.post span{left:26px;top:934px;font:500 24px/1.35 S;color:#222;white-space:nowrap}#cadre .post span b{position:static;font:600 24px S}
+.bil{width:860px;height:330px;filter:drop-shadow(16px 28px 26px rgba(60,10,10,.38)) drop-shadow(0 2px 2px rgba(60,10,10,.25))}.bil .f{inset:0;overflow:hidden;-webkit-mask:radial-gradient(circle 26px at 640px 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 26px at 640px 100%,#0000 97%,#000) bottom/100% 51% no-repeat}
+.bil .pt{left:639px;top:38px;bottom:38px;border-left:4px dotted currentColor;opacity:.5}
+.carte{border-radius:44px;overflow:hidden;box-shadow:0 2px 4px rgba(40,30,20,.25),14px 26px 40px rgba(60,45,30,.30)}
+</style><body><div id=cadre></div><script>
+const $=(p,h)=>{const d=document.createElement('div');d.innerHTML=h.trim();const e=d.firstElementChild;p.appendChild(e);return e},C=document.getElementById('cadre');
+const Y='#F4BD3F',N='#062E2A',J='#A9D9F1',K='#FBEED6',R='#DF2A22';
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ph=(t,a,d)=>cl((t-a)/d),out=(x,k=4)=>1-Math.pow(1-cl(x),k),io=x=>{x=cl(x);return x<.5?16*x**5:1-Math.pow(-2*x+2,5)/2},ie=x=>{x=cl(x);return x*x*x};
+const back=(x,s=1.9)=>{x=cl(x);return 1+(s+1)*Math.pow(x-1,3)+s*Math.pow(x-1,2)},mix=(a,b,x)=>a+(b-a)*x,sp=(u,k=7,f=2.6)=>u>0?Math.exp(-k*u)*Math.sin(6.283*f*u):0;
+const T=[0,.72,2.75,3.72,6.35,8.75,11.05,13.35,14.9332,16.5999,19.9];
+const css=(e,o)=>{for(const k in o)e.style[k]=o[k]},tr=(e,x,y,s=1,r=0,sx=1,sy=1)=>e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s*sx},${s*sy})`;
+const sc=[];for(let i=0;i<10;i++)sc.push($(C,`<div class=sc id=s${i}></div>`));
+const ch=(p,f,h)=>$(p,`<img src=a/${f}.png style="height:${h}px;left:0;top:0;transform-origin:50% 100%">`);
+/* 1 votre saison */
+const L=[['Sam. 26 sept.','Les Marées basses','Théâtre','20 h 30'],['Mer. 14 oct.','Petit Phare','Marionnettes','15 h'],['Sam. 7 nov.','Dernier car pour Kerlaouen','Comédie','20 h 30'],['Mer. 25 nov.','Oust, le loup !','Ombres','15 h'],['Sam. 19 déc.','Le Bal des moufles','Concert dansé','17 h'],['Sam. 23 janv.','Madame Personne','Théâtre','20 h 30'],['Mer. 10 fév.','Carton','Objets','15 h'],['Sam. 27 fév.','La Part du sel','Théâtre','20 h 30'],['Sam. 20 mars','Vous êtes ici','Comédie','20 h 30'],['Mer. 7 avril','Graine de géant','Conte','15 h'],['Sam. 24 avril','Le Discours du témoin','Comédie','20 h 30'],['Sam. 22 mai','Pluie d’été','Musique','11 h, 17 h']];
+const s1=sc[1];$(s1,`<div class=fd style="background:#B9B0A2"></div>`);$(s1,'<div class=gr></div>');
+const f1=$(s1,`<div class=feuille style="left:380px;top:-60px;width:860px;height:1200px;font:400 30px/1.55 Carlito,Liberation Sans,Arial;color:#2a2622;padding:0"><b style="left:70px;top:110px;font:700 42px Carlito,Arial;white-space:nowrap">Notre saison</b><p style="left:70px;top:180px;line-height:1.4;white-space:nowrap"><b style="position:static">De :</b> La Petite Scène<br><b style="position:static">À :</b> Studio ES<br><b style="position:static">Pièces jointes :</b> dates, textes, photos</p><p style="left:70px;top:350px;width:700px">Bonjour,<br><br>La programmation est bouclée : douze spectacles, six pour les adultes et six pour les enfants. Vous trouverez les dates, les textes des compagnies et leurs photos.</p></div>`);
+const f2=$(s1,`<div class=feuille style="left:10px;top:330px;width:900px;height:1270px;font:400 29px Carlito,Liberation Sans,Arial;color:#2a2622"><b style="left:90px;top:80px;font:700 46px Carlito,Arial;white-space:nowrap">Programmation 2026-2027</b><p style="left:90px;top:142px;white-space:nowrap">La Petite Scène, douze spectacles</p>${L.map((l,i)=>`<div style="left:90px;top:${222+i*62}px;width:760px;height:62px;border-top:1.5px solid #cfcabf"><span style="top:15px;white-space:nowrap">${l[0]}</span><b style="left:176px;top:15px;white-space:nowrap">${l[1]}</b><span style="left:520px;top:15px;white-space:nowrap">${l[2]}</span><span style="right:0;top:15px;white-space:nowrap">${l[3]}</span></div>`).join('')}</div>`);
+const P1=[['b1',620,905,430,560,9],['b2',-90,1090,560,430,-7],['b3',420,1180,360,480,-5],['b4',560,560,600,420,6]].map(p=>[$(s1,`<div class=photo style="left:${p[1]}px;top:${p[2]}px;width:${p[3]}px;height:${p[4]}px"><i style="background-image:url(a/${p[0]}.jpg)"></i></div>`),p[5]]);$(s1,'<div class=om></div>');
+/* 2 le studio cree */
+const s2=sc[2];$(s2,'<div class=fd style="background:#15120f"></div>');const lg=$(s2,'<img src=a/mono.png style="left:240px;top:430px;width:600px">');
+/* 3 l'identite */
+const s3=sc[3];const f3=$(s3,'<div class=fd></div>');const om3=$(s3,'<img src="/home/claude/ps/s_bat/img/ombre.png" style="left:0;top:0;width:700px;transform-origin:50% 50%">');
+const h15=$(s3,`<div class=t style="left:22px;top:618px;font-size:620px;color:${N}">15</div>`),h20=$(s3,`<div class=t style="left:28px;top:676px;font-size:536px;color:${K}">20</div>`),h30=$(s3,`<div class=t style="left:822px;top:712px;font-size:176px;color:${K}">30</div>`);
+const g3=ch(s3,'grande',1),p3=ch(s3,'petite',1);
+const nm=[['La Petite',0],['Scène',1]].map(([w,i])=>{const m=$(s3,`<div style="left:40px;top:${960+i*214}px;width:1040px;height:${i?262:250}px;overflow:hidden"></div>`);return $(m,`<div class=t style="left:24px;top:22px;font-size:236px;color:${N}">${w}</div>`)});
+/* 4 la brochure */
+const s4=sc[4];const br=$(s4,'<div style="left:-10px;top:-60px;width:1100px;height:2060px;transform-origin:50% 41%"></div>');const BI=[];for(let i=0;i<150;i++){const im=new Image;im.src=`a/br/${String(i).padStart(3,'0')}.jpg`;BI.push(im)}const bi=$(br,'<canvas width=1100 height=2060></canvas>');
+/* 5 les affiches */
+const s5=sc[5];$(s5,'<div class=fd style="background:#0c0b0a"></div>');const ab=$(s5,'<div style="left:0;top:0;width:1800px;height:2340px;transform-origin:894px 1015px"><img src=a/abri.jpg style="width:1800px"><div id=pan style="left:538px;top:503px;width:716px;height:1024px;overflow:hidden;background:#fff"></div></div>');
+const AF=[0,4,6,3,5,1,2],pan=ab.querySelector('#pan'),af=AF.map((n,i)=>$(pan,`<img src=a/af${n}.jpg style="left:0;top:0;width:716px;height:1024px">`));$(ab,'<div style="left:538px;top:503px;width:716px;height:1024px;box-shadow:inset 0 0 34px rgba(10,10,10,.35)"></div>');
+const lu=$(ab,'<div style="left:300px;top:300px;width:1200px;height:1450px;background:radial-gradient(closest-side,rgba(255,240,205,.5),rgba(255,240,205,0));mix-blend-mode:screen"></div>');
+/* 6 les publications */
+const s6=sc[6];$(s6,`<div class=fd style="background:${Y}"></div>`);$(s6,'<div class=gr></div>');const b6=$(s6,`<div class=fd style="background:${J};clip-path:inset(0 0 0 100%)"></div>`);
+const IC='<svg style="left:22px" viewBox="0 0 24 24" fill="#E5283B"><path d="M12 21s-8-5.2-9.600-10C1.200 7 3.400 4 6.700 4 9 4 11 5.300 12 7c1-1.700 3-3 5.300-3 3.300 0 5.500 3 4.300 7C20 15.800 12 21 12 21z"/></svg><svg style="left:90px" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.900"><path d="M4 20l1.500-4.500A8 8 0 1 1 8.500 18.500z"/></svg><svg style="left:158px" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.900"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg><svg style="right:24px" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.900"><path d="M6 3h12v18l-6-5-6 5z"/></svg>';
+const PU=[[3,'Dernier car pour Kerlaouen, samedi 7 novembre.'],[4,'Oust, le loup ! mercredi 25 novembre.'],[5,'Le Bal des moufles, samedi 19 décembre.'],[6,'Madame Personne, samedi 23 janvier.']];
+const te=(p)=>$(p,'<div class=tel style="left:220px;top:150px"><div class=ec></div><div class=ile style="top:46px"></div></div>');
+const t1=te(s6),e1=t1.querySelector('.ec'),fl=$(e1,'<div style="left:0;top:150px;width:594px"></div>');PU.forEach(([n,x],i)=>$(fl,`<div class=post style="top:${i*1010}px"><i class=av></i><b>lapetitescene</b><img class=v src=a/pu${n}.jpg>${IC}<span><b>lapetitescene</b> ${x.slice(0,26)}…</span></div>`));
+$(e1,'<div style="left:0;top:0;width:594px;height:150px;background:#fff"><div class=st style="left:52px;top:26px">9:41</div><div style="left:26px;top:90px;font:600 34px S;white-space:nowrap">Publications</div></div>');
+const t2=te(s6),e2=t2.querySelector('.ec'),SV=[1,2,6].map(n=>$(e2,`<div style="inset:0;background:${n==2?J:N}"><img src=a/st${n}.jpg style="left:0;top:50%;width:594px;margin-top:-528px;margin-top:-500px"></div>`));const ba=[0,1,2].map(i=>$(e2,`<div style="left:${30+i*180}px;top:104px;width:172px;height:6px;border-radius:3px;background:rgba(255,255,255,.4)"><i style="left:0;top:0;height:6px;border-radius:3px;background:#fff;width:0"></i></div>`));$(e2,'<div style="left:30px;top:128px;width:62px;height:62px;border-radius:50%;background:url(a/profil.jpg) center/cover"></div>');$(e2,'<div style="left:106px;top:142px;font:600 27px S;color:#fff">lapetitescene</div>');
+$(s6,'<div class=om style="opacity:.75"></div>');const c6=ch(s6,'petite',330);
+/* 7 sur place */
+const s7=sc[7];$(s7,`<div class=fd style="background:${R}"></div>`);$(s7,'<div class=gr></div>');
+const hl=$(s7,'<div style="left:-40px;top:-70px;width:1160px;height:662px;background:#111;border-radius:14px;box-shadow:0 0 0 3px #2c2c2f,24px 44px 54px rgba(60,5,5,.46)"><img src=a/ecran.jpg style="left:14px;top:14px;width:1132px"></div>');const pr=$(s7,'<div style="left:-60px;top:60px;width:1220px;height:427px;box-shadow:0 2px 3px rgba(60,10,10,.3),20px 36px 44px rgba(60,5,5,.42)"><img src=a/poche-a.jpg style="width:1220px"><div style="left:305px;top:0;width:40px;height:427px;background:linear-gradient(90deg,rgba(0,0,0,.22),transparent)"></div><div style="left:610px;top:0;width:40px;height:427px;background:linear-gradient(90deg,rgba(0,0,0,.22),transparent)"></div><div style="left:915px;top:0;width:40px;height:427px;background:linear-gradient(90deg,rgba(0,0,0,.22),transparent)"></div></div>');
+const bil=(bg,c,t,h,im,st,d)=>$(s7,`<div class=bil style="left:110px;top:600px;color:${c}"><div class=f style="background:${bg}"><img src=a/${im}.png style="${st}"><div class=t style="left:300px;top:46px;font-size:66px;line-height:.92">${t}</div><div style="left:304px;bottom:44px;font:600 26px/1.3 S;white-space:nowrap">${d}</div><div class=pt></div><div class=t style="left:670px;top:62px;font-size:47px">${h}</div><div style="left:680px;bottom:44px;font:600 24px/1.3 S">Entrée<br>N° 0${im.length}7</div></div></div>`);
+const BL=[bil(J,N,'Oust,<br>le loup !','15 h','loup','height:360px;left:44px;top:14px','Mercredi 25 novembre<br>La Petite Scène'),bil(N,K,'Les Marées<br>basses','20 h 30','canot','height:285px;left:-14px;top:36px','Samedi 26 septembre<br>La Petite Scène'),bil(Y,N,'Madame<br>Personne','20 h 30','mad','height:330px;left:40px;top:22px','Samedi 23 janvier<br>La Petite Scène')];$(s7,'<div class=om style="opacity:.8"></div>');
+/* 8 en photo */
+const s8=sc[8];const PH=['ph1','ph2','ph3'].map((n,i)=>$(s8,`<div style="inset:0;background:url(a/${n}.jpg) ${['50% 40%','60% 50%','50% 50%'][i]}/cover"></div>`));const ec8=$(s8,'<div class=fd style="background:#fff"></div>');
+/* 9 votre saison */
+const s9=sc[9];$(s9,'<div class=fd style="background:#EAE5DA"></div>');$(s9,'<div class=gr style="opacity:.35"></div>');
+const CX=[['c1',-1,0],['c2',1,0],['c3',-1,-1],['c4',1,1],['c5',0,-1],['c6',0,1],['c7',1,-1],['c8',-1,1],['c9',-2,0],['c10',2,0],['c11',-2,-1],['c12',2,1],['c4',-2,1],['c2',2,-1]].slice(0,12).map(([n,x,y])=>[$(s9,`<div class=carte style="left:0;top:0;width:470px;height:734px;border-radius:32px"><img src=a/${n}.jpg style="width:470px;height:734px"></div>`),x,y]);
+const cen=$(s9,`<div class=carte style="left:0;top:0;width:1080px;height:1920px;border-radius:0;transform-origin:50% 50%;box-shadow:0 4px 8px rgba(40,30,20,.3),24px 46px 70px rgba(60,45,30,.36)"><div style="inset:0;background:${Y}"></div></div>`);
+const om9=$(cen,'<img src="/home/claude/ps/s_bat/img/ombre.png" style="left:200px;top:850px;width:700px">'),g9=ch(cen,'grande',880),p9=ch(cen,'petite',290),n9=$(cen,`<div class=t style="left:64px;top:982px;font-size:236px;line-height:.907;color:${N}">La Petite<br>Scène</div>`);$(cen,'<div class=om style="opacity:.55"></div>');
+/* bandeau */
+const HB=396;const band=$(C,'<div id=band></div>'),bp=$(band,'<div class=p></div>');
+const mkb=p=>[$(p,`<svg width=1080 height=${HB} style="left:0;bottom:0"><path d="M0 ${HB}V0H922a56 56 0 0 1 56 56V${HB-56}a56 56 0 0 0 56 56H1080z" fill="#15120f"/></svg>`),$(p,`<div class="tx a" style="bottom:${HB-172}px"></div>`),$(p,`<div class="tx b" style="bottom:${HB-318}px"></div>`)];
+const [sv,ta,tb]=mkb(band);
+const TX=[[1,'Votre saison','Vous envoyez les dates,<br>les textes et les photos.'],[2,'Le studio crée','L’identité, la brochure,<br>les supports et les photos.'],[3,'L’identité','Un signe, des couleurs,<br>une typographie.'],[4,'La brochure','Mise en page, relectures,<br>suivi d’impression.'],[5,'Les affiches','Une pour la saison,<br>une pour chaque spectacle.'],[6,'Les publications','Annonces, carrousels,<br>stories, infos pratiques.'],[7,'Sur place','Écrans du hall, billets,<br>programme de poche.'],[8,'En photo','La scène, l’ambiance,<br>le public.'],[9,'Votre saison','Une identité,<br>tous vos supports.']].map(([i,a,b])=>[i,$(ta,`<div>${a}</div>`),$(tb,`<div>${b}</div>`)]);
+const c9=mkb(cen);$(c9[1],'<div>Votre saison</div>');$(c9[2],'<div>Une identité,<br>tous vos supports.</div>');c9.forEach(e=>e.style.visibility='hidden');
+/* 0 la carte, en trois volets qui s'ecartent comme le symbole */
+const s0=sc[0];C.appendChild(s0);s0.style.overflow='visible';const VO=[0,1,2].map(i=>{const v=$(s0,`<div style="inset:0;clip-path:polygon(${[['0 0','36.600% 0','36.600% 100%','0 100%'],['36.500% 0','60.600% 0','60.600% 100%','36.500% 100%'],['60.500% 0','100% 0','100% 100%','60.500% 100%']][i].join(',')})"><img src=a/carte0.png style="left:0;top:0;width:1080px;transform-origin:50% 50%"></div>`);return v});
+const AFF=(e,v)=>e.style.display=v?'block':'none';
+window.R_=t=>{
+ const u=i=>t-T[i];sc.forEach((s,i)=>AFF(s,i==0?t<1.45:t>=T[i]-(i==1?.5:i>7?0:.34)&&t<T[i+1]+.02));
+ /* passages : la scene suivante pousse la precedente, sens alternes */
+ sc[3].style.zIndex=3;[4,5,6,7].forEach(i=>{const e=io(ph(t,T[i]-.30,.46)),d={3:[0,1],4:[1,0],5:[0,-1],6:[0,1],7:[-1,0]}[i];sc[i].style.zIndex=i;
+  if(e<1||t<T[i]+.3)sc[i].style.transform=`translate(${d[0]*1080*(1-e)}px,${d[1]*1920*(1-e)}px)`;else sc[i].style.transform='none';
+  if(t>T[i]-.31&&t<T[i]+.2&&i>3){sc[i-1].style.transform=`translate(${-d[0]*380*e}px,${-d[1]*620*e}px)`}});
+ sc[1].style.zIndex=1;sc[2].style.zIndex=2;sc[8].style.zIndex=8;sc[9].style.zIndex=9;band.style.zIndex=20;s0.style.zIndex=30;
+ /* 0 */
+ if(t<1.45){const pr0=ph(t,.26,.12)-ph(t,.38,.22)*1,z=1.045+.01*t-.045*Math.sin(Math.PI/2*Math.max(0,pr0)),e=ph(t,.50,.62);VO.forEach((v,i)=>{const q=io(cl(e*1.08-[.06,0,.03][i]));v.style.transform=`translate(${[-150,0,150][i]*q}px,${[-1,1,-1][i]*2050*q}px) skewY(${[-9,9,-9][i]*Math.sin(Math.PI*cl(q*1.4))}deg)`;v.firstChild.style.transform=`scale(${z*(1+.16*io(ph(t,.34,.5)))})`})}
+ /* 1 */
+ if(u(1)>-.6&&u(1)<2.2){const a=u(1)+.12;const pose=(e,d,r,x0,y0)=>{const q=out(ph(a,d,.42),3.4),w=ph(a,d,.42);AFF(e,w>0);e.style.transform=`translate(${x0*(1-q)}px,${y0*(1-q)}px) rotate(${r+(x0>0?14:-14)*(1-q)+sp(a-d-.3,9,2.4)*1.2}deg) scale(${1+.22*(1-q)})`};
+  pose(f1,-.25,8,500,-700);pose(f2,-.05,-5,-700,500);P1.forEach(([e,r],i)=>pose(e,[.38,.58,.98,.78][i],r,[700,-700,200,800][i],[500,500,800,-300][i]));s1.style.transform=`scale(${1.03+.035*a}) translate(${-6*a}px,${-14*a}px)`}
+ /* bandeau + 2 : le noir monte, couvre, puis redescend sur l'identite */
+ {const m=io(ph(t,T[2]-.30,.50)),d=io(ph(t,T[3]-.24,.50)),av=out(ph(t,T[1]+.18,.5),4);const h=t<T[3]-.24?mix(HB,1990,m):mix(1990,HB,d);const vis=t>T[2]-.31&&t<T[3]+.27;bp.style.height=(vis?h:0)+'px';bp.style.bottom='0px';sv.style.transform=`translateY(${(1-av)*HB}px)`;ta.style.transform=tb.style.transform=`translateY(${(1-av)*HB}px)`;
+  AFF(sc[2],t>T[2]+.1&&t<T[3]-.05);sc[2].style.zIndex=21;sc[2].firstChild.style.display='none';lg.style.clipPath=`inset(${50*(1-io(ph(t,T[2]+.06,.42)))}% 0)`;lg.style.transform=`scale(${1.06-.06*out(ph(t,T[2]+.06,.9))})`;lg.style.opacity=1-ph(t,T[3]-.16,.10);
+  ta.style.zIndex=tb.style.zIndex=5}
+ AFF(band,t<T[9]+.36);
+ TX.forEach(([i,a,b])=>{const A=T[i]+(i==1?.30:i==2?-.02:.02),Z=(i<9?T[i+1]:99)-.16;const on=t>A-.02&&t<Z+.3;[[a,0,118],[b,.06,130]].forEach(([e,d,h])=>{AFF(e,on);const q=out(ph(t,A+d,.42),4),z=ie(ph(t,Z+d*.5,.22));e.style.transform=`translateY(${(1-q)*h*1.05-z*h*1.05}px)`})});
+ /* 3 */
+ if(u(3)>-.4&&u(3)<2.8){const a=u(3);const n=a<.6132?0:a<1.0799?1:a<1.5799?2:3;f3.style.background=[Y,J,N,Y][n];AFF(h15,n==1);AFF(h20,n==2);AFF(h30,n==2);AFF(om3,n!=2);
+  const Pt=560/940,G=820/1346;let H,X,Yb;
+  if(n==0){const q=ph(a,-.02,.30);H=1060;X=540;Yb=1300-1500*(1-q*q);const w=sp(a-.28,8,3);p3.style.height=H+'px';p3.style.transform=`translate(${X-H*Pt/2}px,${Yb-H}px) scale(${1+.07*w},${1-.09*w})`;om3.style.transform=`translate(190px,1200px) scale(${.5+.6*q})`;om3.style.opacity=q}
+  if(n==1){const w=sp(a-.62,7,2.6);H=446;p3.style.height=H+'px';p3.style.transform=`translate(${786}px,${1155-H}px) rotate(${w*7}deg)`;h15.style.transform=`translate(${-90*(1-out(ph(a,.58,.3)))}px,0) scale(${1+.05*w})`;om3.style.opacity=0}
+  AFF(p3,n!=2);AFF(g3,n>=2);
+  if(n==2){const w=sp(a-1.1,7,2.6);H=572;g3.style.height=H+'px';g3.style.transform=`translate(${690}px,${1150-H}px) rotate(${-w*5}deg)`;h20.style.transform=`translate(${-90*(1-out(ph(a,1.06,.3)))}px,0)`;h30.style.transform=`translate(0,${-160*(1-out(ph(a,1.2,.3)))}px)`}
+  if(n==3){const w=sp(a-1.58,7,2.4),r=ph(a,1.72,.30),lf=out(ph(a,1.62,.4)),k=.80+.0*lf;H=880;const gy=925;g3.style.height=H+'px';g3.style.transform=`translate(${270}px,${gy-H}px) rotate(${w*4}deg)`;const h=290;p3.style.height=h+'px';p3.style.transform=`translate(${545}px,${gy-H*.487-h+4-900*(1-r*r)}px) scale(${1+.08*sp(a-2.0,9,3)},${1-.1*sp(a-2.0,9,3)})`;om3.style.opacity=1;om3.style.transform='translate(190px,830px) scale(1.0)'}
+  nm.forEach((e,i)=>{AFF(e,n==3);e.style.transform=`translateY(${(1-out(ph(a,1.78+i*.10,.42),4))*300}px)`});}
+ /* 4 */
+ if(u(4)>-.4&&u(4)<2.6){const a=u(4)+.3;const k=Math.round(cl(4+a*52,0,149));const g=bi.getContext('2d');g.drawImage(BI[k],0,0);br.style.transform=`scale(${1.05+.05*io(ph(a,.2,2.2))}) rotate(${mix(-3.2,-1.2,ph(a,0,2.6))}deg)`}
+ /* 5 */
+ if(u(5)>-.4&&u(5)<2.6){const a=u(5);const p=[.50,.80,1.08,1.36,1.64,1.92];let y=0;p.forEach(v=>y+=io(ph(a,v,.24)));af.forEach((e,i)=>{const q=i-y;AFF(e,Math.abs(q)<1.05);e.style.transform=`translateY(${q*1036}px)`});
+  const z=mix(1.62,1.12,io(ph(a,-.15,1.1)))-.04*ph(a,.9,1.6);ab.style.transform=`translate(${540-894}px,${mix(800,725,io(ph(a,-.15,1.1)))-1015}px) scale(${z})`;lu.style.opacity=.34+.05*Math.sin(a*21)}
+ /* 6 */
+ if(u(6)>-.4&&u(6)<2.6){const a=u(6),w=io(ph(a,1.02,.44));b6.style.clipPath=`inset(0 0 0 ${100*(1-w)}%)`;let y=0;[.22,.48,.74].forEach(v=>y+=io(ph(a,v,.26)));fl.style.transform=`translateY(${-y*1010}px)`;t1.style.transform=`translate(${-1000*w}px,0) rotate(${-5+2.2*a}deg)`;t2.style.transform=`translate(${1000*(1-w)}px,0) rotate(${5-1.6*(a-1)}deg)`;AFF(t2,1);
+  const s=cl(Math.floor((a-1.3165)/.3333),0,2);SV.forEach((e,i)=>AFF(e,i==s));ba.forEach((e,i)=>e.firstChild.style.width=(i<s?100:i>s?0:100*cl(((a-1.3165)%.3333)/.3333))+'%');
+  const cx=a<1.0?760:90,q=a<1.0?ph(a,.02,.28):ph(a,1.36,.26),b=a<1.0?.02+.28:1.36+.26,ww=sp(a-b,8,3);AFF(c6,(a>.02&&a<1.02+.2)||a>1.36);c6.style.transform=`translate(${cx-(a<1.2?1000*w:0)}px,${1170-1560*(1-q*q)}px) scale(${1+.08*ww},${1-.1*ww})`;if(a>=1.0&&a<1.36)c6.style.transform=`translate(${760-1000*w}px,${1170}px)`}
+ /* 7 */
+ if(u(7)>-.4&&u(7)<1.9){const a=u(7);const pz=(e,d,x,y,r,x0,y0)=>{const q=out(ph(a,d,.40),3.6);AFF(e,a>d);e.style.transform=`translate(${x+x0*(1-q)}px,${y+y0*(1-q)}px) rotate(${r+20*(1-q)*(x0>0?1:-1)+sp(a-d-.3,9,2.4)*1.3}deg) scale(${1+.2*(1-q)})`};
+  pz(hl,-.40,0,0,-2.5,200,-700);pz(pr,-.04,0,410,4,900,-100);pz(BL[1],.20,-60,255,-6,-900,200);pz(BL[0],.40,90,455,5,900,300);pz(BL[2],.60,-10,665,-3,-900,500);s7.firstChild.style.transform='none'}
+ /* 8 */
+ if(u(8)>-.1&&u(8)<1.8){const a=u(8),k=a<.5333?0:a<1.0667?1:2;PH.forEach((e,i)=>{AFF(e,i==k);e.style.transform=`scale(${1.14-.09*ph(a,i*.5333,.7)})`});const f=a-[0,.5333,1.0667][k];ec8.style.opacity=Math.max(0,1-f/.10)*.8}
+ /* 9 */
+ if(u(9)>-.1){const a=u(9),z=io(ph(a,.62,.95)),lent=ph(a,1.4,2.0),s=mix(1,.545,z)-.012*lent,h=mix(1920,1740,z);
+  css(cen,{height:h+'px',borderRadius:mix(0,70,cl(z*6))+'px'});cen.style.transform=`translate(0,${(1920-h)/2-mix(0,30,z)}px) scale(${s}) rotate(${-1.2*z}deg)`;
+  const w=sp(a-.26,7,2.4),q=ph(a,.10,.28);const dy=-(1920-h)*.5;g9.style.transform=`translate(270px,${925-880+46*z}px)`;p9.style.transform=`translate(545px,${925-880*.487-290+4+46*z-1000*(1-q*q)}px) scale(${1+.08*sp(a-.38,9,3)},${1-.1*sp(a-.38,9,3)})`;om9.style.transform=`translateY(${46*z}px)`;n9.style.transform=`translateY(${dy*1.12+20*z*0}px)`;AFF(p9,a>.08);
+  c9.forEach(e=>e.style.visibility=a>.36?'visible':'hidden');
+  CX.forEach(([e,x,y],i)=>{const q=out(ph(a,.70+.035*(Math.abs(x)+Math.abs(y))*2,.75),3.4);const gx=x*(x&&Math.abs(x)>0?1:0);const X=540-235+x*mix(1500,560,q)*(s/.545)**.0,Y0=960-367-30+y*mix(2300,(y&&x==0)?870:780,q)+(x%2?(x>0?-150:150):0)*(x==0?0:1);e.style.transform=`translate(${X}px,${Y0}px) rotate(${[2.2,-1.8,-1.4,1.6,1.2,-1.1,1.9,-2,1,1,1,1][i]}deg) scale(${.98-.012*lent})`})}
+};window.DUR=T[10];
+</script>
