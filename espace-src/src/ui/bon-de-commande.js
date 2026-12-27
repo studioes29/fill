@@ -178,7 +178,7 @@ var htmlBon = (e, t, n) => {
   };
 /* Devis et bon d'ouverture : un titre, le prix, trois lignes, la signature ; puis la page des conditions pour un abonnement.
    Mêmes règles que les conditions générales (fill.studioes.fr/conditions, version CONDITIONS_VERSION) : modifier les deux ensemble. */
-var CONDITIONS_VERSION = `23 décembre 2026`;
+var CONDITIONS_VERSION = `27 décembre 2026`;
 var CSS_DEVIS = `.dv{grid-template-rows:auto auto 1fr auto}.dv .tp{padding-bottom:40px}.dv .hd p:last-child b,.dv .hd b{white-space:nowrap}
 .ti{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:84px}.ti h1{font:800 108px/.78 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.055em;margin-left:-6px}.ti h1.lg{font-size:62px;line-height:.92;margin-left:-3px;letter-spacing:-.055em}
 .ti p{text-align:right;font:italic 330 27px/1.05 Urbanist,Arial,sans-serif;letter-spacing:-.04em;white-space:nowrap}.ti p b{display:block;font:800 54px/.9 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.06em;word-spacing:.05em;margin-bottom:6px}
@@ -197,7 +197,7 @@ var conditionsAbonnement = (e, t) => [
     [`Prix`, `Les prix peuvent être révisés une fois par an, avec trois mois de préavis. Si Fill devient redevable de la TVA, elle s’ajoute aux prix. Dans les deux cas, vous pouvez résilier sans frais ; pour la TVA, le préavis est d’un mois.`],
     [`Changer de formule`, `Une formule supérieure s’applique dès la période suivante, une formule inférieure à la fin de l’engagement en cours. Un marché à durée déterminée est possible.`],
     [`Non compris`, `La présence sur place (hors reportage photo), la vidéo, l’impression, l’affranchissement, l’achat d’espace et les abonnements à vos logiciels.`],
-    [`Vos fichiers`, `Une fois payées, les créations et les photos sont à vous pour votre communication, sans limite de durée ni de lieu. Les fichiers sources vous sont remis au fur et à mesure. À la fin, vous récupérez tout, et vos données sont supprimées sous trois mois, sauf les factures, gardées dix ans.`],
+    [`Vos fichiers`, `Une fois payées, les créations et les photos sont à vous pour votre communication, sans limite de durée ni de lieu. Les fichiers sources vous sont remis au fur et à mesure. À la fin, vous récupérez tout, et vos données sont supprimées sous trois mois, sauf les factures, gardées dix ans, et les créations, conservées pour pouvoir vous en remettre une copie.`],
     [`Données personnelles`, `Fill agit comme votre sous-traitant (article 28 du RGPD) : seulement sur vos instructions, le temps du contrat, pour publier et diffuser vos contenus. Les données (contacts, abonnés, personnes photographiées) restent confidentielles et protégées. Vous êtes prévenus sans tarder en cas d’incident, aidés pour répondre aux demandes des personnes, et vous pouvez vérifier ces engagements. Nos prestataires techniques figurent dans les mentions légales du site.`],
   ];
 var pageConditions = (e, t, n) => {
