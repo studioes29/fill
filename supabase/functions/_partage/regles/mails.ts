@@ -18,7 +18,7 @@ export const mailBienvenue = ({ prenom, organisation, collectivite, transfert, s
   aperçu: "Votre espace Fill est ouvert : trois gestes pour bien démarrer.",
   texte: [
     "Merci de nous confier votre communication. Votre espace est ouvert, et on est contents de commencer avec vous.",
-    relais ? "Votre relais est signé, il n’y a rien à régler ici. Vos unités arrivent le jour où il commence, après une heure en visio pour faire le tour ensemble."
+    relais ? "Votre relais est signé, il n’y a rien à régler ici. Vos unités arrivent le jour où il commence."
     : collectivite
       ? "On vous appelle sous 24 heures ouvrées pour caler le volume d’unités avec vous, puis on vous envoie le devis et le bon de commande. Vos unités arrivent dès réception du bon signé, à déposer dans votre espace."
       : "Vos unités arrivent dès le premier règlement, par carte ou par virement, depuis l’accueil de votre espace. On vous appelle aussi pour faire connaissance et caler le volume avec vous.",

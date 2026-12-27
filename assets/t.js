@@ -1567,7 +1567,7 @@
       const j1 = new Date(d0); const pub = ajouteJoursOuvres(d0, 1);
       jal.innerHTML = [
         cible === 'e' ? ['Avant', 'Accord et devis signé', 'La veille au plus tard : devis signé, désignation de la personne qui valide.'] : ['Avant', 'Accord et bon de commande', 'La veille au plus tard : bon de commande ou engagement signé, désignation de la personne qui valide.'],
-        ['Jour 1', 'Accès et démarrage', `Le ${fdateL(j1)}, une heure en visio : accès aux outils, événements à venir, dossiers en cours. ${esc(SITE.nom)} prend ensuite le relais sur les canaux convenus.`],
+        ['Jour 1', 'Accès et démarrage', `Le ${fdateL(j1)}, à partir de votre brief ou d’une visio, au choix : accès aux outils, événements à venir, dossiers en cours. ${esc(SITE.nom)} prend ensuite le relais sur les canaux convenus.`],
         ['Jour 2', 'Premières publications', `À partir du ${fdate(pub)}, les demandes courantes sont traitées en 1 jour ouvré, les urgences sous 24 h ouvrées.`],
         ['Chaque semaine', 'Point de 30 minutes', 'Ce qui est sorti, ce qui arrive, ce qui attend une validation.'],
         ['Fin', 'Passation sortante', `${esc(SIT[s].r)} : un dossier complet (accès, fichiers sources, calendrier, gabarits, publications) et une heure de passation.`]
