@@ -29,3 +29,28 @@ var donneesLanvizec = () => {
   };
 };
 var bilanLanvizec = () => ({ periode: periodeDe(ajouterJours(`${periodeDe(aujourdhui())}-01`, -1)), d: { demandes_livrees: 12, delais: { total: 12, a_la_date: 11 }, unites: { total: 40, utilisees: 36, reportees: 4 } } });
+// Les trois lancements de la démonstration : une mairie à l'année, une entreprise, un relais ; de l'accord à l'ouverture.
+var briefLanvizec = (cas) => {
+  let J = aujourdhui(), o = (n) => ajouterOuvres(J, n), e = cas === `entreprise`;
+  return { jour: o(3), moi: 1, qui: ``, mail: ``, info: [{ s: e ? `L’atelier` : `Les travaux`, n: `Yannick Coat` }], dates: e ? [{ t: `Les portes ouvertes`, d: o(18) }, { t: `Le nouveau four à bois`, d: o(9) }] : [{ t: `Les vœux du maire`, d: o(9) }, { t: `La collecte des sapins`, d: o(12) }, { t: `La Nuit de la lecture`, d: o(19) }], cours: `Le bulletin de janvier est chez l’imprimeur, livraison le 15.`, att: e ? [`Être plus régulier`, `Recruter`] : [`Être plus régulier`, `Prévenir plus tôt`], attx: ``, can: [`site`, `facebook`, `instagram`, ...(e ? [] : [`panneau`])], pub: `fill`, hab: `Le vouvoiement partout.`, f: { cal: [], charte: [`logo.svg`], photos: [`port.jpg`, `mairie.jpg`, `marche.jpg`], cours: [] }, vu: {} };
+};
+var demandesDuBrief = (org, b, auteur, statut) => b.dates.map((x, i) => ({ id: `brief${i}`, numero: i + 1, organisationId: org, auteurId: auteur, titre: x.t, lignes: [{ prestation: `post`, quantite: 1 }, { prestation: `actu`, quantite: 1 }], urgente: !1, parution: x.d ? ajouterJours(x.d, -4) : null, heure: null, brief: x.d ? `${x.t}, ${jourLong(x.d)}.` : x.t, pieces: [], statut, creee: `${aujourdhui()}T09:00:00+01:00`, unites: 2, unitesHorsForfait: 0, livraison: x.d ? ajouterJours(x.d, -8) : null, corrections: 0, messages: [], versions: [], historique: [{ date: `${aujourdhui()}T09:00:00+01:00`, statut: `deposee`, par: auteur }], brouillon: null }));
+var scenarioLanvizec = (cas, moment) => {
+  let D = donneesLanvizec(), o = D.organisations[0], J = aujourdhui(), b = briefLanvizec(cas), per = periodeDe(J);
+  if (cas === `entreprise`) Object.assign(o, { nom: `Brûlerie Mareth`, type: `entreprise`, virement: !1 });
+  if (cas === `relais`) o.formule = `relais`;
+  Object.assign(D, { demandes: [], registre: [], factures: [], commandes: [], utilisateurs: D.utilisateurs.slice(0, 1) });
+  o.acces = [`site`, `facebook`, `instagram`, `newsletter`, `linkedin`, `google`].map((canal, i) => ({ canal, statut: i > 2 ? `sans_objet` : `a_donner`, maj: null }));
+  Object.assign(o, { statut: `a_activer`, bonCommande: !0, lancement: {}, debut: J });
+  if (moment === `signe`) return D;
+  o.lancement.brief = b; o.debut = cas === `relais` ? b.jour : J;
+  if (cas === `relais`) o.fin = ajouterJours(b.jour, 30);
+  if (cas === `entreprise` && moment === `recu`) o.virement = !0;
+  D.demandes = demandesDuBrief(o.id, b, `visiteur`, moment === `ouvert` ? `production` : `deposee`);
+  if (moment === `ouvert`) {
+    if (cas === `relais`) Object.assign(o, { debut: J, fin: ajouterJours(J, 30) });
+    o.statut = `active`; o.acces.slice(0, 2).forEach((a) => Object.assign(a, { statut: `verifie`, maj: `${J}T09:00:00+01:00` }));
+    D.registre = [{ id: `c0`, organisationId: o.id, periode: per, type: `credit`, unites: formule(o.formule).unites, motif: `Quota de la période`, date: `${J}T08:00:00+01:00` }, ...D.demandes.map((d) => ({ id: `r${d.id}`, organisationId: o.id, periode: per, type: `debit`, unites: d.unites, demandeId: d.id, etat: `reserve`, date: `${J}T09:00:00+01:00` }))];
+  }
+  return D;
+};

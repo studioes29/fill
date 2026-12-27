@@ -60,6 +60,7 @@ pages/Production.js
 pages/Pilotage.js
 pages/Equipe.js
 pages/Comptes.js
+client/lancement.js
 client/client.js
 App.js
 gestes.js

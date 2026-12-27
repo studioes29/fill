@@ -984,3 +984,18 @@ var deposerFichier = async (e, t) => {
     dossiersDemo[e] = [{ nom: t.name, src: URL.createObjectURL(t) }, ...dossiersDemo[e]];
   };
 var dernierBilan = async () => (MODE_REEL ? api.bilan() : bilanLanvizec());
+// Le brief du lancement : il range les réponses, note chaque date comme une demande, et ouvre l'espace quand plus rien n'est attendu.
+var envoyerBrief = async (id, b) => {
+  if (MODE_REEL) throw Error(`Le brief n’est pas encore ouvert ici.`);
+  let o = organisation(id), deja = !!o.lancement?.brief;
+  o.lancement = { brief: JSON.parse(JSON.stringify(b)) };
+  if (b.pub || b.can.length) o.acces = o.acces.map((a) => ({ ...a, statut: b.can.length && !b.can.includes(a.canal) ? `sans_objet` : b.pub === `client` ? `client` : `a_donner` }));
+  if (o.formule === `relais`) (o.debut = b.jour), (o.fin = ajouterJours(b.jour, 30));
+  if (!deja || etat.d.demandes.every((d) => d.id.startsWith(`brief`))) etat.d.demandes = demandesDuBrief(id, b, etat.moiId, `deposee`);
+  if (o.type === `entreprise` && o.formule !== `relais` && !o.virement) {
+    let per = periodeDe(aujourdhui());
+    o.statut = `active`;
+    etat.d.demandes.forEach((d) => (d.statut = `production`));
+    etat.d.registre = [{ id: `c0`, organisationId: id, periode: per, type: `credit`, unites: formule(o.formule).unites, motif: `Quota de la période`, date: `${aujourdhui()}T08:00:00+01:00` }, ...etat.d.demandes.map((d) => ({ id: `r${d.id}`, organisationId: id, periode: per, type: `debit`, unites: d.unites, demandeId: d.id, etat: `reserve`, date: `${aujourdhui()}T09:00:00+01:00` }))];
+  }
+};
