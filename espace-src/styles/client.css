@@ -51,6 +51,7 @@ h1{font-size:clamp(50px,7vw,104px)}h2{font-size:clamp(42px,5.6vw,82px)}h3{font-s
 .fait .pi img{filter:saturate(.8) brightness(.94)}
 .le{position:relative;z-index:4;display:grid;gap:13px;padding-top:12px}.le h2{font-size:clamp(31px,3vw,46px);line-height:.96}.le .re{font-size:.68em}
 .ac{display:flex;align-items:center;gap:4px;min-height:58px;flex-wrap:wrap}
+.eqa.eqa{gap:0 30px;min-height:0}.eqa .lk{margin-left:0}
 /* besoins */
 .be{margin-top:34px}.be>li{padding:24px 0 26px;display:grid;gap:14px}.be .lk{opacity:.86;margin-top:-6px;width:fit-content}.be p{opacity:.85;max-width:34em;margin-top:7px}
 .rp{display:flex;gap:8px;max-width:520px}.rp input{flex:1;min-width:0;height:52px;border-radius:16px;background:rgba(248,245,242,.13);padding:0 16px;font-size:17px}.rp input::placeholder{color:inherit;opacity:.6}
