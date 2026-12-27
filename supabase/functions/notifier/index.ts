@@ -75,14 +75,16 @@ Deno.serve(async (req) => {
     const { data: d } = await admin.from("demande").select("*").eq("id", demandeId).single();
     if (!d) return new Response("Demande introuvable", { status: 404, headers: cors });
     if (!estFill && moi.organisation_id !== d.organisation_id) return new Response("Accès refusé", { status: 403, headers: cors });
-    const { data: o } = await admin.from("organisation").select("id, nom, essai, statut").eq("id", d.organisation_id).single();
+    const { data: o } = await admin.from("organisation").select("id, nom, essai, statut, formule").eq("id", d.organisation_id).single();
+    // un relais n'a qu'une page, celle de son projet : tous ses mails y mènent, sans connexion
+    const pageRelais = o?.formule === "relais" ? (await admin.from("projet").select("jeton").eq("champs->>organisation", o.id).eq("proc", "relais").limit(1).maybeSingle()).data?.jeton : null;
     essai = Boolean(o?.essai);
     const equipeClient = await profils(d.organisation_id);
     const auteur = equipeClient.find((p) => p.id === d.auteur_id);
     const referent = equipeClient.find((p) => p.role === "referent");
     // pendant une absence, la personne qui valide à la place du référent reçoit les mêmes demandes que lui
     const suppleants = equipeClient.filter((p) => p.role !== "referent" && suppleantActif(p, new Date().toISOString().slice(0, 10)));
-    const lienDemande = `${SITE}/#demande-${d.id}`;
+    const lienDemande = pageRelais ? `https://dossiers.studioes.fr/relais/?d=${d.id}#${pageRelais}.f` : `${SITE}/#demande-${d.id}`;
     const lignes = (await admin.from("demande_ligne").select("prestation").eq("demande_id", d.id)).data ?? [];
     const iss = issue(lignes, (await admin.from("acces_compte").select("canal, statut").eq("organisation_id", d.organisation_id)).data ?? []);
     const quand = d.heure ? ` à ${String(d.heure).replace(":", " h ")}` : "";
@@ -121,7 +123,7 @@ Deno.serve(async (req) => {
       // une demande arrivée par l'adresse de transfert a déjà reçu sa réponse (fonction reception)
       const parMail = (await admin.from("mail_recu").select("id").eq("demande_id", d.id).limit(1)).data?.length;
       if (!auto && auteur && !parMail && auteur.mails_etapes !== false) {
-        mails.push({ a: destClient([auteur]), sujet: `Demande reçue : ${d.titre}`, ...mailDeposee({ titre: nom, unites: d.unites, parution: d.parution ? `${jour(d.parution)}${quand}` : "", attente: o?.statut === "a_activer", lien: lienDemande }) });
+        mails.push({ a: destClient([auteur]), sujet: `Demande reçue : ${d.titre}`, ...mailDeposee({ titre: nom, unites: d.unites, parution: d.parution ? `${jour(d.parution)}${quand}` : "", attente: o?.statut === "a_activer", lien: lienDemande }), ...(pageRelais ? { texte: [`Merci pour votre demande${d.parution ? `, à publier le ${jour(d.parution)}` : ""}. ${o?.statut === "a_activer" ? "Elle est lancée dès le premier jour du relais." : "On vous confirme la date dans la journée."}`] } : {}) });
       }
     } else if (evenement === "message") {
       const { data: msg } = await admin.from("message").select("texte, auteur_id, creee, systeme").eq("demande_id", d.id).order("creee", { ascending: false }).limit(1).maybeSingle();
@@ -172,22 +174,23 @@ Deno.serve(async (req) => {
           livree: { sujet: iss === "pret" ? `Prêt à publier : ${d.titre}` : iss === "fichiers" ? `Fichiers livrés : ${d.titre}` : `C’est publié : ${d.titre}`, qui: [auteur, referent], etape: true },
           annulee: { sujet: `Demande annulée : ${d.titre}`, qui: [auteur], etape: true }
         };
-        const corps = (direct) => mailEtape({ statut: d.statut, titre: nom, unites: d.unites, livraison: d.livraison ? jour(d.livraison) : "", iss, apres: transfert ? [phraseConfirmee(transfert)] : void 0, lien: lienDemande, direct, jours: DUREE_JOURS });
+        const corps = (direct) => mailEtape({ statut: d.statut, titre: nom, unites: d.unites, livraison: d.livraison ? jour(d.livraison) : "", iss, apres: transfert ? [phraseConfirmee(transfert)] : void 0, lien: lienDemande, direct, jours: DUREE_JOURS }), propre = (m) => pageRelais && m ? { ...m, texte: m.texte?.map((t) => t.replace("depuis votre espace, rubrique Compte", "depuis votre page, rubrique « Vos accès »")), ...(d.statut === "a_valider" ? { apres: ["Deux allers-retours sont compris. La même page garde tout ce qui a été fait."] } : {}) } : m;
         const v = versClient[d.statut];
         if (!v) return new Response("Rien à signaler", { status: 409, headers: cors });
         const prefixe = h.type === "relance" ? "Rappel : " : "";
         let direct = null;
-        if (d.statut === "a_valider" && referent) {
+        if (pageRelais && d.statut === "a_valider") direct = lienDemande;
+        else if (d.statut === "a_valider" && referent) {
           // le référent relit et valide depuis un lien personnel, sans se connecter ; sans la table, le mail habituel part
           const jeton = nouveauJeton();
           const { error: errLien } = await admin.rpc("relecture_creer", { p_demande: d.id, p_usage: "referent", p_nom: referent.nom, p_fonction: null, p_email: referent.email, p_empreinte: await empreinte(jeton), p_par: referent.id, p_parent: null, p_jours: DUREE_JOURS });
           if (!errLien) direct = lienPage(SITE, jeton);
         }
         if (direct) {
-          mails.push({ a: [{ email: referent.email, name: referent.nom }], sujet: `${prefixe}${v.sujet}`, ...corps(direct) });
+          mails.push({ a: [{ email: referent.email, name: referent.nom }], sujet: `${prefixe}${v.sujet}`, ...propre(corps(direct)) });
           const autres = destClient(v.qui.filter((p) => p && p.id !== referent.id));
           if (autres.length) mails.push({ a: autres, sujet: `${prefixe}${v.sujet}`, ...corps() });
-        } else mails.push({ a: destClient(v.etape ? etapes(v.qui) : v.qui), sujet: `${prefixe}${v.sujet}`, ...corps() });
+        } else mails.push({ a: destClient(v.etape ? etapes(v.qui) : v.qui), sujet: `${prefixe}${v.sujet}`, ...propre(corps()) });
       }
     } else return new Response("Événement inconnu", { status: 400, headers: cors });
   }

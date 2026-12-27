@@ -99,7 +99,7 @@ export const mailFinRelais = ({ structure, date_fin, nb_semaines, nb_livrables, 
   texte: [`Merci de nous avoir confié la communication de ${structure} pendant cette absence. Elle a suivi son cours, et tout est prêt pour la personne qui arrive ou qui revient.`],
   lignes: [["Durée", `${nb_semaines} semaines`], ["Remis", `${nb_livrables} livrables`], ["Traité", `${nb_demandes} demandes`]],
   bouton: { libelle: "Ouvrir le dossier", lien: lien_dossier },
-  apres: ["Dans le dossier : les demandes en cours, le calendrier des semaines à venir, les fichiers sources et les gabarits, la liste des accès à retirer et la fiche de fonctionnement à jour.",
+  apres: ["Dans le dossier : tout ce qui a été fait, les fichiers livrés, les dates qui restent à annoncer, vos accès et vos habitudes. Le lien se transmet tel quel à la personne qui arrive.",
     "Si la reprise demande un peu de temps, la formule Essentiel peut prendre le relais quelques mois : 15 unités par mois. Dites-le-nous en réponse.", ...demanderAvis(avis)],
 });
 export const mailRestitution = ({ structure, date_fin, duree, nb_livrables, nb_publications, nb_creations, lien_dossier, avis }) => ({
