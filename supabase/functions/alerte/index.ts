@@ -1,5 +1,5 @@
 import { CLE_ENVOI, envoyerSmtp } from '../_partage/smtp.ts';
-import { CLE_PUBLIABLE, cors, SITE } from '../_partage/cles.ts';
+import { CLE_PUBLIABLE, CLE_SECRETE, cors, SITE } from '../_partage/cles.ts';
 import { gabarit, prenomDe } from '../_partage/courriel.ts';
 import { mailBienvenue } from '../_partage/regles/mails.ts';
 import { adresseTransfert } from '../_partage/regles/transfert.ts';
@@ -45,6 +45,9 @@ Deno.serve(async (req) => {
   // conversation « Une question » de l'espace client : la réponse se fait en répondant au mail
   if (motif === "question") {
     const { data: q } = await sb.from("question").select("texte, creee").eq("organisation_id", o.id).eq("auteur_id", u.user.id).order("creee", { ascending: false }).limit(1).maybeSingle();
+    // rattachée à sa fiche, la question est déjà dans Hors-champ : l'alerte part de là, une seule fois
+    const { data: pj } = await createClient(Deno.env.get("SUPABASE_URL"), CLE_SECRETE, { auth: { persistSession: false } }).from("projet").select("id").eq("champs->>organisation", o.id).limit(1).maybeSingle();
+    if (pj) return new Response("ok", { headers: cors });
     if (!q || Date.now() - new Date(q.creee).getTime() > 5 * 60 * 1e3) return new Response("Rien à signaler", { status: 404, headers: cors });
     const r3 = await envoyer({
       to: [{ email: pourFill }], replyTo: { email: p.email, name: p.nom }, subject: `Question de ${o.nom}`,

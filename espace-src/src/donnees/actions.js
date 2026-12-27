@@ -986,7 +986,10 @@ var deposerFichier = async (e, t) => {
 var dernierBilan = async () => (MODE_REEL ? api.bilan() : bilanLanvizec());
 // Le brief du lancement : il range les réponses, note chaque date comme une demande, et ouvre l'espace quand plus rien n'est attendu.
 var envoyerBrief = async (id, b) => {
-  if (MODE_REEL) throw Error(`Le brief n’est pas encore ouvert ici.`);
+  if (MODE_REEL) {
+    let r = await api.brief(b);
+    return (await recharger(), r);
+  }
   let o = organisation(id), deja = !!o.lancement?.brief;
   o.lancement = { brief: JSON.parse(JSON.stringify(b)) };
   if (!b.moi) etat.d.utilisateurs = [...etat.d.utilisateurs.filter((u) => u.id !== `valideur`), { id: `valideur`, nom: b.qui, email: b.mail, role: `contributeur`, valide: !0, organisationId: id, plafondMensuel: 0, visiteVue: !0, mailsEtapes: !0 }];
@@ -1002,6 +1005,11 @@ var envoyerBrief = async (id, b) => {
   dispatchEvent(new CustomEvent(`fill-lancement`, { detail: o.statut === `active` ? `ouvert` : `recu` }));
 };
 var changerFinRelais = async (id, fin) => {
-  if (MODE_REEL) throw Error(`La date de fin se change encore depuis la page du relais.`);
+  if (MODE_REEL) return (await api.finRelais(fin), recharger());
   organisation(id).fin = fin;
+};
+// la personne qui valide à la place du référent ; vide : le référent valide
+var changerValideur = async (id, nom, email) => {
+  if (MODE_REEL) return (await api.valideur(nom, email), recharger());
+  etat.d.utilisateurs = [...etat.d.utilisateurs.filter((u) => u.id !== `valideur`), ...(email ? [{ id: `valideur`, nom, email, role: `contributeur`, valide: !0, organisationId: id, plafondMensuel: 0, visiteVue: !0, mailsEtapes: !0 }] : [])];
 };

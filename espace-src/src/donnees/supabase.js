@@ -76,6 +76,16 @@ var messageErreurAuth = (e) =>
               : /invalid.*email|email.*invalid/i.test(e)
                 ? `Cette adresse e-mail n’est pas valide.`
                 : `Une erreur est survenue. Réessayez dans un instant.`;
+// Le lien personnel des mails (espace/#c.<jeton>) : la fonction « projet » rend de quoi ouvrir la session, sans mot de passe.
+var parLien = async (jeton) => {
+    let r = await fetch(`${URL_SUPABASE}/functions/v1/projet`, { method: `POST`, headers: { "content-type": `text/plain;charset=UTF-8` }, body: JSON.stringify({ action: `entrer`, jeton }) }).catch(() => null), d = await r?.json?.().catch(() => null);
+    if (!d || d.erreur) throw Error(d?.erreur?.replace(/'/g, `’`) ?? `Le service ne répond pas. Réessayez dans un instant.`);
+    return d;
+  };
+var ouvrirLien = async (d) => {
+    let r = await clientSupabase.auth.verifyOtp({ token_hash: d.token_hash, type: d.type });
+    if (r.error) throw Error(`Ce lien n’a pas pu ouvrir votre espace. Réessayez dans un instant.`);
+  };
 var seConnecter = async (e, t) => {
     let n = await clientSupabase.auth.signInWithPassword({
       email: e,
@@ -188,7 +198,7 @@ var charger = async () => {
           nom: e.nom,
           type: e.type,
           formule: e.formule,
-          debut: e.debut,
+          debut: e.statut !== `active` && e.formule === `relais` && e.brief?.jour ? e.brief.jour : e.debut,
           engagementMois: e.engagement_mois,
           statut: e.statut === `active` ? `active` : `a_activer`,
           siret: e.siret ?? void 0,
@@ -198,7 +208,12 @@ var charger = async () => {
           essai: e.essai ?? !1,
           jetonPaiement: e.jeton_paiement ?? void 0,
           virement: e.virement_le ?? void 0,
-          fin: e.fin ?? void 0,
+          fin: e.fin ?? e.brief?.fin ?? void 0,
+          // comment la commande a été acceptée ; vide : compte ouvert en ligne, le premier mois ou le bon reste à faire
+          accord: e.accord ?? null,
+          lancement: e.brief ? { brief: e.brief } : void 0,
+          valideur: e.valideur ?? null,
+          passation: e.formule === `relais` ? (e.dossier_url ?? void 0) : void 0,
           relaisSemaine: e.relais_semaine ?? !1,
           anniversaire: e.anniversaire ?? void 0,
           sansIA: e.sans_ia,
@@ -233,7 +248,9 @@ var charger = async () => {
           suppleantAu: e.suppleant_jusqu_au ?? null,
           absence: `suppleant_des` in e,
           mailsEtapes: e.mails_etapes !== !1,
-        })),
+        }))
+        // la personne qui valide à la place du référent : elle n’a pas de compte, son lien arrive par mail
+        .concat(e.filter((e) => e.valideur?.email).map((e) => ({ id: `valideur`, nom: e.valideur.nom, email: e.valideur.email, role: `contributeur`, valide: !0, organisationId: e.id, plafondMensuel: 0, visiteVue: !0, mailsEtapes: !0 }))),
       x = async (e) => ({
         ...e,
         src: e.chemin ? await adresseSignee(e.chemin) : void 0,
@@ -650,6 +667,16 @@ var api = {
     monAbonnement: () => appelRpc(`mon_abonnement`, {}),
     arreterAbonnement: (mot, date) => appelRpc(`arreter_abonnement`, { p_mot: mot || null, p_date: date }),
     garderAbonnement: () => appelRpc(`garder_abonnement`, {}),
+    // le brief de lancement ; la réponse dit combien de dates dépassent les unités
+    brief: async (b) => {
+      let r = await clientSupabase.functions.invoke(`projet`, { body: { action: `espace_brief`, brief: b } });
+      if (r.error) throw Error((await r.error.context?.json?.().catch(() => null))?.erreur ?? `Votre brief n’est pas passé. Vos réponses sont gardées, réessayez dans un instant.`);
+      return r.data;
+    },
+    monProjet: () => appelRpc(`mon_projet`, {}),
+    monRelais: () => appelRpc(`mon_relais`, {}),
+    finRelais: (e) => appelRpc(`mon_relais_fin`, { p_fin: e }),
+    valideur: (e, t) => appelRpc(`regler_valideur`, { p_nom: e || null, p_email: t || null }),
     question: async (e, t, n) => donnees(await clientSupabase.from(`question`).insert({ organisation_id: e, auteur_id: t, texte: n })),
     avis: async (e, t, n) => {
       let r = await clientSupabase.functions.invoke(`relecture`, { body: { action: `creer`, demande: e, usage: `avis`, nom: t, fonction: ``, email: n } });

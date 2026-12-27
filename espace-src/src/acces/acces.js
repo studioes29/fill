@@ -139,8 +139,14 @@ async function autreEspace(j){var d=(await clientSupabase.rpc("projet_prerempli"
  var o=await clientSupabase.from("organisation").select("nom,siret").limit(2),l=o.data||[],n=l.length===1?l[0]:null;if(n&&nu(n.siret||"")&&nu(n.siret||"")===nu(d.siret||""))return false;
  S.mail=c.u.email||"";S.autre={jeton:j,pour:d.structure,org:n?n.nom:""};return true}
 function aller(h){if(location.hash!=="#"+h)history.pushState(null,"","#"+h);rendre(1)}
-var BESOIN={autre:function(){return S.autre},motdepasse:function(){return S.ses},invitation:function(){return S.ses&&S.inv},ouvert:function(){return S.ses&&S.org.nom},envoye:function(){return S.renvoi},confirmez:function(){return S.renvoi}};
+var BESOIN={change:function(){return S.lien},autre:function(){return S.autre},motdepasse:function(){return S.ses},invitation:function(){return S.ses&&S.inv},ouvert:function(){return S.ses&&S.org.nom},envoye:function(){return S.renvoi},confirmez:function(){return S.renvoi}};
 function rendre(f){var h=location.hash.slice(1).split("?")[0];if(h==="ouverture")h="ouvrir";if(!P[h]||BESOIN[h]&&!BESOIN[h]())h="connexion";der="";$("m").innerHTML=P[h]();$("hdr").innerHTML=hdr.t||"";document.body.classList.toggle("nuit",!!$("m").querySelector(".f.som.t1"));if(P[h].apres)P[h].apres();var t=$("m").querySelector("h1,h2");if(f&&t){t.tabIndex=-1;t.focus({preventScroll:true})}scrollTo(0,0);poser();document.title=t.firstChild.textContent+", Fill";if(document.fonts)document.fonts.ready.then(function(){poser();peindre()});[].forEach.call(document.images,function(i){if(!i.complete)i.addEventListener("load",poser)})}
+/* le lien personnel des mails : #c.<jeton>, puis la page voulue */
+async function parLeLien(j,vers,id){var d=await parLien(j);if(d.page){location.replace(d.page);return 1}if(vers)VERS=vers;
+ if(id){var u=(await clientSupabase.auth.getUser()).data.user,m=u&&u.email||"";if(m.toLowerCase()===d.email.toLowerCase())return await apresEntree(),1;S.mail=m;S.lien=d;history.replaceState(null,"","#change");return 0}
+ await ouvrirLien(d);await apresEntree();return 1}
+P.change=function(){hdr.t="";return duo("cla","zej","","Un autre espace","est ouvert ici",'<p class="ch1">'+ty("Cet appareil est connecté avec "+S.mail+". Le lien que vous venez d’ouvrir est celui de "+S.lien.email+". Pour y entrer, nous fermons d’abord l’autre session. Rien n’est perdu.")+'</p><div class="ac" style="margin-top:22px"><button type="button" class="bt" id="cNv">Entrer avec ce lien '+F+'</button><button type="button" class="bt v" id="cRe">Rester sur l’autre</button></div>')};
+P.change.apres=function(){$("cRe").onclick=function(){VERS="";entrerEspace()};$("cNv").onclick=async function(){this.disabled=true;try{await deconnecter();await ouvrirLien(S.lien);await apresEntree()}catch(x){S.ses=false;S.mot=x.message;aller("connexion")}}};
 P.attente=function(){hdr.t="";return duo("cla","zej","","Un instant","nous vérifions votre lien","")};
 
 (async function(){
@@ -152,7 +158,11 @@ P.attente=function(){hdr.t="";return duo("cla","zej","","Un instant","nous véri
  surConnexion(function(i,ev){if(ev==="PASSWORD_RECOVERY"&&Q.has("code")){typ="recovery"}});
  if(JETON)try{typ=await verifierLienEmail()}catch(e){rate=true}else if(location.search)history.replaceState(null,"",location.pathname+location.hash);
  var id=await sessionUtilisateur().catch(function(){return null});S.ses=!!id;
- var pj=/^ouv(?:rir|erture)\?p=([\w=]{16,40})$/.exec(h);if(pj&&!id)await preremplir(pj[1]);
+ var perso=/^c\.([A-Za-z0-9]{16,40})(?:\.([a-z][\w-]*))?$/.exec(h),pj=/^ouv(?:rir|erture)\?p=([\w=]{16,40})$/.exec(h);
+ if(perso&&!lien){$("m").innerHTML=P.attente();poser();try{if(await parLeLien(perso[1],perso[2],id))return}catch(x){S.mot=x.message;history.replaceState(null,"","#connexion")}return rendre()}
+ /* un ancien lien « ouvrir » : si l'espace existe déjà, on y entre */
+ if(pj)try{var dj=await parLien(pj[1]);if(!dj.page&&await parLeLien(pj[1],"",id))return}catch(x){}
+ if(pj&&!id)await preremplir(pj[1]);
  try{
   if(rate&&!id)history.replaceState(null,"","#expire");
   else if(id&&typ==="recovery"&&!Q.has("entrer"))history.replaceState(null,"","#motdepasse");

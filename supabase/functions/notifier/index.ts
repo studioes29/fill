@@ -36,13 +36,16 @@ Deno.serve(async (req) => {
   const profils = async (org) => (await admin.from("profil").select("id, nom, email, role, organisation_id, actif, mails_etapes, suppleant_des, suppleant_jusqu_au").eq("organisation_id", org).eq("actif", true)).data ?? [];
   const mails = [];
   let essai = false;
+  // l'espace s'ouvre au référent sans mot de passe, par le lien personnel de son projet ; lui seul le reçoit
+  let perso = null;
+  const lienPerso = async (org) => { const ref = (await profils(org)).find((p) => p.role === "referent"), { data } = await admin.from("projet").select("jeton").eq("marque", "fill").eq("champs->>organisation", org).order("cree", { ascending: false }).limit(1).maybeSingle(); perso = ref && data?.jeton ? { email: ref.email, debut: `${SITE}/#c.${data.jeton}.` } : null; };
   if (evenement === "credit" || evenement === "paiement") {
     if (!estFill && evenement === "credit") return new Response("Réservé à Fill", { status: 403, headers: cors });
     const org = commandeId ? (await admin.from("commande").select("organisation_id").eq("id", commandeId).single()).data?.organisation_id : orgId;
     const { data: o } = await admin.from("organisation").select("id, nom, essai").eq("id", org).single();
     if (!o) return new Response("Rien à signaler", { status: 404, headers: cors });
     if (!serveur && moi.organisation_id && moi.organisation_id !== o.id) return new Response("Accès refusé", { status: 403, headers: cors });
-    essai = o.essai;
+    essai = o.essai; await lienPerso(o.id);
     const { data: r } = await admin.from("registre").select("unites, motif, date").eq("organisation_id", o.id).in("type", ["credit", "ajustement"]).gt("unites", 0).order("date", { ascending: false }).limit(1).maybeSingle();
     if (!r || !recent(r.date, 10)) return new Response("Rien à signaler", { status: 409, headers: cors });
     const ref = (await profils(o.id)).find((p) => p.role === "referent");
@@ -56,7 +59,7 @@ Deno.serve(async (req) => {
     const { data: o } = await admin.from("organisation").select("id, nom, essai").eq("id", orgId).single();
     if (!a || !o || !recent(a.maj, 5)) return new Response("Rien à signaler", { status: 409, headers: cors });
     if (!estFill && moi.organisation_id !== o.id) return new Response("Accès refusé", { status: 403, headers: cors });
-    essai = o.essai;
+    essai = o.essai; await lienPerso(o.id);
     const nomC = NOMS[canal] ?? echap(canal);
     if (a.statut === "donne" && !estFill) {
       mails.push({
@@ -75,16 +78,15 @@ Deno.serve(async (req) => {
     const { data: d } = await admin.from("demande").select("*").eq("id", demandeId).single();
     if (!d) return new Response("Demande introuvable", { status: 404, headers: cors });
     if (!estFill && moi.organisation_id !== d.organisation_id) return new Response("Accès refusé", { status: 403, headers: cors });
-    const { data: o } = await admin.from("organisation").select("id, nom, essai, statut, formule").eq("id", d.organisation_id).single();
-    // un relais n'a qu'une page, celle de son projet : tous ses mails y mènent, sans connexion
-    const pageRelais = o?.formule === "relais" ? (await admin.from("projet").select("jeton").eq("champs->>organisation", o.id).eq("proc", "relais").limit(1).maybeSingle()).data?.jeton : null;
+    const { data: o } = await admin.from("organisation").select("id, nom, essai, statut, formule, valideur").eq("id", d.organisation_id).single();
+    const relais = o?.formule === "relais"; if (o) await lienPerso(o.id);
     essai = Boolean(o?.essai);
     const equipeClient = await profils(d.organisation_id);
     const auteur = equipeClient.find((p) => p.id === d.auteur_id);
     const referent = equipeClient.find((p) => p.role === "referent");
     // pendant une absence, la personne qui valide à la place du référent reçoit les mêmes demandes que lui
     const suppleants = equipeClient.filter((p) => p.role !== "referent" && suppleantActif(p, new Date().toISOString().slice(0, 10)));
-    const lienDemande = pageRelais ? `https://dossiers.studioes.fr/relais/?d=${d.id}#${pageRelais}.f` : `${SITE}/#demande-${d.id}`;
+    const lienDemande = `${SITE}/#demande-${d.id}`;
     const lignes = (await admin.from("demande_ligne").select("prestation").eq("demande_id", d.id)).data ?? [];
     const iss = issue(lignes, (await admin.from("acces_compte").select("canal, statut").eq("organisation_id", d.organisation_id)).data ?? []);
     const quand = d.heure ? ` à ${String(d.heure).replace(":", " h ")}` : "";
@@ -123,7 +125,7 @@ Deno.serve(async (req) => {
       // une demande arrivée par l'adresse de transfert a déjà reçu sa réponse (fonction reception)
       const parMail = (await admin.from("mail_recu").select("id").eq("demande_id", d.id).limit(1)).data?.length;
       if (!auto && auteur && !parMail && auteur.mails_etapes !== false) {
-        mails.push({ a: destClient([auteur]), sujet: `Demande reçue : ${d.titre}`, ...mailDeposee({ titre: nom, unites: d.unites, parution: d.parution ? `${jour(d.parution)}${quand}` : "", attente: o?.statut === "a_activer", lien: lienDemande }), ...(pageRelais ? { texte: [`Merci pour votre demande${d.parution ? `, à publier le ${jour(d.parution)}` : ""}. ${o?.statut === "a_activer" ? "Elle est lancée dès le premier jour du relais." : "On vous confirme la date dans la journée."}`] } : {}) });
+        mails.push({ a: destClient([auteur]), sujet: `Demande reçue : ${d.titre}`, ...mailDeposee({ titre: nom, unites: d.unites, parution: d.parution ? `${jour(d.parution)}${quand}` : "", attente: o?.statut === "a_activer", lien: lienDemande }), ...(relais ? { texte: [`Merci pour votre demande${d.parution ? `, à publier le ${jour(d.parution)}` : ""}. ${o?.statut === "a_activer" ? "Elle est lancée dès le premier jour du relais." : "On vous confirme la date dans la journée."}`] } : {}) });
       }
     } else if (evenement === "message") {
       const { data: msg } = await admin.from("message").select("texte, auteur_id, creee, systeme").eq("demande_id", d.id).order("creee", { ascending: false }).limit(1).maybeSingle();
@@ -174,27 +176,30 @@ Deno.serve(async (req) => {
           livree: { sujet: iss === "pret" ? `Prêt à publier : ${d.titre}` : iss === "fichiers" ? `Fichiers livrés : ${d.titre}` : `C’est publié : ${d.titre}`, qui: [auteur, referent], etape: true },
           annulee: { sujet: `Demande annulée : ${d.titre}`, qui: [auteur], etape: true }
         };
-        const corps = (direct) => mailEtape({ statut: d.statut, titre: nom, unites: d.unites, livraison: d.livraison ? jour(d.livraison) : "", iss, apres: transfert ? [phraseConfirmee(transfert)] : void 0, lien: lienDemande, direct, jours: DUREE_JOURS }), propre = (m) => pageRelais && m ? { ...m, texte: m.texte?.map((t) => t.replace("depuis votre espace, rubrique Compte", "depuis votre page, rubrique « Vos accès »")), ...(d.statut === "a_valider" ? { apres: ["Deux allers-retours sont compris. La même page garde tout ce qui a été fait."] } : {}) } : m;
+        const corps = (direct) => mailEtape({ statut: d.statut, titre: nom, unites: d.unites, livraison: d.livraison ? jour(d.livraison) : "", iss, apres: transfert ? [phraseConfirmee(transfert)] : void 0, lien: lienDemande, direct, jours: DUREE_JOURS });
+        // la personne désignée dans le brief valide à la place du référent : son lien personnel, sans compte ; lui garde une copie
+        const valideur = o?.valideur?.email ? { nom: o.valideur.nom, email: o.valideur.email } : null, lecteur = valideur ?? referent;
         const v = versClient[d.statut];
         if (!v) return new Response("Rien à signaler", { status: 409, headers: cors });
         const prefixe = h.type === "relance" ? "Rappel : " : "";
         let direct = null;
-        if (pageRelais && d.statut === "a_valider") direct = lienDemande;
-        else if (d.statut === "a_valider" && referent) {
+        if (d.statut === "a_valider" && referent) {
           // le référent relit et valide depuis un lien personnel, sans se connecter ; sans la table, le mail habituel part
           const jeton = nouveauJeton();
-          const { error: errLien } = await admin.rpc("relecture_creer", { p_demande: d.id, p_usage: "referent", p_nom: referent.nom, p_fonction: null, p_email: referent.email, p_empreinte: await empreinte(jeton), p_par: referent.id, p_parent: null, p_jours: DUREE_JOURS });
+          const { error: errLien } = await admin.rpc("relecture_creer", { p_demande: d.id, p_usage: "referent", p_nom: lecteur.nom, p_fonction: null, p_email: lecteur.email, p_empreinte: await empreinte(jeton), p_par: referent.id, p_parent: null, p_jours: DUREE_JOURS });
           if (!errLien) direct = lienPage(SITE, jeton);
         }
         if (direct) {
-          mails.push({ a: [{ email: referent.email, name: referent.nom }], sujet: `${prefixe}${v.sujet}`, ...propre(corps(direct)) });
-          const autres = destClient(v.qui.filter((p) => p && p.id !== referent.id));
-          if (autres.length) mails.push({ a: autres, sujet: `${prefixe}${v.sujet}`, ...corps() });
-        } else mails.push({ a: destClient(v.etape ? etapes(v.qui) : v.qui), sujet: `${prefixe}${v.sujet}`, ...propre(corps()) });
+          mails.push({ a: [{ email: lecteur.email, name: lecteur.nom }], sujet: `${prefixe}${v.sujet}`, ...corps(direct) });
+          const autres = destClient(v.qui.filter((p) => p && p.email !== lecteur.email));
+          if (autres.length) mails.push({ a: autres, sujet: `${prefixe}${v.sujet}`, ...corps(), ...(valideur ? { texte: [`Votre version est prête. ${echap(valideur.nom)} l’a reçue pour la valider. Vous pouvez aussi répondre depuis votre espace : la première réponse compte.`] } : {}) });
+        } else mails.push({ a: destClient(v.etape ? etapes(v.qui) : v.qui), sujet: `${prefixe}${v.sujet}`, ...corps() });
       }
     } else return new Response("Événement inconnu", { status: 400, headers: cors });
   }
-  const envois = mails.filter((m) => m.a.length).map(async (m) => envoyerSmtp({
+  // le lien personnel du référent ne part qu'à lui : un mail commun est séparé en deux
+  const pourTous = mails.filter((m) => m.a.length).flatMap((m) => { const R = perso ? m.a.filter((x) => x.email === perso.email) : [], A = m.a.filter((x) => !R.includes(x)), propre = (x) => JSON.parse(JSON.stringify(x).replaceAll(`${SITE}/#`, perso.debut)); return [...(A.length ? [{ ...m, a: A }] : []), ...(R.length ? [{ ...propre({ ...m, jointes: undefined }), a: R, jointes: m.jointes }] : [])]; });
+  const envois = pourTous.map(async (m) => envoyerSmtp({
     method: "POST",
     headers: { "api-key": cle, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({
