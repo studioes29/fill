@@ -33,21 +33,14 @@ Deno.serve(async (req) => {
     const chemins: string[] = [], lire = async (d: string) => { for (let i = 0; ; i += 100) { const { data, error } = await sb.storage.from('fichiers').list(d, { limit: 100, offset: i }); if (error) throw new Error(error.message); for (const f of data) { if (f.id) chemins.push(`${d}/${f.name}`); else await lire(`${d}/${f.name}`); } if (data.length < 100) return; } };
     try { await lire(o.id); for (let i = 0; i < chemins.length; i += 100) { const { error } = await sb.storage.from('fichiers').remove(chemins.slice(i, i + 100)); if (error) throw new Error(error.message); } return new Response(`${chemins.length} fichiers`); } catch (e) { return new Response((e as Error).message, { status: 500 }); }
   }
-  // trois mois après la fin : fichiers, comptes, puis données. La base dit seule si c'est permis ; une coupure se reprend la nuit suivante.
+  // trois mois après la fin, l'espace Fill se ferme : partent les pièces envoyées par le client et les comptes, jamais ce qu'on a produit.
+  // La base donne la liste exacte ; une coupure se reprend la nuit suivante.
   if (b.action === 'effacer_espace') {
     const { data: v } = await sb.rpc('espace_effacable', { p_org: b.organisation }); if (v?.ok !== true) return new Response(v?.raison ?? 'Refusé', { status: 409 });
-    const garder = new Set<string>(v.garder ?? []), chemins: string[] = [], lire = async (d: string) => { for (let i = 0; ; i += 100) { const { data, error } = await sb.storage.from('fichiers').list(d, { limit: 100, offset: i }); if (error) throw new Error(error.message); for (const f of data) { if (!f.id) await lire(`${d}/${f.name}`); else if (!garder.has(`${d}/${f.name}`)) chemins.push(`${d}/${f.name}`); } if (data.length < 100) return; } };
-    try { await lire(b.organisation); for (let i = 0; i < chemins.length; i += 100) { const { error } = await sb.storage.from('fichiers').remove(chemins.slice(i, i + 100)); if (error) throw new Error(error.message); }
+    const L: string[] = (v.retirer ?? []).filter((c: unknown) => typeof c === 'string' && c.startsWith(`${b.organisation}/`));
+    try { for (let i = 0; i < L.length; i += 100) { const { error } = await sb.storage.from('fichiers').remove(L.slice(i, i + 100)); if (error) throw new Error(error.message); }
       for (const c of v.comptes ?? []) { const { error } = await sb.auth.admin.deleteUser(c); if (error && (error as { status?: number }).status !== 404) throw new Error(error.message); }
-      const { data: r, error } = await sb.rpc('espace_effacer', { p_org: b.organisation, p_fichiers: chemins.length }); if (error) throw new Error(error.message); return new Response(JSON.stringify(r)); } catch (e) { console.error('effacement', b.organisation, e); return new Response((e as Error).message, { status: 500 }); }
-  }
-  // Studio ES : les fichiers d'un projet arrivé à échéance, et ceux que plus aucun projet ne réclame. Là aussi, la base dit seule si c'est permis.
-  if (b.action === 'effacer_projet' || b.action === 'vider_orphelins') {
-    const P = b.action === 'effacer_projet', { data: v } = P ? await sb.rpc('projet_effacable', { p_id: b.projet }) : { data: { ok: true } }; if (v?.ok !== true) return new Response(v?.raison ?? 'Refusé', { status: 409 });
-    const garder = new Set<string>(v.garder ?? []), vider = async (racine: string) => { const L: string[] = [], lire = async (d: string) => { for (let i = 0; ; i += 100) { const { data, error } = await sb.storage.from('fichiers').list(d, { limit: 100, offset: i }); if (error) throw new Error(error.message); for (const f of data) { if (!f.id) await lire(`${d}/${f.name}`); else if (!garder.has(`${d}/${f.name}`)) L.push(`${d}/${f.name}`); } if (data.length < 100) return; } };
-      await lire(racine); for (let i = 0; i < L.length; i += 100) { const { error } = await sb.storage.from('fichiers').remove(L.slice(i, i + 100)); if (error) throw new Error(error.message); } return L.length; };
-    try { if (P) { const n = await vider(b.projet), { data: r, error } = await sb.rpc('projet_effacer', { p_id: b.projet, p_fichiers: n }); if (error) throw new Error(error.message); return new Response(JSON.stringify(r)); }
-      const { data: O, error } = await sb.rpc('stockage_orphelins'); if (error) throw new Error(error.message); let n = 0; for (const o of O ?? []) n += await vider(o); return new Response(`${n} fichiers sans projet`); } catch (e) { console.error(b.action, b.projet, e); return new Response((e as Error).message, { status: 500 }); }
+      const { data: r, error } = await sb.rpc('espace_effacer', { p_org: b.organisation, p_fichiers: L.length }); if (error) throw new Error(error.message); return new Response(JSON.stringify(r)); } catch (e) { console.error('fermeture', b.organisation, e); return new Response((e as Error).message, { status: 500 }); }
   }
   // un bon de commande à lire dans Hors-champ
   if (b.action === 'bon') {

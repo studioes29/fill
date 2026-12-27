@@ -100,7 +100,7 @@ export const mailFinRelais = ({ structure, date_fin, nb_semaines, nb_livrables, 
   lignes: [["Durée", `${nb_semaines} semaines`], ["Remis", `${nb_livrables} livrables`], ["Traité", `${nb_demandes} demandes`]],
   bouton: { libelle: "Ouvrir le dossier", lien: lien_dossier },
   apres: ["Dans le dossier : tout ce qui a été fait, les fichiers livrés, les dates qui restent à annoncer, vos accès et vos habitudes. Le lien se transmet tel quel à la personne qui arrive.",
-    `Il reste en ligne jusqu’au ${jusqu_au}, comme votre espace. Tout s’efface ensuite, sauf les factures : enregistrez d’ici là ce que vous voulez garder.`,
+    `Il reste en ligne jusqu’au ${jusqu_au}, comme votre espace. Enregistrez d’ici là ce dont vous avez besoin.`,
     "Si la reprise demande un peu de temps, la formule Essentiel peut prendre le relais quelques mois : 15 unités par mois. Dites-le-nous en réponse.", ...demanderAvis(avis)],
 });
 export const mailRestitution = ({ structure, date_fin, duree, nb_livrables, nb_publications, nb_creations, lien_dossier, jusqu_au, avis }) => ({
@@ -110,13 +110,13 @@ export const mailRestitution = ({ structure, date_fin, duree, nb_livrables, nb_p
   lignes: [["Livrables", nb_livrables], ["Publications", nb_publications], ["Créations", nb_creations]],
   bouton: { libelle: "Télécharger le dossier", lien: lien_dossier },
   apres: ["Dans le dossier : les fichiers sources classés par support, les gabarits à vos couleurs, le récapitulatif des parutions et la liste des accès à retirer.",
-    `Votre espace reste ouvert jusqu’au ${jusqu_au}. Tout s’efface ensuite, sauf les factures.`,
+    `Votre espace reste ouvert jusqu’au ${jusqu_au}.`,
     'Un congé, un arrêt, un poste vacant un jour ? <a href="https://fill.studioes.fr/relais/">Fill Relais</a> prend la suite à partir de deux semaines, sans abonnement.', ...demanderAvis(avis)],
 });
 export const mailRelanceRelais = ({ structure, date_fin, jusqu_au, lien_stop }) => ({
   sujet: "Trois mois après le relais",
   titre: "Comment va la reprise ?", suite: "trois mois après",
-  texte: [`Le relais auprès de ${structure} s’est terminé le ${date_fin}. On pense à vous : la communication a-t-elle retrouvé son rythme ?`, "Si tout roule, tant mieux, il n’y a rien à faire. Un fichier introuvable, un accès à retirer ? Répondez à ce message, on s’en occupe.", `Votre espace et votre dossier de passation restent en ligne jusqu’au ${jusqu_au}, puis tout s’efface, sauf les factures. Enregistrez avant ce que vous voulez garder.`],
+  texte: [`Le relais auprès de ${structure} s’est terminé le ${date_fin}. On pense à vous : la communication a-t-elle retrouvé son rythme ?`, "Si tout roule, tant mieux, il n’y a rien à faire. Un fichier introuvable, un accès à retirer ? Répondez à ce message, on s’en occupe.", `Votre espace et votre dossier de passation restent en ligne jusqu’au ${jusqu_au}. Enregistrez avant ce dont vous avez besoin.`],
   lignes: [["Un mois chargé", "Essentiel, 490 € par mois"], ["Une absence", "Relais, 690 € par semaine"]],
   bouton: { libelle: "Comparer les formules", lien: "https://fill.studioes.fr/formules/" },
   apres: ["Prévenu tôt, on prépare les accès et le calendrier avant le départ."],
