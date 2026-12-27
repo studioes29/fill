@@ -41,6 +41,14 @@ Deno.serve(async (req) => {
       for (const c of v.comptes ?? []) { const { error } = await sb.auth.admin.deleteUser(c); if (error && (error as { status?: number }).status !== 404) throw new Error(error.message); }
       const { data: r, error } = await sb.rpc('espace_effacer', { p_org: b.organisation, p_fichiers: chemins.length }); if (error) throw new Error(error.message); return new Response(JSON.stringify(r)); } catch (e) { console.error('effacement', b.organisation, e); return new Response((e as Error).message, { status: 500 }); }
   }
+  // Studio ES : les fichiers d'un projet arrivé à échéance, et ceux que plus aucun projet ne réclame. Là aussi, la base dit seule si c'est permis.
+  if (b.action === 'effacer_projet' || b.action === 'vider_orphelins') {
+    const P = b.action === 'effacer_projet', { data: v } = P ? await sb.rpc('projet_effacable', { p_id: b.projet }) : { data: { ok: true } }; if (v?.ok !== true) return new Response(v?.raison ?? 'Refusé', { status: 409 });
+    const garder = new Set<string>(v.garder ?? []), vider = async (racine: string) => { const L: string[] = [], lire = async (d: string) => { for (let i = 0; ; i += 100) { const { data, error } = await sb.storage.from('fichiers').list(d, { limit: 100, offset: i }); if (error) throw new Error(error.message); for (const f of data) { if (!f.id) await lire(`${d}/${f.name}`); else if (!garder.has(`${d}/${f.name}`)) L.push(`${d}/${f.name}`); } if (data.length < 100) return; } };
+      await lire(racine); for (let i = 0; i < L.length; i += 100) { const { error } = await sb.storage.from('fichiers').remove(L.slice(i, i + 100)); if (error) throw new Error(error.message); } return L.length; };
+    try { if (P) { const n = await vider(b.projet), { data: r, error } = await sb.rpc('projet_effacer', { p_id: b.projet, p_fichiers: n }); if (error) throw new Error(error.message); return new Response(JSON.stringify(r)); }
+      const { data: O, error } = await sb.rpc('stockage_orphelins'); if (error) throw new Error(error.message); let n = 0; for (const o of O ?? []) n += await vider(o); return new Response(`${n} fichiers sans projet`); } catch (e) { console.error(b.action, b.projet, e); return new Response((e as Error).message, { status: 500 }); }
+  }
   // un bon de commande à lire dans Hors-champ
   if (b.action === 'bon') {
     const t = b.commande ? 'commande' : 'organisation', id = b.commande ?? b.organisation, { data: x } = await sb.from(t).select('bon_commande').eq('id', id).maybeSingle();
