@@ -2,7 +2,7 @@
 import ctypes as C,numpy as np,cv2,math,sys,os,time
 from ctypes import c_void_p
 D7='/home/claude/v7/';R4='/home/claude/r4/t/'
-L=C.CDLL(D7+'r8.so');fp=np.ctypeslib.ndpointer(np.float32,flags='C');L.start()
+L=C.CDLL(D7+os.environ.get('MOT','r8.so'));fp=np.ctypeslib.ndpointer(np.float32,flags='C');L.start()
 L.passe.argtypes=[C.c_int]*3+[fp]*4+[C.c_int,C.c_int,C.c_uint32]+[fp]*4;L.set_holo.argtypes=[C.c_float,C.c_float];L.lisse.argtypes=[C.c_int,C.c_int,fp,fp,fp,C.c_int,C.c_float]
 F=30;ID={};MID={};S0=open('/home/claude/r3/sc2.py').read()
 def st(n,im):
