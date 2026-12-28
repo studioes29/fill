@@ -126,7 +126,7 @@ MENU=f'''<button type="button" class="nr" hidden aria-label="Revenir à la page 
 FOOT=f'''<footer class="nf"><div class="nwr"><div class="ng"><svg viewBox="0 60 1376 680" aria-hidden="true"><g class="ng-f"><path d="M100 700V262C100 158 168 90 274 90H300V214H282C246 214 224 236 224 274V700Z"/><rect x="18" y="330" width="282" height="104" rx="8"/><rect x="360" y="330" width="124" height="370" rx="8"/><circle cx="422" cy="178" r="72"/></g><g class="ng-l"><path class="ng-1" pathLength="1" d="M560 655C590 540 672 260 732 144C762 74 854 59 860 120C866 234 800 400 660 570C630 620 640 668 710 664C750 662 763 640 788 600"/><path class="ng-2" pathLength="1" d="M788 600C818 540 900 260 960 144C990 74 1082 59 1088 120C1094 234 1028 400 888 570C858 620 868 668 938 664C1038 660 1088 615 1188 612C1258 610 1288 600 1318 575"/></g></svg><button type="button" class="ng-b" aria-label="Tirer sur le fil"></button></div>
 <nav aria-label="Pied de page"><a href="{F}formules/">Formules</a><a href="{F}relais/">Relais</a><a href="{F}exemples/">Créations</a><a href="{F}fonctionnement/">Méthode</a><a href="{F}collectivites/">Collectivités</a><a href="{F}entreprises/">Entreprises</a><a href="{F}ressources/">Ressources</a><a href="{F}espace/">Espace client</a></nav>
 <p class="nf-b"><span>Un service de <a href="https://studioes.fr">Studio ES</a>, en Bretagne</span><a href="{F}questions/">Questions</a><a href="{F}outils-en-ligne/">Outils</a><a href="{F}conditions/">Conditions</a><a href="{F}mentions-legales/">Mentions légales</a></p></div></footer>'''
-CONTACT=f'''<section class="fi" id="contact"><div class="w"><div class="fi-t"><h2>À vous d’écrire<span class="re">trois lignes suffisent</span></h2><p>Un seul interlocuteur vous répond, sous 48&nbsp;h ouvrées, avec un prix.</p></div>
+CONTACT=f'''<section class="fi" id="contact"><div class="w"><div class="fi-t"><h2>À vous d’écrire<span class="re">trois lignes suffisent</span></h2><p>Un seul interlocuteur vous répond, sous 48&nbsp;h, avec un prix.</p></div>
 <form class="fm" novalidate><header><span class="fm-l">{LOGO}</span><p><b>À Fill</b><span>contact@studioes.fr</span></p></header>
 <p class="fm-q" id="fm-q">De quoi avez-vous besoin&nbsp;?</p>{PU}
 <label class="sr" for="fm-m">Votre message</label><textarea id="fm-m" rows="3"></textarea>
@@ -136,8 +136,8 @@ CONTACT=f'''<section class="fi" id="contact"><div class="w"><div class="fi-t"><h
 import os
 O=json.JSONDecoder().raw_decode((lambda s:s[s.index('{'):])(open(RACINE+'assets/offre.js').read()))[0]['offre']
 AR=fl
-def contact(h='À vous d’écrire',re_='trois lignes suffisent',lead='Un seul interlocuteur vous répond, sous 48&nbsp;h ouvrées, avec un prix.',n='h2',coche=(),liens=None):
-    c=CONTACT.replace('<h2>À vous d’écrire<span class="re">trois lignes suffisent</span></h2><p>Un seul interlocuteur vous répond, sous 48&nbsp;h ouvrées, avec un prix.</p>',f'<{n}>{h}<span class="re">{re_}</span></{n}><p>{lead}</p>')
+def contact(h='À vous d’écrire',re_='trois lignes suffisent',lead='Un seul interlocuteur vous répond, sous 48&nbsp;h, avec un prix.',n='h2',coche=(),liens=None):
+    c=CONTACT.replace('<h2>À vous d’écrire<span class="re">trois lignes suffisent</span></h2><p>Un seul interlocuteur vous répond, sous 48&nbsp;h, avec un prix.</p>',f'<{n}>{h}<span class="re">{re_}</span></{n}><p>{lead}</p>')
     c=c.replace('<form class="fm" novalidate>','<form class="fm" novalidate action="https://nfnbseonwgmtouxsaajd.supabase.co/functions/v1/formulaire" method="post">')
     c=c.replace('id="fm-m" rows="3"','id="fm-m" name="message" rows="3"')
     c=c.replace('<div class="fm-b">','''<div class="fm-c"><label><span>Votre nom</span><input name="nom" autocomplete="name" maxlength="120"></label><label><span>Votre adresse mail</span><input name="email" type="email" autocomplete="email" maxlength="160"></label></div><label class="miel" aria-hidden="true">Ne pas remplir <input name="_honey" tabindex="-1" autocomplete="off"></label><p class="fm-er" role="alert" hidden></p>
@@ -157,7 +157,7 @@ def typoh(cor):
     nu=re.sub(r'<(script|style).*?</\1>','',cor,flags=re.S);nu=re.sub(r'<[^>]+>','',nu)
     x=re.search(r'.{0,20}[a-zé0-9] [:;?!»]',nu);assert not x,x
     return cor
-V=18
+V=19
 def tete(chemin,titre=None,desc=None):
     s=open(BASE+chemin).read();t=s[:s.index('</head>')]
     t=re.sub(r'\n?<link rel="stylesheet"[^>]*>','',t);t=re.sub(r'\n?<noscript><style>.*?</noscript>','',t,flags=re.S)

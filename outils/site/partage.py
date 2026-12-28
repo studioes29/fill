@@ -27,7 +27,7 @@ PAGES={
 'ressources/index.html':('ressources',S,'Ressources','à lire et à copier','Guides et modèles gratuits',[im('r-la-com-de-decembre',1010,70,260,4),im('r-kit-voeux-2027',716,150,318,-3)]),
 'guide/index.html':('guide',LP,'La communication<br>communale','pendant une absence','Le guide, avec sa liste de contrôle',['guide']),
 'dossier/index.html':('dossier',E,'Le dossier de<br>présentation','le service, les prix,<br>la méthode','Seize pages, à lire ou à imprimer',['dossier']),
-'contact/index.html':('contact',L,'À vous d’écrire','trois lignes suffisent','Réponse sous 48 h ouvrées, avec un prix',['fil']),
+'contact/index.html':('contact',L,'À vous d’écrire','trois lignes suffisent','Réponse sous 48 h, avec un prix',['fil']),
 'questions/index.html':('questions',S,'Vos questions','des réponses courtes','Délais, engagement, facturation, fichiers',['fil']),
 'espace/index.html':('espace',L,'Votre espace','tout au même endroit','Demander, relire, suivre, partager',['fil']),
 }

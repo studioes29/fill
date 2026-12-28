@@ -7,7 +7,7 @@
 import { CLE_ENVOI, envoyerSmtp } from "../_partage/smtp.ts";
 import { gabarit } from "../_partage/courriel.ts";
 // l'accusé de réception est le même modèle que celui du suivi de projet (dépôt « dossiers »), montré tel quel dans Hors-champ
-import { mailDe, prenom } from "https://raw.githubusercontent.com/studioes29/dossiers/d9679b60e1068a70c9bb233aac2818f038598a0f/outils/projet/mails.js";
+import { mailDe, prenom } from "https://raw.githubusercontent.com/studioes29/dossiers/869a6f4f30724033e44093b33ba4a6620091e6c4/outils/projet/mails.js";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
 const lire = (nom: string) => {

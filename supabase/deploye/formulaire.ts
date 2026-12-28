@@ -34,7 +34,7 @@ ACCUSES["https://studioes.fr"] = ACCUSES["https://www.studioes.fr"] = accuser("S
   "Pour compléter votre demande, il suffit de répondre à ce message.",
 ]);
 ACCUSES["https://fill.studioes.fr"] = accuser("Fill", "#EDE7F8", "fill.studioes.fr", [
-  "Votre demande est bien arrivée chez Fill. Vous recevrez une réponse écrite sous 48 heures ouvrées.",
+  "Votre demande est bien arrivée chez Fill. Vous recevrez une réponse écrite sous 48 heures.",
   "En attendant, vous pouvez parcourir l’espace client sur une commune fictive, sans créer de compte : https://fill.studioes.fr/espace/?demo",
   `Vous préférez en parler de vive voix ? Réservez un appel de 30 minutes : ${RDV}`,
 ]);

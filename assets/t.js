@@ -1493,7 +1493,7 @@
           </div>
           ${c ? `<div class="eng2"><p class="on"><b>1<sup>er</sup> mois sans engagement</b><span>Puis ${O.engagement_mois} mois</span><small>${eur(c.an)} € la 1<sup>re</sup> année, en une seule mensualité</small></p></div>` : ''}
           ${(s.lignes || []).length ? `<ul class="panier2" aria-label="Contenu">${s.lignes.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-          <p class="note">Estimation indicative, pas un devis. La proposition écrite suit sous 48 h ouvrées.</p></div>
+          <p class="note">Estimation indicative, pas un devis. La proposition écrite suit sous 48 h.</p></div>
         <div class="suite"><a class="bt lg2" href="${U('demande/')}">Recevoir ma proposition <span class="ar"><svg class="i"><use href="#ar"/></svg></span></a>
           <a class="bt cl lg2" href="${U('contact/')}" data-cal>En parler 30 minutes</a>
           ${f && f.id !== 'relais' ? `<p class="prop-ouv">Déjà décidé ? <a class="lien" href="/espace/?formule=${f.id}&amp;type=${etat.public === 'e' ? 'entreprise' : 'collectivite'}#ouverture">Ouvrir mon espace avec ${esc(f.nom)} <svg class="i"><use href="#ar"/></svg></a></p>` : ''}
@@ -1717,7 +1717,7 @@
       try {
         const rep = await envoie(champs);
         compte(mode === 'demande' ? 'demande-envoyee' : 'message-envoye');
-        if (rep && rep.lent) { const m = $('.mu', ok); if (m) m.textContent = `Le service d’envoi tarde à confirmer, mais votre ${mode === 'demande' ? 'demande' : 'message'} est parti : inutile de le renvoyer. Sans réponse sous 48 h ouvrées, écrivez à ${SITE.email}.`; }
+        if (rep && rep.lent) { const m = $('.mu', ok); if (m) m.textContent = `Le service d’envoi tarde à confirmer, mais votre ${mode === 'demande' ? 'demande' : 'message'} est parti : inutile de le renvoyer. Sans réponse sous 48 h, écrivez à ${SITE.email}.`; }
         { const me = $('[data-mel]', ok); if (me && fd.email) me.textContent = ` à ${fd.email}`; } form.hidden = true; $$('.pf-p, [data-ctx]', pf).forEach(x => { x.hidden = true; }); ok.hidden = false; $('h2', ok).focus();
         delete etat.contact; delete etat.contactT; maj('envoye', { quand: Date.now(), titre: s ? s.titre : '' });
       } catch (er) {
