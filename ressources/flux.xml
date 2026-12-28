@@ -6,8 +6,17 @@
     <atom:link href="https://fill.studioes.fr/ressources/flux.xml" rel="self" type="application/rss+xml"/>
     <description>Guides, constats et études pour tenir la communication d’une commune ou d’une entreprise.</description>
     <language>fr-FR</language>
-    <lastBuildDate>Thu, 24 Dec 2026 09:00:00 +0100</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 09:00:00 +0100</lastBuildDate>
     <image><url>https://fill.studioes.fr/assets/icon-512.png</url><title>Ressources de Fill</title><link>https://fill.studioes.fr/ressources/</link></image>
+    <item>
+      <title>La com de janvier en sept rendez-vous</title>
+      <link>https://fill.studioes.fr/ressources/la-com-de-janvier/</link>
+      <guid isPermaLink="true">https://fill.studioes.fr/ressources/la-com-de-janvier/</guid>
+      <pubDate>Mon, 28 Dec 2026 09:00:00 +0100</pubDate>
+      <category>Guides</category>
+      <description>En janvier, tout repart en même temps. Les horaires changent, les soldes commencent, les vœux s’enchaînent, le recensement démarre dans une partie des communes. Voici les sept rendez-vous du mois, dans l’ordre où ils arrivent, avec ce qu’il faut publier pour chacun. Ils valent pour une collectivité comme pour une entreprise, à une exception près.</description>
+      <enclosure url="https://fill.studioes.fr/ressources/la-com-de-janvier/img/couverture.jpg" type="image/jpeg" length="110829"/>
+    </item>
     <item>
       <title>Portes ouvertes : le rétroplanning de communication sur six semaines</title>
       <link>https://fill.studioes.fr/ressources/portes-ouvertes-retroplanning/</link>
