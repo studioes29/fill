@@ -32,6 +32,7 @@ static inline int hit(const float*B,const float*o,const float*d,float tmax,float
 #define GX 64
 #define GY 96
 #define ML 40
+static float HP=-99,HQ=0;void set_holo(float a,float b){HP=a;HQ=b;}
 static uint8_t SG[GY][GX][ML],AG[GY][GX][ML];static uint8_t SN[GY][GX],AN[GY][GX];
 static float gx0,gy0,gs;
 static void ins(uint8_t G[GY][GX][ML],uint8_t N[GY][GX],float x0,float x1,float y0,float y1,int id){int a=(int)floorf((x0-gx0)/gs),b=(int)floorf((x1-gx0)/gs),c=(int)floorf((y0-gy0)/gs),d=(int)floorf((y1-gy0)/gs);if(a<0)a=0;if(c<0)c=0;if(b>GX-1)b=GX-1;if(d>GY-1)d=GY-1;for(int y=c;y<=d;y++)for(int x=a;x<=b;x++)if(N[y][x]<ML)G[y][x][N[y][x]++]=id;}
@@ -61,7 +62,7 @@ void passe(int W,int H,int nb,const float*B,const float*cam,const float*li,const
   float t=d[2]<-1e-4f?-o[2]/d[2]:1e9f;int id=-1,fc=4;float l[3]={0};int q=(y>>5)*TW+(x>>5);
   for(int i=0;i<TN[q];i++){int k=TL[q*64+i];float tt,L[3];int f;if(hit(B+k*ST,o,d,t,&tt,&f,L)){t=tt;id=k;fc=f;l[0]=L[0];l[1]=L[1];l[2]=L[2];}}
   if(t>1e8f)t=400;float P[3]={o[0]+d[0]*t,o[1]+d[1]*t,o[2]+d[2]*t},N[3]={0,0,1},A[3],gl=.0f,foil=0,ro=.25f;float NS[3];
-  float px_u=t/foc;// taille d'un pixel en unites
+  float HC[3]={0,0,0};float px_u=t/foc;// taille d'un pixel en unites
   if(id<0){float u=P[0]*22.f,v=P[1]*22.f;int i=(int)floorf(u),j=(int)floorf(v);const float*n=NO[j&255][i&255];float fa=cl(.03f/px_u,0,1);N[0]=n[0]*.55f*fa;N[1]=n[1]*.55f*fa;A[0]=tab[0];A[1]=tab[1];A[2]=tab[2];gl=.35f;ro=.5f;}
   else{const float*b=B+id*ST;int ax=fc>>1;float sg=(fc&1)?1:-1;if(ax<3)for(int k=0;k<3;k++)N[k]=b[3*ax+k]*sg;else for(int k=0;k<3;k++)N[k]=b[k]*l[0]+b[3+k]*l[1];
    if(ax==2){int back=sg<0;const float*uv=b+(back?21:17);int tx=(int)b[back?16:15];float u=uv[0]+uv[1]*l[0],v=uv[2]+uv[3]*l[1];
@@ -69,6 +70,10 @@ void passe(int W,int H,int nb,const float*B,const float*cam,const float*li,const
      else{A[0]=b[30];A[1]=b[31];A[2]=b[32];}
      float bx=b[34]*(l[0]+b[28]),by=b[35]*(l[1]+b[29]);int i=(int)floorf(l[0]*75.f),j=(int)floorf(l[1]*75.f);const float*n=NO[j&255][i&255];float fa=cl(.012f/px_u,0,1)*b[38]*.7f*cl((px_u*75.f-.12f)*3.2f,0,1);
      for(int k=0;k<3;k++)N[k]+=b[k]*(bx+n[0]*fa)+b[3+k]*(by+n[1]*fa);gl=b[33];foil=b[36];
+     if(foil>=10&&back)foil=0;
+     if(foil>=10){int md=(int)(foil/10);foil=0;float ex=b[12]-fabsf(l[0]),ey=b[13]-fabsf(l[1]);float e=ex<ey?ex:ey;float lu=(A[0]+A[1]+A[2])/3;float ms=e<.165f?1:0;if(md==1&&ms<.5f&&l[1]>-.60f*b[13])ms=cl((lu-.02f)*9.f,0,1)*.75f;
+      float vx=d[0]*8.f,vy=d[1]*8.f;float p=l[0]*.16f+l[1]*.11f+vx*.30f+vy*.22f+HQ;float br=.5f+.5f*cosf(6.2832f*(p*1.9f+.15f));br=.42f+1.05f*br*br;float w=P[0]*.80f-P[1]*.60f-HP;float g1_=expf(-w*w/3.2f),g2_=.45f*expf(-(w+3.6f)*(w+3.6f)/.35f);float gg=g1_+g2_;
+      for(int q=0;q<3;q++){static const float N0[3]={.84f,.70f,.86f};float c=N0[q]+(q==1?.20f:.17f)*cosf(6.2832f*(p*1.3f+w*.045f+q*.30f));float c2=(q==1?.52f:.68f)+.27f*cosf(6.2832f*(w*.16f+q*.33f+.1f));A[q]=A[q]*(1-ms)+ms*((md==1&&e>=.165f?.25f+.75f*lu*1.6f:.80f))*c*br;HC[q]=gg*c2*(.105f+.55f*A[q]+.50f*ms);}}
      if(foil>0){float lu=(A[0]+A[1]+A[2])/3;foil*=cl((lu-.05f)*3.f,0,1);}
    }else{A[0]=b[30];A[1]=b[31];A[2]=b[32];gl=.5f;}}
   float nn=1.f/sqrtf(N[0]*N[0]+N[1]*N[1]+N[2]*N[2]);N[0]*=nn;N[1]*=nn;N[2]*=nn;
@@ -89,7 +94,7 @@ void passe(int W,int H,int nb,const float*B,const float*cam,const float*li,const
   float cr=-(d[0]*N[0]+d[1]*N[1]+d[2]*N[2]);float R[3];for(int q=0;q<3;q++)R[q]=d[q]+2*cr*N[q];float g1=(rf(&s)+rf(&s)-1)*ro,g2=(rf(&s)+rf(&s)-1)*ro;for(int q=0;q<3;q++)R[q]+=ux[q]*g1*.35f+uy[q]*g2*.35f;
   float env=.10f;if(R[2]>.05f){float tz=24.f/R[2];float ex=fabsf(P[0]+R[0]*tz-li[22])/li[24],ey=fabsf(P[1]+R[1]*tz-li[23])/(li[24]*.55f);float w1=cl((1.15f-ex)*3.3f,0,1)*cl((1.15f-ey)*3.3f,0,1);env+=li[25]*w1;}
   float fr=.04f+.96f*powf(cl(1-cr,0,1),5);float S=fr*env*gl*(.4f+.6f*sp);
-  size_t p=(size_t)y*W+x;for(int q=0;q<3;q++){float I=li[9+q]*k+li[12+q]*am;if(em>0)I=I*(1-em)+em*1.165f*(.50f+.50f*oc)*(.55f+.45f*ao);alb[p*3+q]+=A[q]*(1-.55f*foil);irr[p*3+q]+=I;float ir=q==0?1.f:q==1?.90f:.97f;spe[p*3+q]+=S*(1-em)+foil*A[q]*env*.55f*ir*(.4f+.6f*sp);}
+  size_t p=(size_t)y*W+x;for(int q=0;q<3;q++){float I=li[9+q]*k+li[12+q]*am;if(em>0)I=I*(1-em)+em*1.165f*(.50f+.50f*oc)*(.55f+.45f*ao);alb[p*3+q]+=A[q]*(1-.55f*foil);irr[p*3+q]+=I;float ir=q==0?1.f:q==1?.90f:.97f;spe[p*3+q]+=HC[q]+S*(1-em)+foil*A[q]*env*.55f*ir*(.4f+.6f*sp);}
   gui[p*2]+=t;if(pass==0)gui[p*2+1]=id;}}
 // lissage guide de l'eclairement
 void lisse(int W,int H,float*a,float*tmp,const float*gui,int it,float sg){for(int i=0;i<it;i++){int st=1<<i;

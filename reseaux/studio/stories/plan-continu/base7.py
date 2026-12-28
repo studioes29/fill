@@ -3,7 +3,7 @@ import ctypes as C,numpy as np,cv2,math,sys,os,time
 from ctypes import c_void_p
 D7='/home/claude/v7/';R4='/home/claude/r4/t/'
 L=C.CDLL(D7+'r7.so');fp=np.ctypeslib.ndpointer(np.float32,flags='C');L.start()
-L.passe.argtypes=[C.c_int]*3+[fp]*4+[C.c_int,C.c_int,C.c_uint32]+[fp]*4;L.lisse.argtypes=[C.c_int,C.c_int,fp,fp,fp,C.c_int,C.c_float]
+L.passe.argtypes=[C.c_int]*3+[fp]*4+[C.c_int,C.c_int,C.c_uint32]+[fp]*4;L.set_holo.argtypes=[C.c_float,C.c_float];L.lisse.argtypes=[C.c_int,C.c_int,fp,fp,fp,C.c_int,C.c_float]
 F=30;ID={};MID={};S0=open('/home/claude/r3/sc2.py').read()
 def st(n,im):
     i=ID.setdefault(n,len(ID));im=np.ascontiguousarray(im[...,2::-1]);L.set_tex(i,im.shape[1],im.shape[0],im.ctypes.data_as(c_void_p));return i
@@ -42,10 +42,16 @@ def dev(x,i=0,grain=1.):
     H,W=x.shape[:2];s=cv2.resize(x,(W//8,H//8),interpolation=cv2.INTER_AREA);h=cv2.GaussianBlur(np.maximum(s-.75,0),(0,0),W/8*.03);x=x+cv2.resize(h,(W,H))*.10
     x=np.maximum(x,0)*.86;x=np.where(x>.62,.62+.38*(1-np.exp(-(x-.62)/.38)),x)
     y=np.where(x<.0031308,12.92*x,1.055*x**(1/2.4)-.055).astype(np.float32);y=y+.035*(y-.5)*(1-np.abs(2*y-1));g=np.random.default_rng(i).standard_normal((H,W),np.float32)*.007*grain;return (np.clip(y+g[...,None],0,1)*255+.5).astype(np.uint8)[...,::-1]
+def balai(t,passes):
+    """reflet qui traverse la table en diagonale : [(debut, duree)]"""
+    p=-99.
+    for a,d in passes:
+        if a<=t<=a+d:p=-24+46*((t-a)/d)
+    L.set_holo(p,.14*math.sin(2*math.pi*t/max(passes[-1][0]+passes[-1][1],1)))
 def image(scene,cam,t,W,H,n=16,ob=.5,it=4,bornes=None):
     N=W*H;alb,irr,spe,tmp=[np.zeros(N*3,np.float32) for _ in range(4)];g=np.zeros(N*2,np.float32)
     for k in range(n):
-        tt=t+((k*7%n+.5)/n-.5)*ob/F
+        tt=t+((k*(7 if n%7 else 5)%n+.5)/n-.5)*ob/F
         if bornes:tt=min(max(tt,bornes[0]),bornes[1])
         q=cam(tt);V=np.stack(scene(tt)).astype(np.float32);L.passe(W,H,len(V),V,camera(q,W,H),lum(q),TAB,k,n,int(t*F)+1,alb,irr,spe,g)
     irr/=n;spe/=n;alb/=n
