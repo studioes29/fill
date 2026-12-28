@@ -67,7 +67,7 @@ Limite : les états au survol, au focus et les pseudo-éléments (`::placeholder
 | `pages/` | écrans : Accueil, Demandes, NouvelleDemande, Fiche, Unites, Calendrier, Production, Pilotage, Equipe, Comptes |
 | `ui/` | éléments communs : Icone, Logo, Toasts, Visite, Fete, Bobine (jauge d'unités), FilEtat, CarteDemande, CommandeUnites, bon de commande, Volet, Visionneuse, Livrable… |
 | `main.js` | point d'entrée : écrans de production pour l'équipe (`App.js` et ses compléments), `client/client.js` pour tous les comptes clients ; charge la feuille de style qui va avec |
-| `client/client.js`, `styles/client.css` | espace client (décembre 2026) : À valider, Demandes (messagerie), Calendrier, Unités, Compte, fiche d'une pièce et corrections entourées |
+| `client/client.js`, `styles/client.css` | espace client (décembre 2026) : À valider, Demandes (messagerie), Calendrier, Unités, Compte, fiche d’une pièce et corrections entourées. `questionsPretes()` : les questions toutes prêtes de « Écrire à Fill », avec leur réponse automatique (table `question_auto`, comptées dans Hors-champ) |
 | `client/demo-lanvizec.js` | démonstration publique `?demo` (commune fictive, dates relatives au jour de la visite) ; visuels de saison dans `../espace/entrer/i/`, à renouveler après janvier |
 | `App.js` | espace de production, coquille : menu, barre mobile, notifications, choix de l'écran |
 

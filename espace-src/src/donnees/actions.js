@@ -973,6 +973,13 @@ var poserUneQuestion = async (e) => {
     if (MODE_REEL) return (await api.question(t.organisationId, t.id, e), api.alerter(t.organisationId, `question`), recharger());
     ((etat.d.questions = [...(etat.d.questions ?? []), { id: nouvelId(), auteurId: t.id, texte: e, date: maintenant() }]), sauver());
   };
+// une question toute prête et sa réponse automatique : gardées dans la conversation, sans alerter Fill ; un échec d'enregistrement ne gêne pas la lecture
+var noterQuestionAuto = (e) => {
+    let t = moi();
+    etat.d.questionsAuto = [...(etat.d.questionsAuto ?? []), { ...e, id: `n` + nouvelId(), auteurId: t.id, organisationId: t.organisationId }];
+    if (MODE_REEL) api.questionAuto(t.organisationId, t.id, e).catch((n) => console.warn(`question`, n));
+    else sauver();
+  };
 var demanderAvis = async (e, t, n) => {
     MODE_REEL && (await api.avis(e, t, n));
   };

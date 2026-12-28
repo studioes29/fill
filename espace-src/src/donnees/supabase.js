@@ -175,7 +175,7 @@ var charger = async () => {
         )
       ).map((e) => donnees(e)),
       f = await clientSupabase.from(`parametre`).select(`*`).maybeSingle(),
-      [p, m, h, g, qs, mf] = await Promise.all([
+      [p, m, h, g, qs, mf, qa] = await Promise.all([
         clientSupabase.from(`brouillon`).select(`*`),
         clientSupabase
           .from(`journal`)
@@ -188,6 +188,7 @@ var charger = async () => {
         clientSupabase.from(`acces_compte`).select(`*`),
         clientSupabase.from(`question`).select(`*`).order(`creee`),
         clientSupabase.rpc(`mes_factures`),
+        clientSupabase.from(`question_auto`).select(`id, le, organisation_id, auteur_id, cle, question, reponse`).not(`organisation_id`, `is`, null).order(`id`, { ascending: !1 }).limit(60),
       ]),
       _ = g.error ? [] : (g.data ?? []),
       v = p.data ?? [],
@@ -411,6 +412,8 @@ var charger = async () => {
       facturesPdf: mf.error ? [] : (mf.data ?? []),
       // conversation « Une question », hors de toute demande ; absente tant que la table n'existe pas
       questions: qs.error ? null : (qs.data ?? []).map((e) => ({ id: e.id, auteurId: e.auteur_id, texte: e.texte, date: e.creee })),
+      // les questions toutes prêtes déjà touchées, avec leur réponse automatique : elles reprennent leur place dans la même conversation
+      questionsAuto: qa.error ? [] : (qa.data ?? []).reverse().map((e) => ({ id: e.id, auteurId: e.auteur_id, organisationId: e.organisation_id, date: e.le, cle: e.cle, q: e.question, r: e.reponse })),
     };
   };
 var texteJournal = (e) =>
@@ -677,6 +680,7 @@ var api = {
     monRelais: () => appelRpc(`mon_relais`, {}),
     finRelais: (e) => appelRpc(`mon_relais_fin`, { p_fin: e }),
     valideur: (e, t) => appelRpc(`regler_valideur`, { p_nom: e || null, p_email: t || null }),
+    questionAuto: async (e, t, n) => donnees(await clientSupabase.from(`question_auto`).insert({ organisation_id: e, auteur_id: t, offre: n.offre, etape: n.etape, cle: n.cle, question: n.q, reponse: n.r })),
     question: async (e, t, n) => donnees(await clientSupabase.from(`question`).insert({ organisation_id: e, auteur_id: t, texte: n })),
     avis: async (e, t, n) => {
       let r = await clientSupabase.functions.invoke(`relecture`, { body: { action: `creer`, demande: e, usage: `avis`, nom: t, fonction: ``, email: n } });
