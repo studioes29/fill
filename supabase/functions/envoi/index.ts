@@ -38,15 +38,12 @@ const PAR_JOUR = Math.max(1, Math.min(200, Number(Deno.env.get("PLAFOND_JOUR") ?
 const sb = createClient(URL_SB, CLE, { auth: { persistSession: false } });
 const smtp = PAR_SMTP ? nodemailer.createTransport({ host: SMTP_HOTE, port: 465, secure: true, auth: { user: SMTP_USER, pass: SMTP_PASS } }) : null;
 
-const enc = new TextEncoder();
-const signer = async (txt: string) => {
-  const k = await crypto.subtle.importKey("raw", enc.encode(CLE), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const s = new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(txt)));
-  return btoa(String.fromCharCode(...s)).replace(/[+/=]/g, (c) => ({ "+": "-", "/": "_", "=": "" } as Record<string, string>)[c]).slice(0, 32);
-};
-// lien de désinscription : la fonction « desinscription » demande une confirmation sur GET (les robots de sécurité des
-// messageries cliquent sur tous les liens) et n'inscrit dans mail_stop que sur POST (bouton ou désabonnement en un clic)
-const lienStop = async (email: string) => `${URL_SB}/functions/v1/desinscription?e=${encodeURIComponent(email)}&s=${await signer("stop:" + email)}`;
+// désinscription (28 déc 2026) : plus aucun lien vers supabase.co dans les mails de prospection. Test du jour vers une boîte
+// Hotmail : le même message passait des indésirables à la boîte de réception une fois ce lien retiré. Le destinataire
+// répond « stop », ou sa messagerie envoie ce mail toute seule (List-Unsubscribe) : la passe du matin lit les deux et
+// appelle sequence_desinscrire. La fonction « desinscription » reste en service pour les mails déjà partis.
+const ADRESSE_STOP = "contact@studioes.fr";
+const lienStop = (email: string) => `mailto:${ADRESSE_STOP}?subject=stop&body=${encodeURIComponent(`Ne plus recevoir de message : ${email}`)}`;
 const echap = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as Record<string, string>)[c]);
 // mesure des clics, sans cookie ni pixel (21 déc 2026). Jusqu'ici la marque était écrite DANS le texte du mail : le
 // destinataire lisait « …?utm_source=prospection&utm_campaign=fill-1 ». Désormais le texte montre l'adresse nue, et seul
@@ -69,7 +66,7 @@ const lierUrls = (t: string, source: string, campagne: string) => t.replace(/htt
 });
 
 const SIGNATURE: Record<string, string> = {
-  studio: "Ewen Soupault\nPhotographie de reportage, sites et applications\n06 51 22 21 07 · studioes.fr · Prendre rendez-vous : https://cal.com/studioes/30min",
+  studio: "Ewen Soupault\nPhotographie, saisons culturelles, sites et outils\n06 51 22 21 07 · studioes.fr · Prendre rendez-vous : https://cal.com/studioes/30min",
   fill: "Ewen Soupault\nFill, service de communication externalisé\n06 51 22 21 07 · fill.studioes.fr · Prendre rendez-vous : https://cal.com/studioes/30min",
 };
 // carte de signature : images seulement (_partage/signature.ts), jointes au message (cid) quand l'envoi passe par OVH
@@ -111,7 +108,7 @@ const nomAffiche = (n: unknown) => {
 };
 
 async function envoyer(d: any) {
-  const stop = await lienStop(d.email);
+  const stop = lienStop(d.email);
   // liens de nos sites marqués pour GoatCounter : prospection ou suivi client, campagne = la marque et le rang du message
   const source = d.type === "prospection" ? "courrier" : "suivi";
   const campagne = `${d.campagne || (d.marque === "fill" ? "fill" : "studio")}-${d.rang ?? 1}`;
@@ -119,7 +116,7 @@ async function envoyer(d: any) {
   const sig = SIGNATURE[d.marque] ?? SIGNATURE.studio;
   // piste « diffusion » (mails d'information, candidatures) : ni pied ni en-tête de désinscription
   const desinscription = d.type === "prospection" && !d.sans_pied;
-  const pied = desinscription ? `\n\nVous ne souhaitez plus recevoir de message de Studio ES ni de Fill ? Répondez simplement « stop », ou : ${stop}` : "";
+  const pied = desinscription ? `\n\nVous ne souhaitez plus recevoir de message de Studio ES ni de Fill ? Répondez simplement « stop ».` : "";
   const texte = d.html ? `${d.corps.trim()}${pied}` : `${d.corps.trim()}\n\n${sig}${pied}`;
   const images = !d.html && smtp ? await imagesSignature(d.marque) : null;
   // message en HTML complet (vague de lancement) : envoyé tel quel, le lien de désinscription remplace {{ unsubscribe }}
@@ -127,12 +124,12 @@ async function envoyer(d: any) {
   const html = htmlComplet ?? `<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body style="margin:0;padding:0">
 <div style="font:15px/1.55 Arial,Helvetica,sans-serif;color:#141414;max-width:640px;padding:20px 18px 28px">${lierUrls(echap(d.corps.trim()), source, campagne).replace(/\n/g, "<br>")}
 ${signatureHtml(d.marque, Boolean(images))}
-${desinscription ? `<p style="margin:28px 0 0;font-size:12px;color:#8A8680">Vous ne souhaitez plus recevoir de message de Studio ES ni de Fill ? Répondez simplement « stop », ou <a href="${stop}" style="color:#8A8680">cliquez ici</a>.</p>` : ""}
+${desinscription ? `<p style="margin:28px 0 0;font-size:12px;color:#8A8680">Vous ne souhaitez plus recevoir de message de Studio ES ni de Fill ? Répondez simplement « stop ».</p>` : ""}
 </div></body></html>`;
   const de = d.type === "prospection" ? EXPEDITEUR_PROSPECTION : EXPEDITEUR;
   const nomRetour = d.marque === "fill" ? "Ewen Soupault, Fill" : "Ewen Soupault, Studio ES";
   const enTetes: Record<string, string> = {
-    ...(desinscription ? { "List-Unsubscribe": `<${stop}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : {}),
+    ...(desinscription ? { "List-Unsubscribe": `<${stop}>` } : {}),
     // une relance arrive dans la même conversation que le premier message
     ...(d.precedent ? { "In-Reply-To": d.precedent, "References": d.precedent } : {}),
   };
