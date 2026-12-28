@@ -38,12 +38,19 @@ const PAR_JOUR = Math.max(1, Math.min(200, Number(Deno.env.get("PLAFOND_JOUR") ?
 const sb = createClient(URL_SB, CLE, { auth: { persistSession: false } });
 const smtp = PAR_SMTP ? nodemailer.createTransport({ host: SMTP_HOTE, port: 465, secure: true, auth: { user: SMTP_USER, pass: SMTP_PASS } }) : null;
 
-// désinscription (28 déc 2026) : plus aucun lien vers supabase.co dans les mails de prospection. Test du jour vers une boîte
-// Hotmail : le même message passait des indésirables à la boîte de réception une fois ce lien retiré. Le destinataire
-// répond « stop », ou sa messagerie envoie ce mail toute seule (List-Unsubscribe) : la passe du matin lit les deux et
-// appelle sequence_desinscrire. La fonction « desinscription » reste en service pour les mails déjà partis.
+// désinscription (28 déc 2026) : plus de lien supabase.co, plus de pied gris ni d'en-tête List-Unsubscribe. Tests du jour vers
+// une boîte Hotmail (avant usure par les essais) : seule cette forme (une phrase dans le message, avant la formule de fin) arrivait en réception.
+// Le destinataire répond « stop » : la passe du matin le lit et appelle sequence_desinscrire. La fonction
+// « desinscription » reste en service pour les mails déjà partis.
 const ADRESSE_STOP = "contact@studioes.fr";
+const PHRASE_STOP = "Si vous ne souhaitez plus recevoir de message, répondez « stop ».";
 const lienStop = (email: string) => `mailto:${ADRESSE_STOP}?subject=stop&body=${encodeURIComponent(`Ne plus recevoir de message : ${email}`)}`;
+const avecStop = (corps: string) => {
+  const t = corps.trim();
+  if (/«\s*stop\s*»/i.test(t)) return t;
+  const fin = /\n[ \t]*(bien )?cordialement[^\n]*$/i.exec(t);
+  return fin ? `${t.slice(0, fin.index).trimEnd()}\n\n${PHRASE_STOP}\n\n${t.slice(fin.index).trim()}` : `${t}\n\n${PHRASE_STOP}`;
+};
 const echap = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as Record<string, string>)[c]);
 // mesure des clics, sans cookie ni pixel (21 déc 2026). Jusqu'ici la marque était écrite DANS le texte du mail : le
 // destinataire lisait « …?utm_source=prospection&utm_campaign=fill-1 ». Désormais le texte montre l'adresse nue, et seul
@@ -114,22 +121,20 @@ async function envoyer(d: any) {
   const campagne = `${d.campagne || (d.marque === "fill" ? "fill" : "studio")}-${d.rang ?? 1}`;
   d = { ...d, corps: String(d.corps ?? ""), ...(d.html ? { html: marquerLiens(String(d.html), source, campagne) } : {}) };
   const sig = SIGNATURE[d.marque] ?? SIGNATURE.studio;
-  // piste « diffusion » (mails d'information, candidatures) : ni pied ni en-tête de désinscription
+  // piste « diffusion » (mails d'information, candidatures) : pas de phrase de désinscription
   const desinscription = d.type === "prospection" && !d.sans_pied;
-  const pied = desinscription ? `\n\nVous ne souhaitez plus recevoir de message de Studio ES ni de Fill ? Répondez simplement « stop ».` : "";
-  const texte = d.html ? `${d.corps.trim()}${pied}` : `${d.corps.trim()}\n\n${sig}${pied}`;
+  if (desinscription) d.corps = avecStop(d.corps);
+  const texte = d.html ? d.corps.trim() : `${d.corps.trim()}\n\n${sig}`;
   const images = !d.html && smtp ? await imagesSignature(d.marque) : null;
   // message en HTML complet (vague de lancement) : envoyé tel quel, le lien de désinscription remplace {{ unsubscribe }}
   const htmlComplet = d.html ? String(d.html).replace(/<a href="\{\{ mirror \}\}"[^>]*>[\s\S]*?<\/a>/g, "").replace(/\{\{\s*unsubscribe\s*\}\}/g, stop) : null;
   const html = htmlComplet ?? `<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body style="margin:0;padding:0">
 <div style="font:15px/1.55 Arial,Helvetica,sans-serif;color:#141414;max-width:640px;padding:20px 18px 28px">${lierUrls(echap(d.corps.trim()), source, campagne).replace(/\n/g, "<br>")}
 ${signatureHtml(d.marque, Boolean(images))}
-${desinscription ? `<p style="margin:28px 0 0;font-size:12px;color:#8A8680">Vous ne souhaitez plus recevoir de message de Studio ES ni de Fill ? Répondez simplement « stop ».</p>` : ""}
 </div></body></html>`;
   const de = d.type === "prospection" ? EXPEDITEUR_PROSPECTION : EXPEDITEUR;
   const nomRetour = d.marque === "fill" ? "Ewen Soupault, Fill" : "Ewen Soupault, Studio ES";
   const enTetes: Record<string, string> = {
-    ...(desinscription ? { "List-Unsubscribe": `<${stop}>` } : {}),
     // une relance arrive dans la même conversation que le premier message
     ...(d.precedent ? { "In-Reply-To": d.precedent, "References": d.precedent } : {}),
   };
