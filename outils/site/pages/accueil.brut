@@ -2,7 +2,7 @@
 <div class="ou-d"><p>Un service de communication externalisé, tenu chaque mois à prix fixe.</p>{CH()}<div class="ou-a"><a class="bt pl" href="{F}diagnostic/">Estimer mon besoin {fl}</a><a class="fl" href="#mois">Voir des exemples {bas}</a></div></div></div>
 <div class="be" id="be" role="group" aria-label="Quelques supports d’un mois"><div class="be-l"></div><canvas aria-hidden="true"></canvas></div></section>
 
-<section class="qu"><div class="w qu-h"><h2>Vous vous reconnaissez&nbsp;?</h2><div class="fx"><button type="button" data-d="-1" aria-label="Citations précédentes">{flg}</button><button type="button" data-d="1" aria-label="Citations suivantes">{fl}</button></div></div>{cit('c')}{cit('e')}</section>
+<section class="qu"><div class="w qu-h"><h2>Vous vous reconnaissez&nbsp;?<span class="re">des situations courantes</span></h2><div class="fx"><button type="button" data-d="-1" aria-label="Situations précédentes">{flg}</button><button type="button" data-d="1" aria-label="Situations suivantes">{fl}</button></div></div>{cit('c')}{cit('e')}</section>
 
 <section class="mt" id="demande" aria-labelledby="t-mt"><h2 class="sr" id="t-mt">De la demande à la publication</h2>
 <div class="mt-s"><ol class="cps">{CAP}</ol><div class="mt-z"><div class="dcs">{dec('c',['lz-story','lz-bandeau','lz-carre'])}{dec('e',['ro-dstory','ro-dbandeau','ro-dcarre'])}</div><div class="afs">{AFC}{AFE}</div></div>

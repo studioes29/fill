@@ -10,3 +10,6 @@ exclude:
   - node_modules
   - package.json
   - package-lock.json
+# « outils » (dossier interne) masquait aussi la page publique « outils-en-ligne » : on la rétablit.
+include:
+  - outils-en-ligne
