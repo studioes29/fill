@@ -56,7 +56,7 @@ def film(scene,cam,duree,moments=(),avant=None):
     def scene(t):TT[0]=t;return _s(t)
     def r(t,Wd,n=0):
         if avant:avant(t)
-        if n==0:n=int(min(26,max(14 if any(m-.02<=t<m+.55 for m in moments) else 8,6+vitesse(cam,t)/3.4)))
+        if n==0:n=int(min(22,max(13 if any(m-.02<=t<m+.50 for m in moments) else 7,5.5+vitesse(cam,t)/3.8)))
         balai(t,[(0,.01)]);return dev(rendre_image(scene,cam,t,Wd,Wd*16//9,n,.5,it=4 if n>=12 else 3),int(t*F))
     if A[1]=='pl':
         a,b,n,c=float(A[2]),float(A[3]),int(A[4]),int(A[5]);o=[]
