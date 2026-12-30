@@ -1,0 +1,73 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:B;font-weight:200 800;src:url(i/br.woff2)}@font-face{font-family:I;font-weight:100 900;src:url(i/it.woff2)}@font-face{font-family:U;font-style:italic;font-weight:100 900;src:url(i/ur-i.woff2)}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#161616 url(i/pf.jpg);position:relative;color:#141414;-webkit-font-smoothing:antialiased}
+#w{position:absolute;left:24px;top:110px;width:1032px;height:1459px;border-radius:46px;overflow:hidden;background:#141414;transform:translateZ(0)}
+.s{position:absolute;inset:0;overflow:hidden}.cr{background:#F1EBDF url(i/pc.jpg)}
+.p{position:absolute;left:0;top:0;width:1000px;height:1414px;transform-origin:0 0;transform:scale(1.032)}
+.p>*,.af{position:absolute}.af{inset:0;width:1032px;height:1459px;object-fit:cover}
+.t{position:absolute;left:58px;font:800 128px/.93 B;letter-spacing:-.055em;white-space:nowrap}.t i{display:block;overflow:hidden;font-style:normal;padding:.04em .1em .15em 0;margin-bottom:-.12em}.t i>b{display:block;font-weight:inherit}
+.u{font:italic 300 60px/1.12 U;letter-spacing:-.03em}
+.z{overflow:hidden}.z>div{position:absolute;inset:0;background:url(i/af6.jpg) 0 0/1000px 1414px}
+/* l'encoche de la charte */
+#o{--r:34px;position:absolute;right:0;bottom:0;height:138px;background:#161616 url(i/pf.jpg);border-top-left-radius:var(--r);color:#F7F4EC;overflow:visible;z-index:50}
+#o::before,#o::after{content:"";position:absolute;width:35px;height:35px;background:radial-gradient(circle at 0 0,transparent 33.4px,#161616 34.4px)}#o::before{right:calc(100% - 1px);bottom:0}#o::after{right:0;bottom:calc(100% - 1px)}
+#o div{position:absolute;left:36px;top:27px;white-space:nowrap}#o small{display:block;font:450 25px/1.2 I;opacity:.75;margin-bottom:5px}#o b{display:block;font:800 45px/1 B;letter-spacing:-.045em}
+#mes{position:absolute;visibility:hidden;white-space:nowrap}
+.mg{position:absolute;width:62px;right:58px;top:56px}
+</style><body><div id=w>
+<div class=s id=wall style="background:#c97b69"><img id=mur src="i/affiches.jpg" style="position:absolute;left:0;top:0;transform-origin:0 0;width:2000px"></div>
+<div class=s id=sbro><img src="i/carte.jpg" id=bro style="position:absolute;left:0;top:0;width:1032px"></div>
+<div class=s id=scom><img src="i/compo.jpg" id=com style="position:absolute;left:0;top:0;height:1459px"></div>
+<div class=s id=serie></div>
+<div class=s id=un><div class="s cr"></div><div class=s id=vert style="background:rgb(6,47,43)"></div>
+<div class=t id=t1 style="top:735px"><i><b>Cette chaise</b></i><i><b>va devenir</b></i><i><b>une saison</b></i><i><b>de théâtre.</b></i></div>
+<div class=p id=p><div id=omb style="left:330px;top:622px;width:340px;height:54px;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(15px)"></div>
+<img id=ch src="i/chaise.png" style="left:282.06px;top:30.36px;width:436.2px"><img id=te src="i/tel.png" style="left:282.06px;top:30.36px;width:436.2px;transform-origin:62% 48%"></div></div>
+<div class=s id=fin><div class="s cr"></div><div class=t id=t2 style="top:748px"><i><b>Une idée,</b></i><i><b>toute une saison.</b></i></div>
+<div class="t u" id=t3 style="top:1026px;font:italic 300 62px/1.14 U;letter-spacing:-.03em"><i style="margin-bottom:-.05em"><b>Affiches, brochures et publications,</b></i><i><b>dessinées par Studio ES.</b></i></div>
+<div class=p><div style="left:330px;top:622px;width:340px;height:54px;border-radius:50%;background:rgba(0,0,0,.42);filter:blur(15px)"></div><img src="i/chaise.png" style="left:282.06px;top:30.36px;width:436.2px"></div>
+<svg class=mg viewBox="102 58 96 184"><rect x="103.67" y="60" width="92.65" height="179.98" fill="none" stroke="#141414" stroke-width="2.4"/><polygon fill="#141414" points="179.42 76.92 179.42 158.43 136.95 158.43 136.95 174.56 179.42 174.56 179.42 223.32 120.58 223.32 120.58 207.07 163.05 207.07 163.05 190.93 120.58 190.93 120.58 142.05 163.05 142.05 163.05 125.92 120.7 125.92 120.58 109.55 163.05 109.55 163.05 93.3 120.58 93.3 120.58 76.92 179.42 76.92"/></svg></div>
+<div id=o><div id=oa><small></small><b></b></div></div></div>
+<script>
+const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ph=(t,a,d)=>cl((t-a)/d);
+const out=x=>1-Math.pow(1-x,4),io=x=>x<.5?8*x**4:1-Math.pow(-2*x+2,4)/2,outE=x=>x>=1?1:1-Math.pow(2,-10*x);
+// découpes de l'affiche, posées l'une après l'autre
+const Z=[['M',[50,655,900,158],3.02,'polygon(0 0,40% 0,40% 0,47% 0,47% 30px,100% 30px,100% 100%,0 100%)'],['P',[50,832,900,148],3.14],['20',[530,1050,278,168],3.36],['d',[50,1062,430,145],3.42],['c',[798,980,150,236],3.5],['b',[50,1250,900,100],3.62]];
+Z.forEach(z=>{const[x,y,w,h]=z[1],e=document.createElement('div');e.className='z';e.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;e.innerHTML=`<div style="background-position:${-x}px ${-y}px;${z[3]?'clip-path:'+z[3]:''}"></div>`;$('p').insertBefore(e,$('omb'));z.e=e.firstChild});
+const S=['af6.jpg','af1.jpg','af3.jpg','af5.jpg','af27.png','af2.jpg','af30.png','af7.jpg','af9.jpg','af29.png','af31.png','af4.jpg'],T=[0,4.35,4.85,5.31,5.73,6.11,6.45,6.75,7.02,7.27,7.51,7.75];
+S.forEach((f,i)=>{if(!i)return;const m=new Image();m.src='i/'+f;m.className='af';m.id='a'+i;if(/png/.test(f)){m.style.top='-74px';m.style.inset='-74px 0 auto'};$('serie').append(m)});
+const T1=2.05,TW=8.55,TB=10.75,TC=12.25,TF=13.85,FIN=17.2;
+// l'encoche : un texte par moment
+const N=[[-1,'Un petit théâtre','180 places'],[2.75,'Affiche','1 sur 12'],...T.slice(1).map((t,i)=>[t,'Affiche',(i+2)+' sur 12']),[TW+.35,'Dans la rue','Les affiches'],[TB+.15,'Dans les mains','La brochure'],[TC+.15,'À l’intérieur','Une page par date'],[TF+.3,'Studio ES','studioes.fr']];
+const M=document.createElement('div');M.id='mes';document.body.append(M);let LG;
+function mesure(){LG=N.map(n=>{M.innerHTML=`<small style="font:450 25px/1.2 I;display:block">${n[1]}</small><b style="font:800 45px/1 B;letter-spacing:-.045em">${n[2]}</b>`;return M.offsetWidth+36+48})}
+const vis=(e,v)=>e.style.visibility=v?'visible':'hidden';
+window.rendu=t=>{
+ // 1 la chaise, puis l'affiche
+ vis($('un'),t<T[1]);[...$('un').querySelectorAll('.z')].forEach(z=>vis(z,t<T[1]&&t>2.9));
+ [...$('t1').querySelectorAll('b')].forEach((b,i)=>b.style.transform=`translateY(${-125*io(ph(t,T1+i*.05,.42))}%)`);vis($('t1'),t<T1+.7);
+ const v=io(ph(t,T1+.12,.62));$('vert').style.clipPath=`inset(${(1-v)*100}% 0 0 0)`;$('omb').style.opacity=.75+.25*v;
+ // le téléphone tombe et se pose
+ const c0=2.62,cd=.3,c=ph(t,c0,cd),y=-900*(1-c*c),r=t>c0+cd?t-c0-cd:0,eb=r?Math.exp(-r*13)*Math.cos(r*34):0;
+ vis($('te'),t<T[1]&&t>=c0);$('te').style.transform=`translateY(${y-Math.abs(Math.sin(r*15))*26*Math.exp(-r*9)*(r?1:0)}px) rotate(${(1-c)*-16+eb*1.6}deg) scale(${1+eb*.045},${1-eb*.06})`;
+ $('ch').style.transform=`translateY(${r?eb*7:0}px)`;
+ Z.forEach(z=>{z.e.style.transform=`translateY(${(1-out(ph(t,z[2],.55)))*106}%)`});
+ // 2 les douze affiches
+ $('serie').style.background=['','','','','rgb(6,47,43)','','rgb(6,47,43)','','','#A9D9F0','#A9D9F0',''][T.filter(x=>t>=x).length-1]||'none';let k=0;T.forEach((x,i)=>{if(i&&t>=x)k=i});vis($('serie'),t>=T[1]&&t<TW);
+ for(let i=1;i<12;i++){const e=$('a'+i);vis(e,t>=T[1]&&t<TW&&i==k);const q=outE(ph(t,T[i],.42));e.style.transform=`scale(${1+.075*(1-q)})`;e.style.transformOrigin=(i%2?'50% 20%':'50% 75%')}
+ // 3 le mur : l'affiche est dans la rue
+ vis($('wall'),t>=TW&&t<TC);{const px=145.5,py=250.5,pw=531,u=io(ph(t,TW,1.25)),d=ph(t,TW,TB-TW+.6),s0=1032/pw,s1=1.168,s=Math.exp(Math.log(s0)*(1-u)+Math.log(s1)*u),x0=-px*s0,y0=-py*s0,x1=-40-d*26,y1=0;
+  const f=(s-s1)/(s0-s1);$('mur').style.transform=`translate(${x0*f+x1*(1-f)}px,${y0*f+y1*(1-f)}px) scale(${s})`}
+ 
+ // 4 la brochure, la double page, la feuille finale : chaque feuille monte sur la précédente
+ const monte=(e,a)=>{const m=1-outE(ph(t,a,.75));e.style.transform=`translateY(${m*103}%)`;e.style.borderRadius=m>.002?'46px':'0'};
+ vis($('sbro'),t>=TB&&t<TF+.8);monte($('sbro'),TB);$('sbro').style.zIndex=10;$('bro').style.transform=`translateY(${-60-ph(t,TB,2.2)*46}px) scale(1.02)`;
+ vis($('scom'),t>=TC&&t<TF+.8);monte($('scom'),TC);$('scom').style.zIndex=11;$('com').style.transform=`translateX(${-150-850*io(ph(t,TC+.25,1.35))}px)`;
+ vis($('fin'),t>=TF);monte($('fin'),TF);$('fin').style.zIndex=12;
+ [...$('t2').querySelectorAll('b'),...$('t3').querySelectorAll('b')].forEach((b,i)=>b.style.transform=`translateY(${120*(1-out(ph(t,TF+.34+i*.09,.7)))}%)`);
+ // encoche
+ let j=0;N.forEach((n,i)=>{if(t>=n[0])j=i});const q=outE(ph(t,N[j][0],.4)),l0=LG[Math.max(0,j-1)];$('o').style.width=(l0+(LG[j]-l0)*q)+'px';$('oa').children[0].textContent=N[j][1];$('oa').children[1].textContent=N[j][2];
+ const neuf=j&&N[j][1]!=N[j-1][1];$('oa').style.transform=neuf?`translateY(${(1-q)*26}px)`:'none';$('oa').style.opacity=neuf?q:1;
+};
+window.pret=async()=>{await Promise.all([document.fonts.load('800 45px B'),document.fonts.load('450 25px I'),document.fonts.load('italic 300 60px U')]);await Promise.all([...document.images].map(i=>i.decode().catch(()=>0)));mesure();return FIN};
+</script>
