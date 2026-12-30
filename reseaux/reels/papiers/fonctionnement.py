@@ -74,7 +74,7 @@ tx(P,'bul2',T(52,36,'On ferme à',76,CREM,'It',600,-.035)+T(52,132,'finalement.'
 tx(P,'b18',T(16,2,'18'+NB+'h',76,N,'It',640,-.035),176,96,fond=LA)
 for n,t,w,c,k in (('g1','En publication',520,CR,N),('g2','En story',360,NO,CREM),('g3','Sur le site',400,NO,CREM),('g4','En affiche',390,CO,N)):tx(P,n,f'<div class="x" style="left:0;width:{w}px;top:22px;text-align:center;font:800 66px/1 Br;letter-spacing:-.04em;color:{k}">{t}</div>',w,112,fond=c)
 tx(P,'ok',f'<div class="x" style="left:0;width:560px;top:34px;text-align:center;font:800 96px/1 Br;letter-spacing:-.05em;color:#1D1A20">D’accord{NB}!</div>',560,170,fond=LA)
-tx(P,'fin',SVG(logo(60,40,.86,CREM),1300,1600)+f'<h1 class="x" style="left:92px;top:790px;font-size:150px;line-height:.95;letter-spacing:-.05em;color:{CREM}">Écrivez</h1><i class="x" style="left:100px;top:934px;font-size:140px;line-height:1;color:{CREM}">Fill s’occupe du reste</i>'+B(100,1180,f'Dès 490{NB}€ par mois',74,'#FF8A6B')+B(100,1276,'Premier mois sans engagement',74,CREM)+B(100,1410,'fill.studioes.fr',74,'#B8A4FF'),1300,1600,fond='#1D1B1E')
+tx(P,'fin',SVG(logo(60,40,.86,CREM),1300,1600)+f'<h1 class="x" style="left:92px;top:790px;font-size:150px;line-height:.95;letter-spacing:-.05em;color:{CREM}">Écrivez</h1><i class="x" style="left:100px;top:934px;font-size:140px;line-height:1;color:{CREM}">Fill s’occupe du reste</i>'+B(100,1230,'fill.studioes.fr',74,'#B8A4FF'),1300,1600,fond='#1D1B1E')
 P.__exit__()
 D_=Damier({(-1,-1):SA,(0,-1):NO,(1,-1):LA,(-1,0):NO,(0,0):LA,(1,0):CO,(-1,1):CO,(0,1):SA,(1,1):NO,(-1,2):SA,(0,2):CO,(1,2):LA,(-1,3):LA,(0,3):NO,(1,3):SA,(-1,4):NO,(0,4):SA,(1,4):CO,(-2,0):SA,(2,0):NO,(-2,1):LA,(2,1):SA,(-2,2):NO,(2,2):CO,(-2,3):CO,(2,3):LA})
 TAB[:]=lin('#232022')
@@ -177,7 +177,7 @@ CAM=[(vue((0,0),9.9,0,.2,-4,6,2),(0,-.1,-.05,2,-4,-1.4),0.),
  (FI+.30,1.2,(0,-CH*1.5-.4,31.4,0,0,0),(0,0,-.012,0,0,0),0.,.3),
  (FI+1.60,1.5,(0,-CH*1.5-1.0,22.5,0,0,0),(0,0,-.02,0,0,0),0.,0.)]
 def cam(t):
-    q=etapes(t,CAM);b=ressort(t,TOK+.25,9,7)*.10+ressort(t,TC2,10,7)*.08+(ressort(t,FI+.97,8,6)*.25 if t>FI else 0)
+    q=etapes(t,CAM);b=ressort(t,TOK+.25,9,7)*.10+ressort(t,TC2,10,7)*.08+(ressort(t,FI+.97,8,6)*.06 if t>FI else 0)
     for z in TP:b+=ressort(t,z,11,7)*.06
     b+=ressort(t,TP[1]+.26,9,6)*.12;q[1]+=b;q[5]+=b*1.4;ZC[0]=.1;LK[:]=[1.,.32,1.,1.];return q
 if __name__=='__main__':print('durée',DUR,[round(v,2) for v in VT],T3,TC,T4,FI);film(scene,cam,DUR,moments=[T1,T1+.15,TV,T2]+VT+TP+[T3,TB,TC,TC2,TOK,T4]+[d[4] for d in DE]+[d[4]+.4 for d in DE]+[FI+.55],avant=avant)

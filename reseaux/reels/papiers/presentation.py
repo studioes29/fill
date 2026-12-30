@@ -1,5 +1,6 @@
 """Réel 1 : « Fill cherche un poste ». On cherche quelqu'un pour la communication, cinq CV tombent, puis celui de Fill."""
 from outils_reel import *
+import outils_reel as _OR;_OR.B8.lum=_OR._lum          # lumière fixe : c'est celle du film validé
 W9,H11=9.0,11.6;PX=(900,1160)
 P=O.Presse().__enter__()
 # ---------- les papiers
@@ -11,12 +12,12 @@ for i,(n,t,d) in enumerate(MET):
 def ligne(y,a,b,c=''):return filet(y,60,780,e=3)+T(60,y+22,a,38)+B(60,y+70,b,74)+(T(62,y+158,c,40) if c else '')
 tx(P,'cvf',f'<div class="x" style="left:62px;top:60px;font:600 34px/1 Mo">CURRICULUM VITAE</div>'+SVG(logo(40,64,.60,'#1A1A1A','#FBF6EC','#FF6F4B'),900,1160)+f'<h1 class="x" style="left:58px;top:560px;font-size:172px;line-height:.9;letter-spacing:-.05em">cherche</h1><i class="x" style="left:64px;top:712px;font-size:150px;line-height:1">un poste</i>'+filet(918,60,780,e=3)+B(60,950,'Tout ce que fait un service',52)+B(60,1012,'communication, à lui seul',52),*PX,fond=LA)
 tx(P,'cvd',f'<div class="x" style="left:62px;top:60px;font:600 34px/1 Mo">SUITE DU CV</div>'
-  +ligne(130,'Disponible',f'sous 24{NB}h','après votre accord')+ligne(390,'Période d’essai','un mois','sans engagement')+ligne(650,'Prétentions',f'dès 490{NB}€','par mois, prix fixe')+filet(908,60,780,e=3),*PX,fond=LA)
+  +ligne(130,'Disponible',f'sous 24{NB}h','après votre accord')+ligne(390,'Période d’essai','un mois','sans engagement')+ligne(650,'Prétentions','un prix fixe','chaque mois, sans surprise')+filet(908,60,780,e=3),*PX,fond=LA)
 def tag(n,t,w,c=NO,k='#FBF6EC'):tx(P,n,f'<div class="x" style="left:0;width:{w}px;top:22px;text-align:center;font:800 66px/1 Br;letter-spacing:-.04em;color:{k}">{t}</div>',w,112,fond=c);return w/100
 TG={n:tag(n,*a) for n,a in dict(t1=('Vos affiches',470,LA,'#1D1A20'),t2=('Vos stories',430),t3=('Vos publications',590),t4=('Votre site',400),t5=('Vos vœux',370),t6=('Vos bulletins',500,CO,'#1D1A20')).items()}
 tx(P,'fen',bloc(0,0,1100,74,'#1D1A20')+''.join(bloc(30+i*42,26,22,22,c,11) for i,c in enumerate((CO,'#FBF6EC',LA)))+img_(SITE+'x-actu.webp',0,74,1100),1100,983,z=1.5,gr=False)
 tx(P,'verglas','<h1 class="x" style="left:44px;top:40px;font-size:196px;line-height:.86;letter-spacing:-.06em;color:#F4F8FF">Ça<br>glisse</h1><i class="x" style="left:54px;top:396px;font-size:92px;line-height:1.05;color:#F4F8FF">on ouvre à 14 h</i>'+SVG(''.join(f'<path d="M{-40+i*30} {620+i*62}C{180+i*10} {560+i*50} {420+i*30} {760+i*30} {900} {600+i*66}" {trait("#8FC7FF" if i%2 else "#F4F8FF",26)}/>' for i in range(5)),760,950),760,950,fond='#1C4ED8')
-tx(P,'fin',SVG(logo(60,40,.86,'#FBF6EC'),1300,1600)+'<h1 class="x" style="left:92px;top:790px;font-size:150px;line-height:.95;letter-spacing:-.05em;color:#FBF6EC">Votre service</h1><i class="x" style="left:100px;top:934px;font-size:148px;line-height:1;color:#FBF6EC">communication</i>'+B(100,1180,f'Dès 490{NB}€ par mois',74,'#FF8A6B')+B(100,1276,'Premier mois sans engagement',74,'#FBF6EC')+B(100,1410,'fill.studioes.fr',74,'#B8A4FF'),1300,1600,fond='#1D1B1E')
+tx(P,'fin',SVG(logo(60,40,.86,'#FBF6EC'),1300,1600)+'<h1 class="x" style="left:92px;top:790px;font-size:150px;line-height:.95;letter-spacing:-.05em;color:#FBF6EC">Votre service</h1><i class="x" style="left:100px;top:934px;font-size:148px;line-height:1;color:#FBF6EC">communication</i>'+B(100,1230,'fill.studioes.fr',74,'#B8A4FF'),1300,1600,fond='#1D1B1E')
 tx(P,'main',M(20,10,'On prend&nbsp;!',230,'#000',0),760,250,fond='#fff',gr=False)
 for a,b in (('kak','x-kakemono'),('sto','ro-dstory'),('pub','ro-recrute'),('vox','x-voeux'),('bul','x-bulletin'),('car','x-carte')):TX['r_'+a]=tximg(a,b)
 P.__exit__()
@@ -103,5 +104,5 @@ CAM=[(vue((0,0),9.6,0,-.3,0,-3,-1.5),(0,.0,-.12,0,1.2,.5),0.),
  (FI,1.35,(0,-CH*1.5-.4,31.4,0,0,0),(0,0,-.012,0,0,0),0.,.3),
  (FI+1.65,1.5,(0,-CH*1.5-1.0,22.5,0,0,0),(0,0,-.02,0,0,0),0.,0.)]
 def cam(t):
-    q=etapes(t,CAM);b=ressort(t,TB,8,7)*.22+(ressort(t,FI+.97,8,6)*.25 if t>FI else 0);q[1]+=b;q[5]+=b*1.5;ZC[0]=.1;LK[:]=[1.,.30,1.,1.];return q
+    q=etapes(t,CAM);b=ressort(t,TB,8,7)*.22+(ressort(t,FI+.97,8,6)*.06 if t>FI else 0);q[1]+=b;q[5]+=b*1.5;ZC[0]=.1;LK[:]=[1.,.30,1.,1.];return q
 if __name__=='__main__':film(scene,cam,DUR,moments=TC+[TF]+[o[5] for o in OB]+[FI+.55],avant=encre)

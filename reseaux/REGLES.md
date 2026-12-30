@@ -104,7 +104,7 @@ Décision d'Ewen : à partir des prochains posts proposés, le format est le ré
 - Moteur et règles : `reseaux/reels/papiers/LISEZMOI.md`. Format validé par Ewen le 30 décembre 2026 : le réel est le format principal des posts Fill.
 - Un réel par sujet, une histoire portée par un papier que tout le monde connaît (CV, notes autocollantes, notice).
 - Comprendre avant tout : une situation vécue, puis une seule transformation montrée du début à la fin. Un réel qui aligne des étiquettes a été rejeté (« j'ai rien compris »).
-- Musique connue et dans la tendance, choisie à la programmation, jamais une musique libre de droits sans énergie.
+- Musique connue et dans la tendance, jamais une musique libre de droits sans énergie. C'est Ewen qui la pose (voir la section du soir).
 
 ## 30 décembre 2026, au soir : deux réels par semaine, et rien d'autre (l'emporte sur ce qui précède en cas de contradiction)
 
@@ -118,3 +118,6 @@ Décision d'Ewen : à partir des prochains posts proposés, le format est le ré
   5. **Trois lecteurs** : la même information, écrite pour un parent, un commerçant et un nouvel arrivant.
   6. **Pendant l'absence** : un bureau vide, une communication qui continue.
 - Ewen valide tous les contenus, Fill et Studio ES, en une fois, **le mardi matin**. Un réel doit donc être prêt au plus tard le lundi soir, au moins une semaine avant sa parution.
+- **Aucun réel ne se programme sans musique** (Ewen, 30 décembre). Le circuit : il valide la vidéo sans son dans Hors-champ ; le réel passe à « Validé » et attend ; il télécharge la vidéo, pose la musique et la renvoie ; Claude remplace alors le fichier et programme. La règle vaut pour Fill et pour Studio ES.
+- **Pas d'effets de tremblement de caméra** : un impact se voit sur le papier et son ombre, pas sur le cadre. Dans `cam()`, aucun `ressort`, sauf un effet presque invisible quand la dernière carte tombe.
+- « Laquelle est la bonne ? » a été refusé : « on ne comprend pas trop, ça n'a pas vraiment de plus-value impressionnante ». Ranger des fichiers n'impressionne personne : montrer ce que le client gagne (du temps, une absence couverte, une affiche faite), en grand.

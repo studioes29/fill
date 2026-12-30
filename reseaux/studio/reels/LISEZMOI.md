@@ -64,4 +64,4 @@ Prochain essai : une vraie refonte d'affiche de village, avant puis après, qui 
 - Une page `scene.html` avec une fonction `rendu(t)`, photographiée image par image. `python3 r.py pl` donne la planche, `python3 r.py pl 0 2.5 …` les moments choisis, `python3 r.py film` les images dans `k/` (une minute environ), puis `enc.sh k sortie.mp4`. Adapter les chemins de `r.py`.
 - Nouveau réel : une nouvelle mise en scène, pas une copie avec d'autres images.
 - Regarder la planche du film fini en entier, deux images par seconde : fautes, textes qui se chevauchent au changement de plan, restes d'image, sauts.
-- En base : `rappel = true`. Dire dans la légende quand la salle, le commerce ou le comité est imaginaire.
+- En base : `rappel = false`. Ewen valide la vidéo sans son, y pose la musique et la renvoie ; c'est ce fichier qui est programmé, jamais le film muet. Dire dans la légende quand la salle, le commerce ou le comité est imaginaire.
