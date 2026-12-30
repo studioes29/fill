@@ -12,7 +12,7 @@ Avant de dessiner, écrire quatre lignes. S'il en manque une, le sujet n'est pas
 4. **Ce qu'on en retient** : une phrase, à la fin, qui dit à quoi cela sert pour cette personne. Puis ce que fait le studio, et studioes.fr.
 
 ## Aucun modèle validé (30 décembre 2026, 16 h)
-« Une chaise » est refusée dans ses trois versions, « rien à garder » : la première sans rythme ni but, la deuxième trop rapide et incompréhensible, la troisième trop lente, « je ne comprends pas le message derrière, ni son utilité ». La tâche hebdomadaire est arrêtée tant qu'un réel n'a pas été accepté.
+« Une chaise » est refusée dans ses trois versions, « rien à garder » : la première sans rythme ni but, la deuxième trop rapide et incompréhensible, la troisième trop lente, « je ne comprends pas le message derrière, ni son utilité ». La tâche hebdomadaire s'arrête d'elle-même tant que ce modèle n'est pas remplacé par un réel accepté.
 Ce qu'on en retient :
 - Une identité de saison ne parle qu'à ceux qui en font une : le sujet doit être un problème que la personne a eue elle-même (son affiche, son téléphone qui sonne, son site introuvable).
 - L'utilité se dit en une phrase, à quelqu'un, et elle appelle un geste : ce qu'il peut faire après avoir vu le réel.
