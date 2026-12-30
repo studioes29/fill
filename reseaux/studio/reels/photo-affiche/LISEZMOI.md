@@ -1,4 +1,4 @@
-# « Votre prochaine affiche est déjà dans vos photos » (20 s, version 2)
+# « Votre prochaine affiche est déjà dans vos photos » (24 s, version 3)
 
 Tiré du duo Saison + Photo, sans la table de cartes ni le bandeau. À valider par Ewen (30 décembre 2026).
 
@@ -11,8 +11,10 @@ Aucun visage : le bas de la photo passe dans l'ombre, le public y est flou. Le C
 
 ## Retours d'Ewen (30 décembre, 23 h 27)
 - « Chaque soirée a sa main et son dessin » remplacé : la phrase continue la précédente (« La photo devient l'affiche de la saison, / et le fil rouge de chaque soirée. »).
-- Pas d'écran de signature à la fin (logo, liste de prestations, adresse du site) : la fin fait partie de l'histoire. Ici : « Cette photo en cache d'autres. Les vôtres aussi. », et la dernière image rejoint la première.
+- Pas d'écran de signature à la fin (logo, liste de prestations, adresse du site) : la fin fait partie de l'histoire. 
 - Montage plus rythmé : tout tombe sur la demi-seconde (120 battements par minute), une action par temps, coupes franches et passages rapides, le texte reste fixe pendant que les affiches défilent.
+
+- 23 h 39, sur la version 2 (20 s) : pas le temps de tout lire, et « Cette photo en cache d'autres. Les vôtres aussi. » incompris. Version 3 : une phrase en moins, chaque texte reste environ 3 s ou plus, et la conclusion dit simplement ce que fait le studio (« Studio ES photographie vos événements, / et en fait les affiches de votre saison. »).
 
 ## Refaire
 1. Cloner `studioes29/site` dans `/home/claude/site` (photos dans `p/`), modèle RealESRGAN_x4plus.pth dans `/tmp/sr`, `pip install torch brotli`, `mkdir -p t /tmp/w`.

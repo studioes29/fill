@@ -54,10 +54,10 @@ Le loto du village passe au 3 février, et la suite de l'ordre ci-dessous se dé
 | 3 mars | La camionnette | Une menuiserie inventée |
 
 ## La charte
-- **Plein écran**, 1080 x 1920, fond uni ou photo d'un bord à l'autre. La charte passe par les lettres, les couleurs (crème, noir) et la voix. **Pas d'écran de signature à la fin** (logo, prestations, adresse : refusé le 30 décembre) : la dernière image conclut l'histoire et peut rejoindre la première.
+- **Plein écran**, 1080 x 1920, fond uni ou photo d'un bord à l'autre. La charte passe par les lettres, les couleurs (crème, noir) et la voix. **Pas d'écran de signature à la fin** (logo, prestations, adresse : refusé le 30 décembre) : la dernière phrase dit en clair ce que fait le studio pour la personne, sans énigme ni sous-entendu, pendant qu'on le voit à l'image.
 - Titre en Bricolage Grotesque 800, suite en Urbanist italique, autour de 95 px, à 230 px du haut. Monogramme avec son contour fin. Pas de dégradé.
 - L'essentiel entre 220 et 1550 px de haut : dessous, les boutons d'Instagram.
-- **Une vingtaine de secondes**, montées sur un tempo régulier (demi-seconde), 30 images par seconde. La première image est la couverture : elle se comprend seule.
+- **20 à 25 secondes**, montées sur un tempo régulier (demi-seconde). Le rythme vient des images, jamais des textes : cinq phrases au plus, chacune affichée une demi-seconde par mot et au moins 2,5 s (sauf un mot ou deux), 30 images par seconde. La première image est la couverture : elle se comprend seule.
 - Studio ES ne parle pas comme Fill : pas de question sur l'organisation du client (« Qui les fait, chez vous ? »).
 
 ## Refusé par Ewen
