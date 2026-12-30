@@ -112,7 +112,7 @@ Décision d'Ewen : à partir des prochains posts proposés, le format est le ré
 - **Aucun prix affiché dans la vidéo ni dans la légende**, dernière carte comprise : le logo, la promesse, fill.studioes.fr. On vend par la démonstration.
 - Les formats se relaient, jamais deux fois de suite le même. Des formats propres à Fill, proposés à Ewen le 30 décembre :
   1. **Le mot devient l'affiche** : un message ordinaire se transforme en visuel.
-  2. **Le papier que tout le monde connaît** : un CV, une notice, un mot scotché sur une porte raconte une situation.
+  2. **Le papier que tout le monde connaît** : une notice, un plan, un mot scotché sur une porte raconte une situation.
   3. **Dans l'Espace Fill** : une vraie fonction, du premier au dernier geste (déposer une demande, corriger sur l'image, suivre, retrouver un fichier).
   4. **Une semaine tenue** : du lundi au vendredi, ce qui sort pour une commune ou une entreprise, pendant qu'on y fait autre chose.
   5. **Trois lecteurs** : la même information, écrite pour un parent, un commerçant et un nouvel arrivant.
@@ -121,4 +121,4 @@ Décision d'Ewen : à partir des prochains posts proposés, le format est le ré
 - **Aucun réel ne se programme sans musique** (Ewen, 30 décembre). Le circuit : il valide la vidéo sans son dans Hors-champ ; le réel passe à « Validé » et attend ; il télécharge la vidéo, pose la musique et la renvoie ; Claude remplace alors le fichier et programme. La règle vaut pour Fill et pour Studio ES.
 - **Pas d'effets de tremblement de caméra** : un impact se voit sur le papier et son ombre, pas sur le cadre. Dans `cam()`, aucun `ressort`, sauf un effet presque invisible quand la dernière carte tombe.
 - « Laquelle est la bonne ? » a été refusé : « on ne comprend pas trop, ça n'a pas vraiment de plus-value impressionnante ». Ranger des fichiers n'impressionne personne : montrer ce que le client gagne (du temps, une absence couverte, une affiche faite), en grand.
-- **Qui parle ?** Une accroche publiée sur le compte de Fill se lit comme une phrase de Fill : « Cherche quelqu'un » passait pour une offre d'emploi. S'adresser au lecteur (« Vous cherchez quelqu'un ? »).
+- **Fill a le standing d'une agence, jamais celui d'un candidat.** Ewen, 30 décembre, sur « Fill cherche un poste » : « ça fait trop quémander un poste alors qu'on est au standing d'agence, pas un gars qui cherche un boulot et qui poste son CV ». Donc ni CV, ni candidature, ni petite annonce, ni « on cherche », ni « disponible ». Fill affirme ce qu'il fait et le montre. Une accroche publiée sur son compte se lit comme une phrase de Fill.
