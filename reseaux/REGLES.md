@@ -97,3 +97,9 @@ Décision d'Ewen : à partir des prochains posts proposés, le format est le ré
 - Les visuels suivent la saison de parution : pas de plage en janvier, sauf si le décalage est le sujet.
 - Ni nom ni photo d'Ewen, un « nous » d'agence. Ne jamais citer de collectivité réelle.
 - Légende : une scène que tout le monde connaît, l'idée, ce qu'on peut enregistrer, puis « Parlons de votre communication. » Sans mot-dièse.
+
+## 30 décembre 2026 : réels en plan continu
+
+- Demande d'Ewen : privilégier le réel dynamique avec mouvements de caméra, comme les stories et le réel du bilan de Studio ES. Le carrousel de papier (23 décembre) reste la présentation des posts déjà programmés.
+- Moteur et règles : `reseaux/reels/papiers/LISEZMOI.md`. Les trois premiers réels présentent Fill ; attendre l'avis d'Ewen avant d'en décliner d'autres.
+- Un réel par sujet, une histoire portée par un papier que tout le monde connaît (CV, notes autocollantes, notice).
