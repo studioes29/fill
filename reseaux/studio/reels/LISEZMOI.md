@@ -9,7 +9,7 @@ Avant de dessiner, écrire quatre lignes. S'il en manque une, le sujet n'est pas
 1. **Pour qui** : la personne qui doit se reconnaître (la programmatrice d'un théâtre, un boulanger, un comité des fêtes…).
 2. **Le problème**, montré dans les deux premières secondes, sans mot de métier.
 3. **Ce qu'on explique** : deux ou trois règles simples, écrites en grand pendant qu'on les voit agir.
-4. **Ce qu'on en retient** : une phrase, à la fin, qui dit à quoi cela sert pour cette personne. Puis ce que fait le studio, et studioes.fr.
+4. **Ce qu'on en retient** : une phrase, à la fin, qui dit à quoi cela sert pour cette personne. L'adresse du site va dans la légende.
 
 ## Aucun modèle validé (30 décembre 2026, 16 h)
 « Une chaise » est refusée dans ses trois versions, « rien à garder » : la première sans rythme ni but, la deuxième trop rapide et incompréhensible, la troisième trop lente, « je ne comprends pas le message derrière, ni son utilité ». La tâche hebdomadaire s'arrête d'elle-même tant que ce modèle n'est pas remplacé par un réel accepté.
@@ -54,10 +54,10 @@ Le loto du village passe au 3 février, et la suite de l'ordre ci-dessous se dé
 | 3 mars | La camionnette | Une menuiserie inventée |
 
 ## La charte
-- **Plein écran**, 1080 x 1920, fond uni ou photo d'un bord à l'autre. La charte passe par les lettres, les couleurs (crème, noir) et la dernière image (monogramme, une phrase, ce que fait le studio, studioes.fr).
+- **Plein écran**, 1080 x 1920, fond uni ou photo d'un bord à l'autre. La charte passe par les lettres, les couleurs (crème, noir) et la voix. **Pas d'écran de signature à la fin** (logo, prestations, adresse : refusé le 30 décembre) : la dernière image conclut l'histoire et peut rejoindre la première.
 - Titre en Bricolage Grotesque 800, suite en Urbanist italique, autour de 95 px, à 230 px du haut. Monogramme avec son contour fin. Pas de dégradé.
 - L'essentiel entre 220 et 1550 px de haut : dessous, les boutons d'Instagram.
-- **25 à 32 secondes**, 30 images par seconde. La première image est la couverture : elle se comprend seule.
+- **Une vingtaine de secondes**, montées sur un tempo régulier (demi-seconde), 30 images par seconde. La première image est la couverture : elle se comprend seule.
 - Studio ES ne parle pas comme Fill : pas de question sur l'organisation du client (« Qui les fait, chez vous ? »).
 
 ## Refusé par Ewen

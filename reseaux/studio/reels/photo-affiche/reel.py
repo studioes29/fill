@@ -2,7 +2,7 @@
 import cv2,numpy as np,sys,os
 from PIL import Image,ImageDraw,ImageFont
 cv2.setNumThreads(1);ICI=os.path.dirname(os.path.abspath(__file__))+'/'
-W,H,FPS=1080,1920,30;DUREE=32.0
+W,H,FPS=1080,1920,30;DUREE=20.
 NO=np.array([13,13,13.],np.float32);CR=(233,243,247);SOL=np.array([176,189,198.],np.float32)
 def F(n,z,**k):f=ImageFont.truetype(ICI+n+'.ttf',z);f.set_variation_by_axes([96,800] if n=='bricolage' else [500]);return f
 cl=lambda x:min(max(x,0.),1.)
@@ -16,28 +16,33 @@ for n in('main','ballon','eclair','spirale','etoile','brochure'):
 BAS=cv2.imread(ICI+'t/bas.png').astype(np.float32)
 SANS=cv2.imread(ICI+'t/main_sans.png').astype(np.float32)
 PX,PY=1184,1532
-POS=dict(main=(0,0),ballon=(PX,0),spirale=(PX,PY),eclair=(0,PY),etoile=(0,2*PY),brochure=(PX,2*PY))
-FINY=3*PY+10                                             # sous les affiches, tout devient noir
+ORD=['main','ballon','spirale','eclair','etoile','brochure']                  # une rangee de soirees, puis le mur dessous
+MUR=[ORD+['ballon'],['spirale','brochure','etoile','main','ballon','eclair','etoile'],['eclair','etoile','brochure','ballon','main','spirale','brochure'],['ballon','spirale','main','brochure','eclair','etoile','main']]
+petit={n:dict(nu=cv2.resize(d['nu'],None,fx=.3,fy=.3,interpolation=cv2.INTER_AREA),pl=cv2.resize(d['pl'],None,fx=.3,fy=.3,interpolation=cv2.INTER_AREA),o=cv2.resize(d['o'],None,fx=.3,fy=.3,interpolation=cv2.INTER_NEAREST)) for n,d in A.items()}
 PHOTO=cv2.imread(ICI+'t/photo.png').astype(np.float32)   # k=3.24 px par pixel d'origine
 PXY=((0-270)*2.7,215*2.7);PK=2.7/3.24
 BAS=np.vstack([SANS[-8:],BAS])                         # leger recouvrement : pas de couture sur les bras
 BK=SANS[60:700,60:700].mean((0,1));_n=np.tile(np.vstack([SANS[60:700,60:760]-BK]*4),(1,2,1))[:H,:W]
 def noir():return BK+_n
-# ---------- temps
-TC=4.0;TN=6.9;TE=8.6;DE=3.6;TR=12.3
-SOI=[('ballon',16.25),('spirale',17.9),('eclair',19.55),('etoile',21.2)]
-TL=22.6;TF=26.6
-# ---------- camera : (centre x, centre y, echelle)
+# ---------- temps : tout tombe sur la demi-seconde (120 battements par minute)
+DUREE=20.;TC=2.5;TN=3.9;TE=5.0;DE=2.0;TR=7.0;TS=9.0;TL=13.0;TF=15.0
+SOI=[('ballon',9.),('spirale',10.),('eclair',11.),('etoile',12.)]
 def vue(cx,cy,s):return np.array([cx,cy,np.log(s)])
-def sur(n,s=.93,y=930):x0,y0=POS[n];return vue(x0+540,y0+720+(960-y)/s,s)
-K=[(0,0,vue(560,760,.68)),
-   (3.0,1.5,vue(745,885,1.12)),(6.15,1.5,vue(540,740,1.)),(TR,1.35,vue(540,543,.852)),
-   (15.7,1.05,sur('ballon')),(17.45,.95,sur('spirale')),(19.1,.95,sur('eclair')),(20.75,.95,sur('etoile')),
-   (TL,1.35,vue(1132,1118,.41)),(25.25,1.5,vue(1132,2230,.41)),(TF-.45,1.5,vue(1132,FINY+2420,.41))]
+def vif(u):return u**3/(u**3+(1-u)**2.2+1e-9)            # part net, se pose en douceur
+OUV=vue(560,760,.68)
+S1=.852;Y1=lambda s:(960-500)/s
+K=[(2.5,0,vue(745,885,1.12)),(3.7,.6,vue(540,740,1.)),(TR,.75,vue(540,Y1(S1),S1))]+[(t-.12,.5,vue(PX*(n+1)+540,Y1(S1),S1)) for n,(_,t) in enumerate(SOI)]+[(TL-.1,.75,vue(PX*4+540,Y1(.268),.268))]
 def cam(t):
-    v=K[0][2].copy()
-    for (a,d,b),p in zip(K[1:],K):v+=(b-p[2])*io(ph(t,a,d))
-    v[2]+=.055*ph(t,0,3.6)-.055*io(ph(t,3.0,1.5))+.02*ph(t,4.4,2.)-.02*io(ph(t,6.15,1.5))       # lente avancee, jamais de tremblement
+    if t<1.:v=OUV.copy();v[2]+=.045*t
+    elif t<1.5:v=vue(30-26*(t-1),1130,1.42);v[2]+=.08*(t-1)
+    elif t<2.:v=vue(1222+14*(t-1.5),1225,2.08);v[2]+=.08*(t-1.5)
+    elif t<2.5:v=vue(-452-14*(t-2),1195,2.08);v[2]+=.08*(t-2)
+    elif t>=TF:v=OUV.copy();u=io(ph(t,TF,DUREE-TF));v[0]-=70*(1-u);v[1]+=50*(1-u);v[2]-=.14*(1-u)
+    else:
+        v=K[0][2].copy()
+        for (a,d,b),p in zip(K[1:],K):v=v+(b-p[2])*vif(ph(t,a,d))
+        v[2]+=.10*(1-out(ph(t,2.5,.5)))+.02*ph(t,2.5,1.2)-.02*vif(ph(t,3.7,.6))-.03*ph(t,TL+.5,1.5)
+        if t>12.6:v[1]=(960-500)/np.exp(v[2])               # le haut des affiches ne bouge pas sous le texte
     return v[0],v[1],np.exp(v[2])
 def ecran(x,y,c):return (x-c[0])*c[2]+540,(y-c[1])*c[2]+960
 _m={}
@@ -61,21 +66,24 @@ def ombre(D,x,y,c,f=1.):
     g=lambda u,a,z:1/(1+np.exp(-np.clip((u-a)/(b*.42),-30,30)))*1/(1+np.exp(np.clip((u-z)/(b*.42),-30,30)))
     a=np.outer(g(Y,ey+16*s,ey+1452*s),g(X,ex+4*s,ex+1076*s)).astype(np.float32)[...,None]*.34*f;D*=1-a
 # ---------- le trait qui avance
-def encre(n,p):
-    d=A[n]
+def encre(n,p,pt=False):
+    d=(petit if pt else A)[n]
     if p<=0:return d['nu']
     if p>=1:return d['pl']
-    a=np.clip((p*1.006-d['o'])*230+.5,0,1)[...,None];return d['nu']*(1-a)+d['pl']*a
+    a=np.clip((p*1.006-d['o'])*(90 if pt else 160)+.5,0,1)[...,None];return d['nu']*(1-a)+d['pl']*a
 def rythme(u):return float(np.interp(u,(0,.40,.45,.52,.93,1.),(0,.47,.50,.535,.955,1.)))
 rg=np.random.default_rng(5);_g=cv2.resize(rg.normal(0,1,(960,1080)).astype(np.float32),(2160,1920),interpolation=cv2.INTER_CUBIC)
 _a=np.linspace(-2.25,-2.25+2*np.pi*1.09,700);_u=np.linspace(0,1,700);CX,CY=(553-270)*2.7,(160+215)*2.7
-CER=np.c_[CX+(362+20*_u)*np.cos(_a)+15*np.sin(3*_a),CY+(350+16*_u)*np.sin(_a)+6*np.cos(2*_a)]
-def cercle(D,c,p,q):      # trace de q a p : il se dessine, puis repart par son debut
+def rond(cx,cy,rx,ry,b=0.):return np.c_[cx+(rx+20*_u)*np.cos(_a+b)+.04*rx*np.sin(3*_a),cy+(ry+16*_u)*np.sin(_a+b)+6*np.cos(2*_a)]
+_w=lambda x,y:((x-270)*2.7,(y+215)*2.7)
+CER=rond(CX,CY,362,350)
+AUT=[rond(*_w(318,268),160,226,-.4),rond(*_w(552,366),285,150,.2),rond(*_w(700,316),130,140,.5)]        # ce que la photo cache encore
+def cercle(D,C,c,p,q=0.,g=1.):
     i,j=int(q*699),int(p*699)
     if j-i<2:return
-    P=np.array([ecran(x,y,c) for x,y in CER[i:j]]);m=np.zeros((H,W),np.float32);r=7.6*c[2]
-    for a,(x,y) in enumerate(P):cv2.circle(m,(int(x*16),int(y*16)),int((r+1.6*c[2]*np.sin((i+a)*.013))*16),1.,-1,cv2.LINE_AA,4)
-    m=cv2.GaussianBlur(m,(0,0),1.6);ox,oy=int(200),0;m=np.clip((m-.5+.10*_g[:H,ox:ox+W])*2.6+.5,0,1)[...,None];D[:]=D*(1-m)+np.array([48,86,255.],np.float32)*m
+    P=np.array([ecran(x,y,c) for x,y in C[i:j]]);m=np.zeros((H,W),np.float32);r=7.6*max(c[2],.85)*g
+    for a,(x,y) in enumerate(P):cv2.circle(m,(int(x*16),int(y*16)),int(r*(1+.2*np.sin((i+a)*.013))*16),1.,-1,cv2.LINE_AA,4)
+    m=cv2.GaussianBlur(m,(0,0),1.6);m=np.clip((m-.5+.10*_g[:H,200:200+W])*2.6+.5,0,1)[...,None];D[:]=D*(1-m)+np.array([48,86,255.],np.float32)*m
 # ---------- textes : chaque ligne monte derriere un bord net
 _t={}
 def ligne(s,f,z,c):
@@ -97,60 +105,56 @@ def texte(D,t,a,z,L,x=80,y=230,c=CR,pas=1.12,monte=.6,dec=.09):
             y0=int(yy-T*.30);w=min(v.shape[1],W-x+12);r=D[y0:y0+h,x-12:x-12+w];v=v[:r.shape[0],:w];r[:]=r*(1-v)+np.array(c,np.float32)*v
         yy+=T*pas
 SOMBRE=(20,18,18)
+def mur(D,t,c,saut=()):
+    s=c[2];pt=s<.36
+    for r,L in enumerate(MUR):
+        for n_,n in enumerate(L):
+            x,y=n_*PX,r*PY;ex,ey=ecran(x,y,c)
+            if (r,n_) in saut or ex>W or ey>H or ex+1080*s<0 or ey+1440*s<0:continue
+            p=1.
+            if r==0 and 0<n_<5:p=vif(ph(t,SOI[n_-1][1]+.1,.72))
+            if r:p=vif(ph(t,TL+.05+.05*(r*2+abs(n_-4)),.75))
+            if r and t<TR+1.2:y+=520*(1-vif(ph(t,TR+.05,.8)))
+            ombre(D,x,y,c);pose(D,encre(n,p,pt),x,y,.9/(.3 if pt else 1),c)
 def plan(t):
     c=cam(t);s=c[2]
-    if t<TR+1.45:
-        D=noir()
-        u=io(ph(t,TR,1.3))
-        if u>0:                                  # le noir se resserre jusqu'au papier
-            Q=np.zeros((H,W,3),np.float32)+SOL;ye=PY+520*(1-io(ph(t,TR+.25,1.15)));ombre(Q,0,ye,c);pose(Q,A['eclair']['nu'],0,ye,.9,c);ombre(Q,0,0,c,u);l=1900*(1-u);x0,y0=ecran(0,-l,c);x1,y1=ecran(1080,1440+l,c)
-            x0,y0,x1,y1=[int(round(v)) for v in(max(x0,0),max(y0,0),min(x1,W),min(y1,H))];
-        n=ph(t,TN,1.65)
+    if t<2.5 or t>=TF:
+        D=np.zeros((H,W,3),np.float32);pose(D,PHOTO,PXY[0],PXY[1],PK,c)
+        if t>=TF:
+            f=vif(ph(t,19.35,.5))
+            for C,a in zip(AUT,(15.75,16.25,16.75)):cercle(D,C,c,vif(ph(t,a,.5)),f)
+        return D
+    if t<TR+.9:
+        D=noir();u=vif(ph(t,TR,.75))
+        if u>0:
+            Q=np.zeros((H,W,3),np.float32)+SOL;mur(Q,t,c,saut={(0,0)});ombre(Q,0,0,c,u);l=1900*(1-u);x0,y0=ecran(0,-l,c);x1,y1=ecran(1080,1440+l,c)
+            x0,y0,x1,y1=[int(round(v)) for v in(max(x0,0),max(y0,0),min(x1,W),min(y1,H))]
+        n=ph(t,TN,.75)
         if n<1:D[:]=0;pose(D,PHOTO,PXY[0],PXY[1],PK,c)
-        if n>0:                                  # le public s'eteint, de loin en proche ; les mains passent en noir et blanc
+        if n>0:
             X,Y=np.meshgrid((np.arange(W)-540)/s+c[0],(np.arange(H)-960)/s+c[1]);d=np.hypot((X-CX),(Y-CY)*.9)
             e=np.clip(n*2.1-(1-np.clip(d/1500,0,1))*.95-.02,0,1).astype(np.float32);e=(e*e*(3-2*e))[...,None]
-            N=noir()
-            if t<TE and n<1:
-                pose(N,BAS,0,1432.8,.9,c);pose(N,SANS,0,0,.9,c);D=D*(1-e)+N*e
+            if n<1:N=noir();pose(N,BAS,0,1432.8,.9,c);pose(N,SANS,0,0,.9,c);D=D*(1-e)+N*e
             else:
-                p=rythme(ph(t,TE,DE));g=io(ph(t,TE+DE-.35,.6));im=encre('main',p)
+                p=rythme(ph(t,TE,DE));g=vif(ph(t,TE+DE-.2,.3));im=encre('main',p)
                 if g<1:im=im.copy();im[1420:1545,40:420]=im[1420:1545,40:420]*g+SANS[1420:1545,40:420]*(1-g)
                 if u<1:pose(D,BAS,0,1432.8,.9,c)
                 pose(D,im,0,0,.9,c)
-        if u>0:Q[y0:y1,x0:x1]=D[y0:y1,x0:x1];D=Q         # le bas des bras disparait sous le bord du papier
-        cercle(D,c,io(ph(t,TC,1.15)),io(ph(t,TN-.45,1.35)))
+        if u>0:Q[y0:y1,x0:x1]=D[y0:y1,x0:x1];D=Q
+        cercle(D,CER,c,vif(ph(t,TC+.05,.55)),vif(ph(t,TN-.1,.6)))
     else:
-        D=np.zeros((H,W,3),np.float32)+SOL
-        yb=ecran(0,FINY,c)[1]
-        for n,(x,y) in POS.items():
-            ex,ey=ecran(x,y,c)
-            if ex>W or ey>H or ex+1080*s<0 or ey+1440*s<0:continue
-            p=1.
-            for m,a in SOI:
-                if m==n:p=io(ph(t,a,1.15))**.9
-            ombre(D,x,y,c);pose(D,encre(n,p),x,y,.9,c,cle=n if p>=1 else None)
-        if yb<H:D[max(int(yb),0):]=noir()[max(int(yb),0):]
+        D=np.zeros((H,W,3),np.float32)+SOL;mur(D,t,c)
     return D
 def rendu(t):
-    a,b=cam(t-.008),cam(t+.008);v=max(np.hypot((b[0]-a[0]),(b[1]-a[1]))*b[2],abs(b[2]/a[2]-1)*900);n=int(np.clip(np.ceil(v/3),1,26))
-    D=sum(plan(t+(i+.5)/n*.016-.008) for i in range(n))/n if n>1 else plan(t)
-    if t<4:texte(D,t,-1,2.9,[('Votre prochaine',B,122),('affiche est déjà',B,122),('dans vos photos.',I,122)],y=250,pas=1.06)
-    if 3.3<t<6.8:texte(D,t,3.5,6.1,[('Un soir de concert,',B,95),('deux mains levées.',I,95)])
-    if 6.4<t<9.2:texte(D,t,6.6,8.2,[('On garde les mains.',B,95),('Le reste s’éteint.',I,95)])
-    if TR<t<17:texte(D,t,TR+1.1,15.5,[('La photo devient',B,95),('l’affiche de la saison.',I,95)],c=SOMBRE)
-    if TL<t<26.3:texte(D,t,TL+1.1,25.1,[('Chaque soirée a',B,95),('sa main et son dessin.',I,95)],c=SOMBRE)
-    if t>TF:
-        g=io(ph(t,TF+1.15,1.))
-        if g>0:
-            N=np.zeros((H,W,3),np.float32);pose(N,PHOTO,PXY[0],PXY[1],PK,(560,615+(1-g)*60,.68+.010*(t-TF)));D=D*(1-g)+N*g if g>=1 else D*(1-g)+N*g
-        texte(D,t,TF+.55,0,[('Vos photos d’hier',B,112),('font votre',I,112),('prochaine saison.',I,112)],y=250,pas=1.08)
-        u=io(ph(t,28.3,.6))
-        if u>0:
-            x,y,k=80,735,1.5;R=(np.array([[103.67,60],[196.32,60],[196.32,239.98],[103.67,239.98]])-(103.67,60))*k+(x,y)
-            S_=np.array([float(z) for z in "179.42 76.92 179.42 158.43 136.95 158.43 136.95 174.56 179.42 174.56 179.42 223.32 120.58 223.32 120.58 207.07 163.05 207.07 163.05 190.93 120.58 190.93 120.58 142.05 163.05 142.05 163.05 125.92 120.7 125.92 120.58 109.55 163.05 109.55 163.05 93.3 120.58 93.3 120.58 76.92".split()]).reshape(-1,2);S_=(S_-(103.67,60))*k+(x,y)
-            m=np.zeros((H,W),np.float32);cv2.fillPoly(m,[np.round(S_*16).astype(np.int32)],1.,cv2.LINE_AA,4);cv2.polylines(m,[np.round(R*16).astype(np.int32)],True,1.,3,cv2.LINE_AA,4);m=(m*u)[...,None];D[:]=D*(1-m)+np.array(CR,np.float32)*m
-            texte(D,t,28.4,0,[('Photographie, affiches',B,58),('et brochures de saison',B,58)],x=270,y=745,pas=1.16);texte(D,t,28.65,0,[('studioes.fr',I,76)],x=270,y=903)
+    a,b=cam(t),cam(t+.0165);v=max(np.hypot((b[0]-a[0]),(b[1]-a[1]))*b[2],abs(b[2]/a[2]-1)*900) if not any(t<x<=t+.0165 for x in(1.,1.5,2.,2.5,TF)) else 0;n=int(np.clip(np.ceil(v/4),1,30))
+    D=sum(plan(t+i/n*.0165) for i in range(n))/n if n>1 else plan(t)
+    m=dict(monte=.38,dec=.05)
+    if t<2.5:texte(D,t,-1,0,[('Votre prochaine',B,122),('affiche est déjà',B,122),('dans vos photos.',I,122)],y=250,pas=1.06)
+    elif t<4:texte(D,t,2.55,3.6,[('Juste là.',B,150)],y=250,**m)
+    if 3.9<t<5.6:texte(D,t,4.0,4.8,[('On garde les mains.',B,95),('Le reste s’éteint.',I,95)],**m)
+    if TR<t<9.6:texte(D,t,TR+.55,8.88,[('La photo devient',B,95),('l’affiche de la saison,',I,95)],c=SOMBRE,**m)
+    if 9<t<TF:texte(D,t,9.12,0,[('et le fil rouge',B,95),('de chaque soirée.',I,95)],c=SOMBRE,**m)
+    if t>=TF:texte(D,t,TF+.05,19.3,[('Cette photo',B,112),('en cache d’autres.',B,112)],y=250,pas=1.08,**m);texte(D,t,17.5,19.35,[('Les vôtres aussi.',I,112)],y=492,**m)
     return np.clip(D+.5,0,255).astype(np.uint8)
 if __name__=='__main__':
     o,*a=sys.argv[1:]
