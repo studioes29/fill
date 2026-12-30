@@ -1,9 +1,9 @@
-"""Réel 1 : « La communication, c'est cinq métiers ». Cinq feuilles de métier tombent, Fill les recouvre : un seul service pour les cinq, puis ce qui en sort. Remplace « Fill cherche un poste » (refusé : Fill n'est jamais candidat)."""
+"""Réel 1 : « La communication en cinq métiers ». Cinq feuilles de métier tombent, Fill les recouvre : un seul service pour les cinq, puis ce qui en sort. Remplace « Fill cherche un poste » (refusé : Fill n'est jamais candidat)."""
 from outils_reel import *
 W9,H11=9.0,11.6;PX=(900,1160)
 P=O.Presse().__enter__()
 # ---------- les papiers
-tx(P,'annonce','<h1 class="x" style="left:56px;top:52px;font-size:122px;line-height:.92;letter-spacing:-.055em">La communication</h1><i class="x" style="left:62px;top:172px;font-size:116px;line-height:1.02">c’est cinq métiers</i>',1040,340,fond=CR)
+tx(P,'annonce','<h1 class="x" style="left:56px;top:52px;font-size:122px;line-height:.92;letter-spacing:-.055em">La communication</h1><i class="x" style="left:62px;top:172px;font-size:116px;line-height:1.02">en cinq métiers</i>',1040,340,fond=CR)
 MET=[('cv1','Rédaction','papier'),('cv2','Graphisme','affiche'),('cv3','Photographie','photo'),('cv4','Site<br>internet','site'),('cv5','Réseaux<br>sociaux','post')]
 for i,(n,t,d) in enumerate(MET):
     k=2 if '<br>' in t else 1;L=''.join(bloc(60,(690 if k==1 else 760)+j*62,[720,760,540,740,420,690][(i+j)%6],20,'#CFC7B9',10) for j in range(6 if k==1 else 5))
@@ -36,7 +36,7 @@ def encre(t):
     if _e[0] is None or U[3]!=_e[0][3]:
         a=ANN.copy();n=int(60*U[3])
         if n>1:
-            xs=np.linspace(130,1750,61)[:n+1];ys=588+10*np.sin(xs/190)+5*np.sin(xs/71);p=np.int32(np.c_[xs,ys]*16);b=a.copy();cv2.polylines(b,[p],False,(0x6B,0x8A,0xFF),24,cv2.LINE_AA,4);a=np.minimum(a,b)
+            xs=np.linspace(130,1600,61)[:n+1];ys=588+10*np.sin(xs/190)+5*np.sin(xs/71);p=np.int32(np.c_[xs,ys]*16);b=a.copy();cv2.polylines(b,[p],False,(0x6B,0x8A,0xFF),24,cv2.LINE_AA,4);a=np.minimum(a,b)
         st('annonce',a)
     _e[0]=U
 # ---------- le damier et ce qui s'y pose
