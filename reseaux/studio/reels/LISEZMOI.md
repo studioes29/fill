@@ -11,9 +11,13 @@ Avant de dessiner, écrire quatre lignes. S'il en manque une, le sujet n'est pas
 3. **Ce qu'on explique** : deux ou trois règles simples, écrites en grand pendant qu'on les voit agir.
 4. **Ce qu'on en retient** : une phrase, à la fin, qui dit à quoi cela sert pour cette personne. Puis ce que fait le studio, et studioes.fr.
 
-## Le modèle : `une-chaise/`
-Problème : douze affiches réussies, aucune ne dit qu'elles viennent du même théâtre (« Ça se voit ? »). Règles : une chaise, en bois le soir, rouge pour les enfants, qui donne l'heure. Preuve : la même grille qu'au début, et « Là, ça se voit. ». Utilité : « On reconnaît votre saison avant de la lire. »
-Ce qui marche : **la fin répond au début, dans la même image** ; les plans s'accélèrent quand la règle est comprise, et ralentissent quand on en explique une.
+## Le modèle : `une-chaise/` (troisième version, 30 décembre au soir)
+« Douze spectacles, douze affiches sans lien. » / « Une chaise va les réunir. » / « Une femme attend un appel. » (le téléphone se pose, l'affiche se complète autour) / « Trois amis prennent la mer. » / « Un loup prend ses aises. » / « Douze spectacles, un seul théâtre. » (les mêmes cases qu'au début se retournent) / « Votre saison a sa propre idée. »
+Règles tirées du refus des deux premières versions (« je comprends rien, ça va vite, c'est mal présenté, pourquoi les deux tiers de l'écran ») :
+- **Tout l'écran**, toujours : le fond va d'un bord à l'autre. Ni cadre noir, ni feuille, ni encoche dans un réel.
+- **Une phrase par plan**, de cinq mots environ, toujours au même endroit, en haut. Elle reste **quatre secondes au moins**. Aucun petit texte d'explication à côté.
+- **Un seul événement par plan** : quelque chose arrive, puis on regarde le résultat pendant une à deux secondes sans rien bouger.
+- On comprend sans son, sans légende et sans connaître le métier. La fin répond au début, dans la même image.
 
 ## Les huit formats
 | Format | Ce qu'on voit | Ce que la personne se dit | Métier |
@@ -40,15 +44,16 @@ Ce qui marche : **la fin répond au début, dans la même image** ; les plans s'
 | 3 mars | La camionnette | Une menuiserie inventée |
 
 ## La charte
-- L'image est une feuille arrondie sur papier noir, avec l'**encoche noire** en bas à droite. L'encoche porte le contexte : de quoi il s'agit, où l'on en est, puis studioes.fr à la fin (`#o` dans `scene.html`).
-- Titres en Bricolage Grotesque 800, suite en Urbanist italique, petits textes en Inter Tight. Monogramme avec son contour fin. Pas de dégradé, pas de carte qui se retourne par habitude.
-- Fenêtre utile : de 110 à 1569 px de haut. Dessous, les boutons d'Instagram.
-- 15 à 24 secondes, 1080 x 1920, 30 images par seconde. La première image est la couverture : elle se comprend seule.
+- **Plein écran**, 1080 x 1920, fond uni ou photo d'un bord à l'autre. La charte passe par les lettres, les couleurs (crème, noir) et la dernière image (monogramme, une phrase, ce que fait le studio, studioes.fr).
+- Titre en Bricolage Grotesque 800, suite en Urbanist italique, autour de 95 px, à 230 px du haut. Monogramme avec son contour fin. Pas de dégradé.
+- L'essentiel entre 220 et 1550 px de haut : dessous, les boutons d'Instagram.
+- **25 à 32 secondes**, 30 images par seconde. La première image est la couverture : elle se comprend seule.
 - Studio ES ne parle pas comme Fill : pas de question sur l'organisation du client (« Qui les fait, chez vous ? »).
 
 ## Refusé par Ewen
 - « Sept lumières » (30 déc.) : une suite de belles photos, sans rien apprendre ni apporter. Une série de photos n'est pas un sujet.
 - « Une chaise », première version (30 déc.) : bonne histoire, mais ni rythme, ni explication, ni but.
+- « Une chaise », deuxième version (30 déc.) : trop rapide, incompréhensible, mal présentée, image réduite aux deux tiers de l'écran.
 - « Une date » (30 déc.) : aucun contexte, cartes sans encoche, toujours les mêmes mouvements de caméra, accroche qui ressemble à Fill.
 - « Cinq formats, sept secondes » : trop pauvre, et il ne faut JAMAIS laisser croire que les déclinaisons prennent quelques secondes.
 - « L'erreur » (trois affiches, laquelle part à la poubelle).
