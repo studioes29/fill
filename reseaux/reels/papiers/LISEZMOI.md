@@ -4,6 +4,7 @@ Une seule prise de vue : la caméra traverse un damier de grandes feuilles aux c
 
 - `presentation.py` : « Cinq métiers, un seul service » (26 s). Il remplace « Fill cherche un poste », refusé : Fill n'est jamais candidat. `absence.py` : « Trois semaines de congé », le calendrier qui se remplit (26 s). `plateforme.py` : « Laquelle est la bonne ? », refusé, à ne pas reprendre. `fonctionnement.py` : « Une affiche en trois lignes » (24,5 s).
 - `bulletin.py` : « Votre bulletin est plein de publications » (25 s). Une semaine vide, cinq articles entourés au feutre (`cerne`) ; chacun se retourne et devient la publication d'un jour (`pub`), puis la semaine se remplit.
+- `mot-sur-la-porte.py` : « Le mot scotché sur la porte » (24,5 s) : la feuille écrite à la main voyage de support en support et se retourne, le visuel prêt est au dos (`vol`, `retourne`).
 - `outils_reel.py` : textures (`tx`, `tximg`), damier, papiers qui arrivent (`arrive`), téléphone (`tel`), rendu (`film`). Il s'appuie sur `../../papier` et `../../papier/posts/outils.py`, et sur les exemples du site (branche main clonée dans /home/claude/fillmain).
 - Installer : `bash installer.sh`. Planche rapide : `python3 presentation.py pl 0 26 48 12 /tmp/w/pl.jpg` (20 s). Film : `python3 presentation.py film 1080 /tmp/w/f1` (40 à 60 min sur 2 cœurs, reprend où il s'est arrêté), puis `bash enc.sh /tmp/w/f1 sortie.mp4`.
 - `python3 controle.py presentation.py` repère un papier qui surgit au lieu d'entrer dans le champ : la liste doit être vide.
