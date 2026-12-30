@@ -61,7 +61,7 @@ Le loto du village passe au 3 février, et la suite de l'ordre ci-dessous se dé
 - Studio ES ne parle pas comme Fill : pas de question sur l'organisation du client (« Qui les fait, chez vous ? »).
 
 - **Aucun signe qui puisse passer pour religieux ou politique**, même par hasard : étoile, croix, croissant, étoile rouge, poing, drapeau (Ewen, 31 décembre, à propos de l'étoile de « Polaire », devenue « Averse », un parapluie). Vaut aussi pour les visuels inventés.
-- **Identité des titres : en essai** (`photo-affiche/essai_titre.py`, à valider par Ewen) : un mot géant par écran (Bricolage 800, serré à -0,032, toute la largeur), derrière l'objet ; le reste de la phrase en petit italique fin (Urbanist 350, 92 px) au-dessus ; crème ou noir seulement.
+- **Identité des réels : en essai** (`photo-affiche/essai_cartes.py`, à valider par Ewen). Ewen, 31 décembre : « notre signature c'est la profondeur avec du texte qui passe derrière des trucs, le système de cartes et de textures mates ou brillantes rares », en plus subtil (références : Francofolies de Spa 2027, le sujet sort du cadre de la carte). Trois plans : un mot (Bricolage 800, serré à -0,032), une carte du site (encoche, 14 px de liseré), le sujet qui dépasse de la carte devant le mot. Fond en carton mat noir ou crème. Une seule matière brillante par réel : le liseré nacré, réservé à la pièce qui compte. Le reste de la phrase en italique fin (Urbanist 350, 84 px).
 
 ## Refusé par Ewen
 - « Sept lumières » (30 déc.) : une suite de belles photos, sans rien apprendre ni apporter. Une série de photos n'est pas un sujet.
