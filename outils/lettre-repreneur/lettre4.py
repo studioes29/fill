@@ -34,7 +34,7 @@ ol{{list-style:none;padding:0;margin:6mm 0;display:grid;grid-template-columns:re
 </style><body>
 <section class=p>{feuille(C,N,101,41)}<div class=mg>{MG}</div><div class=ad>{'<br>'.join(d['adresse'])}</div>
 <div class=t><h1 class=d>{d['titre'][0]}<em>{d['titre'][1]}</em></h1>{corps}<ol>{et}</ol><p>{nb(d['prix'])}</p><p>Bien cordialement,<br><b>Studio ES</b></p></div>
-<div class=lg>Votre adresse vient de l’annonce légale de la reprise, publiée au Bodacc. Pour la faire effacer, écrivez à contact@studioes.fr. Studio&nbsp;ES, Soupault&nbsp;EI.</div>
+<div class=lg>{d.get('source','Votre adresse vient de l’annonce légale de la reprise, publiée au Bodacc.')} Pour la faire effacer, écrivez à contact@studioes.fr. Studio&nbsp;ES, Soupault&nbsp;EI.</div>
 <div class=co style="right:12mm;bottom:12.5mm;width:90mm"><div class=qr>{qr(u)}</div><div><small>Votre site internet</small><b>{u.replace('?','<br>?')}</b></div></div></section>
 <section class="p v">{feuille(S,N,101,22)}<div class=mg>{MG}</div><h2 class=d>{d['nom']}<em>{d['sous']}</em></h2>
 <div class=ti><img src="{d['bureau']}"></div><div class=ph><img src="{d['tel']}"></div><div class=dr><p>{nb(d['dos'])}</p></div>
