@@ -4,7 +4,7 @@ A='file:///home/claude/site/accueil/';F='file:///home/claude/site/f/'
 MG='<svg viewBox="100 56 100 188"><rect x="103.67" y="60" width="92.65" height="179.98" fill="none" stroke="currentColor" stroke-width="2.6"/><polygon fill="currentColor" points="179.42 76.92 179.42 158.43 136.95 158.43 136.95 174.56 179.42 174.56 179.42 223.32 120.58 223.32 120.58 207.07 163.05 207.07 163.05 190.93 120.58 190.93 120.58 142.05 163.05 142.05 163.05 125.92 120.7 125.92 120.58 109.55 163.05 109.55 163.05 93.3 120.58 93.3 120.58 76.92 179.42 76.92"/></svg>'
 FL='<svg class="fl" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3l5 5-5 5"/></svg>'
 def qr(u,c):
-    b=io.BytesIO();segno.make('https://'+u,error='m').save(b,kind='svg',border=0,dark=c,xmldecl=False,svgns=True,scale=4);return b.getvalue().decode()
+    b=io.BytesIO();segno.make('https://'+u,error='m').save(b,kind='svg',border=0,dark=c,xmldecl=False,svgns=True,omitsize=True);return b.getvalue().decode()
 def lettre(d):
     u=d['lien'];nb=lambda s:s.replace(' €','&nbsp;€').replace(' ?','&nbsp;?').replace(' :','&nbsp;:')
     corps=''.join(f'<p>{nb(x)}</p>' for x in d['corps'])
