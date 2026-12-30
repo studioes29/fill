@@ -24,7 +24,7 @@ Une seule prise de vue : la caméra traverse un damier de grandes feuilles aux c
 - La lumière bouge lentement pendant tout le film (`_vive`), les flous de mouvement ont plus d'instants : ne pas revenir en arrière.
 
 ## La musique
-- Le film part sans son. Ewen valide, pose lui-même la musique et renvoie la vidéo : c'est ce fichier-là qui est programmé, jamais le film muet. Ne jamais appeler `reseaux_programmer` ni `reseaux_valider` sur un film muet, même pour un essai : la programmation part tout de suite chez Buffer.
+- Le film part sans son. Ewen valide, pose lui-même la musique et renvoie la vidéo : c'est ce fichier-là qui est programmé, jamais le film muet. À réception : déposer la vidéo dans un nouveau dossier de `assets/reseaux/` (branche main), attendre qu'elle réponde, puis `select public.reseaux_musique_recue('<id>', '<adresse du mp4>')`, qui la range et la programme. La base refuse de programmer un réel dont la colonne `son` est fausse. Ne jamais appeler `reseaux_programmer` ni `reseaux_valider` sur un film muet, même pour un essai : la programmation part tout de suite chez Buffer.
 
 ## La caméra
 - Pas de tremblement : pas de `ressort` dans `cam()` (retour d'Ewen du 30 décembre). `absence.py` est le modèle.

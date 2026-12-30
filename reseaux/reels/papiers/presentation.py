@@ -1,10 +1,10 @@
-"""Réel 1 : « Fill cherche un poste ». On cherche quelqu'un pour la communication, cinq CV tombent, puis celui de Fill."""
+"""Réel 1 : « Fill cherche un poste ». « Vous cherchez quelqu'un ? » (adressé au lecteur : « Cherche quelqu'un » se lisait comme un recrutement de Fill), cinq CV tombent, puis celui de Fill."""
 from outils_reel import *
 import outils_reel as _OR;_OR.B8.lum=_OR._lum          # lumière fixe : c'est celle du film validé
 W9,H11=9.0,11.6;PX=(900,1160)
 P=O.Presse().__enter__()
 # ---------- les papiers
-tx(P,'annonce',f'<div class="x" style="left:64px;top:58px;font:600 34px/1 Mo;letter-spacing:-.02em">PETITE ANNONCE</div><h1 class="x" style="left:58px;top:132px;font-size:168px;line-height:.9;letter-spacing:-.05em">Cherche<br>quelqu’un</h1><i class="x" style="left:66px;top:446px;font-size:88px;line-height:1.02">pour s’occuper<br>de la communication</i>'+T(66,690,'Rédiger, photographier, mettre en page,<br>publier, répondre. Temps disponible : aucun.',38),940,850,fond=CR)
+tx(P,'annonce',f'<div class="x" style="left:64px;top:58px;font:600 34px/1 Mo;letter-spacing:-.02em">COMMUNES ET ENTREPRISES</div><h1 class="x" style="left:60px;top:146px;font-size:126px;line-height:.95;letter-spacing:-.05em">Vous cherchez</h1><h1 class="x" style="left:58px;top:283px;font-size:168px;line-height:.9;letter-spacing:-.05em">quelqu’un</h1><i class="x" style="left:66px;top:446px;font-size:88px;line-height:1.02">pour s’occuper<br>de la communication{NB}?</i>'+T(66,690,'Rédiger, photographier, mettre en page,<br>publier, répondre.',38),940,850,fond=CR)
 MET=[('cv1','Rédacteur','papier'),('cv2','Graphiste','affiche'),('cv3','Photographe','photo'),('cv4','Webmestre','site'),('cv5','Community<br>manager','post')]
 for i,(n,t,d) in enumerate(MET):
     k=2 if '<br>' in t else 1;L=''.join(bloc(60,(690 if k==1 else 760)+j*62,[720,760,540,740,420,690][(i+j)%6],20,'#CFC7B9',10) for j in range(6 if k==1 else 5))
@@ -40,7 +40,7 @@ def encre(t):
     if _e[0] is None or U[4]!=_e[0][4]:
         a=ANN.copy();n=int(60*U[4])
         if n>1:
-            xs=np.linspace(118,1640,61)[:n+1];ys=858+10*np.sin(xs/190)+5*np.sin(xs/71);p=np.int32(np.c_[xs,ys]*16);b=a.copy();cv2.polylines(b,[p],False,(0x6B,0x8A,0xFF),24,cv2.LINE_AA,4);a=np.minimum(a,b)
+            xs=np.linspace(118,1330,61)[:n+1];ys=858+10*np.sin(xs/190)+5*np.sin(xs/71);p=np.int32(np.c_[xs,ys]*16);b=a.copy();cv2.polylines(b,[p],False,(0x6B,0x8A,0xFF),24,cv2.LINE_AA,4);a=np.minimum(a,b)
         st('annonce',a)
     _e[0]=U
 # ---------- le damier et ce qui s'y pose
