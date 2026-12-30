@@ -11,13 +11,14 @@ Avant de dessiner, écrire quatre lignes. S'il en manque une, le sujet n'est pas
 3. **Ce qu'on explique** : deux ou trois règles simples, écrites en grand pendant qu'on les voit agir.
 4. **Ce qu'on en retient** : une phrase, à la fin, qui dit à quoi cela sert pour cette personne. Puis ce que fait le studio, et studioes.fr.
 
-## Le modèle : `une-chaise/` (troisième version, 30 décembre au soir)
-« Douze spectacles, douze affiches sans lien. » / « Une chaise va les réunir. » / « Une femme attend un appel. » (le téléphone se pose, l'affiche se complète autour) / « Trois amis prennent la mer. » / « Un loup prend ses aises. » / « Douze spectacles, un seul théâtre. » (les mêmes cases qu'au début se retournent) / « Votre saison a sa propre idée. »
-Règles tirées du refus des deux premières versions (« je comprends rien, ça va vite, c'est mal présenté, pourquoi les deux tiers de l'écran ») :
-- **Tout l'écran**, toujours : le fond va d'un bord à l'autre. Ni cadre noir, ni feuille, ni encoche dans un réel.
-- **Une phrase par plan**, de cinq mots environ, toujours au même endroit, en haut. Elle reste **quatre secondes au moins**. Aucun petit texte d'explication à côté.
-- **Un seul événement par plan** : quelque chose arrive, puis on regarde le résultat pendant une à deux secondes sans rien bouger.
-- On comprend sans son, sans légende et sans connaître le métier. La fin répond au début, dans la même image.
+## Aucun modèle validé (30 décembre 2026, 16 h)
+« Une chaise » est refusée dans ses trois versions, « rien à garder » : la première sans rythme ni but, la deuxième trop rapide et incompréhensible, la troisième trop lente, « je ne comprends pas le message derrière, ni son utilité ». La tâche hebdomadaire est arrêtée tant qu'un réel n'a pas été accepté.
+Ce qu'on en retient :
+- Une identité de saison ne parle qu'à ceux qui en font une : le sujet doit être un problème que la personne a eue elle-même (son affiche, son téléphone qui sonne, son site introuvable).
+- L'utilité se dit en une phrase, à quelqu'un, et elle appelle un geste : ce qu'il peut faire après avoir vu le réel.
+- Ni pressé ni traînant : un plan dure le temps de lire et de regarder, pas une seconde de plus.
+- Plein écran, texte lisible, pas de cadre.
+Prochain essai : une vraie refonte d'affiche de village, avant puis après, qui finit sur « Envoyez-nous la vôtre ». Ewen a donné son accord pour lier la page « Votre affiche » à ces réels. L'affiche d'après doit d'abord être acceptée.
 
 ## Les huit formats
 | Format | Ce qu'on voit | Ce que la personne se dit | Métier |
@@ -34,7 +35,7 @@ Règles tirées du refus des deux premières versions (« je comprends rien, ça
 ## L'ordre des huit premières semaines
 | Mercredi | Format | Sujet |
 |---|---|---|
-| 13 janvier | Le fil | Une chaise (fait, à valider) |
+| 13 janvier | Le fil | Une chaise (refusé) |
 | 20 janvier | L'affiche de village | Le loto du comité (nom, commune et date inventés) |
 | 27 janvier | Le geste en trop | Les commandes du samedi, à la boulangerie |
 | 3 février | La retouche | Un visage de concert, du fichier brut à l'image finie (demande un fichier RAW, fourni par Ewen) |
@@ -52,8 +53,7 @@ Règles tirées du refus des deux premières versions (« je comprends rien, ça
 
 ## Refusé par Ewen
 - « Sept lumières » (30 déc.) : une suite de belles photos, sans rien apprendre ni apporter. Une série de photos n'est pas un sujet.
-- « Une chaise », première version (30 déc.) : bonne histoire, mais ni rythme, ni explication, ni but.
-- « Une chaise », deuxième version (30 déc.) : trop rapide, incompréhensible, mal présentée, image réduite aux deux tiers de l'écran.
+- « Une chaise » (30 déc.), trois versions : voir plus haut.
 - « Une date » (30 déc.) : aucun contexte, cartes sans encoche, toujours les mêmes mouvements de caméra, accroche qui ressemble à Fill.
 - « Cinq formats, sept secondes » : trop pauvre, et il ne faut JAMAIS laisser croire que les déclinaisons prennent quelques secondes.
 - « L'erreur » (trois affiches, laquelle part à la poubelle).
