@@ -20,6 +20,15 @@ Ce qu'on en retient :
 - Plein écran, texte lisible, pas de cadre.
 Prochain essai : une vraie refonte d'affiche de village, avant puis après, qui finit sur « Envoyez-nous la vôtre ». Ewen a donné son accord pour lier la page « Votre affiche » à ces réels. L'affiche d'après doit d'abord être acceptée.
 
+**Essai en cours (30 décembre 2026, 23 h)** : « Votre prochaine affiche est déjà dans vos photos », `photo-affiche/`, à valider par Ewen, prévu le 13 janvier. S'il l'accepte, il devient le modèle de niveau (pas de mise en scène à recopier).
+
+## Les trois duos deviennent des réels
+Ewen ne publie pas les stories « Duos » à la une ; il est d'accord pour en reprendre le propos, pas la forme (ni table de cartes, ni bandeau noir, ni « Deux métiers réunis », ni « Et chez vous ? »).
+1. Saison + Photo, 13 janvier : fait, à valider.
+2. Site + Outil, 20 janvier : la location de planches, un samedi à 10 h. Les papiers s'empilent (« Qui a la jaune ? »), puis se rangent un par un. À retenir : le site prend les réservations, l'outil tient la journée. Remplace la boulangerie.
+3. Saison + Outil, 27 janvier : le but de la 37e minute dans un club. Montrer d'abord l'identité dessinée pour toute la saison, puis le visuel du match : jamais laisser croire à une création en deux secondes.
+Le loto du village passe au 3 février, et la suite de l'ordre ci-dessous se décale.
+
 ## Les huit formats
 | Format | Ce qu'on voit | Ce que la personne se dit | Métier |
 |---|---|---|---|
