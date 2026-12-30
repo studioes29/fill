@@ -16,7 +16,7 @@ PAGES={
 'collectivites/index.html':('collectivites',S,'La communication<br>de votre commune','tenue chaque mois','Mairies et intercommunalités, dès 490 € par mois',[im('lz-horaires',1000,70,250,4),im('lz-affiche',716,196,282,-4)]),
 'entreprises/index.html':('entreprises',C,'La communication<br>de votre entreprise','sans recruter','PME, commerces et artisans, dès 490 € par mois',[im('ro-recrute',1004,64,250,4),im('ro-affiche',728,184,280,-4)]),
 'formules/index.html':('formules',E,'Trois formules','un prix fixe','Premier mois sans engagement',['prix']),
-'relais/index.html':('relais',LP,'Le poste est vide','la communication<br>continue','Relais, 690 € par semaine',['absence']),
+'relais/index.html':('relais',LP,'La communication<br>continue','pendant une absence','Relais, 690 € par semaine',['absence']),
 'exemples/index.html':('creations',S,'Ce que vous<br>recevez','support par support','Affiches, publications, lettres, bulletins',[im('x-kakemono',1048,40,180,4),im('ro-affiche',838,300,226,3),im('lz-mole',596,58,226,-4),im('lz-horaires',826,24,216,-2),im('lz-affiche',606,336,222,2)]),
 'fonctionnement/index.html':('methode',L,'Un circuit court','quatre messages','Vous écrivez, vous relisez, Fill fait le reste',['message']),
 'diagnostic-express/index.html':('bilan',LP,'Votre<br>communication','est-elle à jour ?','Le bilan en une minute, gratuit',['bilan']),

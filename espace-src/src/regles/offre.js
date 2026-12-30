@@ -312,7 +312,7 @@ var offreJson = {
     "semaines_min": 2,
     "delai_demarrage": "24 h",
     "delai": "1 jour ouvré pour les demandes courantes, 3 jours ouvrés pour les créations, urgences sans majoration",
-    "promesse": "Le poste est vide, la communication continue.",
+    "promesse": "Pendant une absence, la communication continue.",
     "points": [
       "Opérationnel sous 24 h après l’accord",
       "Urgences sans majoration",
