@@ -1,0 +1,16 @@
+# « Votre prochaine affiche est déjà dans vos photos » (32 s)
+
+Tiré du duo Saison + Photo, sans la table de cartes ni le bandeau. À valider par Ewen (30 décembre 2026).
+
+- **Pour qui** : une salle, un festival, une association qui a des photos et une saison à annoncer.
+- **Le problème, en deux secondes** : il faut une affiche, et les photos dorment.
+- **Ce qu'on explique** : on repère un détail, on ne garde que lui, il devient l'affiche, puis chaque soirée se décline.
+- **Ce qu'on en retient** : vos photos d'hier font votre prochaine saison.
+
+Aucun visage : le bas de la photo passe dans l'ombre, le public y est flou. Le Contrepoids est une salle imaginaire, à dire dans la légende.
+
+## Refaire
+1. Cloner `studioes29/site` dans `/home/claude/site` (photos dans `p/`), modèle RealESRGAN_x4plus.pth dans `/tmp/sr`, `pip install torch brotli`, `mkdir -p t /tmp/w`.
+2. `python3 sr.py <photo> x0 y0 x1 y1 /tmp/w/<nom>.png` :
+   pub-festidreuz-7 0 0 420 480 a1 ; pub-festidreuz-7 400 0 825 480 a2 ; pub-petites-folies-8 770 90 1050 480 b1 ; pub-festidreuz-8 140 180 340 470 c1 ; pub-eucalyptus-8 240 230 450 620 d1 ; pub-eucalyptus-2 390 240 700 721 e1.
+3. `python3 decl.py` (affiches dans `t/`), `python3 reel.py pl 0 0 48 12 planche.jpg`, `python3 reel.py im 3 12 24`, `python3 reel.py film <dossier> [début fin]` (4 minutes à trois processus), puis ffmpeg depuis les PNG.
