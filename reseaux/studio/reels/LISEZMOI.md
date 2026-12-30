@@ -60,6 +60,9 @@ Le loto du village passe au 3 février, et la suite de l'ordre ci-dessous se dé
 - **20 à 25 secondes**, montées sur un tempo régulier (demi-seconde). Le rythme vient des images, jamais des textes : cinq phrases au plus, chacune affichée une demi-seconde par mot et au moins 2,5 s (sauf un mot ou deux), 30 images par seconde. La première image est la couverture : elle se comprend seule.
 - Studio ES ne parle pas comme Fill : pas de question sur l'organisation du client (« Qui les fait, chez vous ? »).
 
+- **Aucun signe qui puisse passer pour religieux ou politique**, même par hasard : étoile, croix, croissant, étoile rouge, poing, drapeau (Ewen, 31 décembre, à propos de l'étoile de « Polaire », devenue « Averse », un parapluie). Vaut aussi pour les visuels inventés.
+- **Identité des titres : en essai** (`photo-affiche/essai_titre.py`, à valider par Ewen) : un mot géant par écran (Bricolage 800, serré à -0,032, toute la largeur), derrière l'objet ; le reste de la phrase en petit italique fin (Urbanist 350, 92 px) au-dessus ; crème ou noir seulement.
+
 ## Refusé par Ewen
 - « Sept lumières » (30 déc.) : une suite de belles photos, sans rien apprendre ni apporter. Une série de photos n'est pas un sujet.
 - « Une chaise » (30 déc.), trois versions : voir plus haut.

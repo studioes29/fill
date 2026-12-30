@@ -54,7 +54,13 @@ if __name__=='__main__':
     aff('spirale',NO,main('pub-festidreuz-8',6.5,85,35,p2,noir=1),[t],OR,'Tournis','Samedi 13 novembre',CR)
     t=[(x+132,y) for x,y in ([(806,1200),(806,1186)]+an([(640,1010),(850,960),(560,640),(900,700),(860,440),(1110,730),(1370,540),(1270,850),(1530,900),(1240,1080),(1330,1240)])+[(1110,1430),(1104,1444)])]
     aff('eclair',OR,main('pub-eucalyptus-8',6,196,98,p3,lo=30,am=190.),[t],NO,'Court-jus','Vendredi 21 janvier',NO)
-    c=(960,810);r=400;q=[(c[0]+r*math.sin(math.radians(a)),c[1]-r*math.cos(math.radians(a))) for a in(150,5,-138,76,-70)]
-    t=[(1085,1262),(1088,1245),(1120,1215)]+an(q)+[(q[0][0]-20,q[0][1]-6),(q[0][0]+34,q[0][1]+40)]
-    aff('etoile',NO,main('pub-eucalyptus-2',4,309,-36,p4,lo=26,am=170.),[t],OR,'Polaire','Samedi 18 mars',CR)
-    cv2.imwrite('/tmp/w/d.jpg',np.vstack([np.hstack([cv2.resize(cv2.imread(f't/{n}.jpg'),(600,800),interpolation=3) for n in g]) for g in(('main','ballon','eclair'),('spirale','etoile','brochure'))]));cv2.imwrite('/tmp/w/ph.jpg',cv2.resize(cv2.imread('t/photo.png'),None,fx=.6,fy=.6,interpolation=3))
+    # « Averse » : un parapluie. Jamais d'etoile, de croix, de croissant ni d'autre signe lisible comme religieux ou politique
+    fe=lambda xa,xb,y,h:[(xa+(xb-xa)*u,y-h*math.sin(math.pi*u)) for u in(.12,.3,.5,.7,.88)]
+    ba=930;xs=(520,797,1073,1350,1600)
+    dome=[(xs[0]+(xs[4]-xs[0])*(1-math.cos(a))/2,ba-500*math.sin(a)) for a in np.linspace(math.pi,0,15)]
+    t=[(1085,1262),(1086,1246),(1080,1140),(1072,1000),(1066,800),(1060,600),(1060,455),(1060,400),(1060,380)]
+    q=[]
+    for a,b_ in zip(xs,xs[1:]):q+=[(a,ba)]*3+fe(a,b_,ba,74)
+    t2=[(1060,430)]*3+dome[6:0:-1]+[(xs[4],ba)]*3+q[::-1]+[(xs[0],ba)]*3+dome[13:7:-1]+[(1060,430)]*3
+    aff('averse',NO,main('pub-eucalyptus-2',4,309,-36,p4,lo=26,am=170.),[t,t2],OR,'Averse','Samedi 18 mars',CR)
+    cv2.imwrite('/tmp/w/d.jpg',np.vstack([np.hstack([cv2.resize(cv2.imread(f't/{n}.jpg'),(600,800),interpolation=3) for n in g]) for g in(('main','ballon','eclair'),('spirale','averse','brochure'))]));cv2.imwrite('/tmp/w/ph.jpg',cv2.resize(cv2.imread('t/photo.png'),None,fx=.6,fy=.6,interpolation=3))

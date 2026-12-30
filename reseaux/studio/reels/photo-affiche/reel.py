@@ -11,13 +11,13 @@ def io(u):return u*u*u*(u*(6*u-15)+10)
 def out(u):return 1-(1-u)**4
 # ---------- images du monde : l'affiche fait 1080 x 1440, son coin haut gauche est en (x,y)
 A={}
-for n in('main','ballon','eclair','spirale','etoile','brochure'):
+for n in('main','ballon','eclair','spirale','averse','brochure'):
     d=np.load(ICI+f't/{n}.npz');A[n]=dict(nu=d['nu'].astype(np.float32),pl=d['plein'].astype(np.float32),o=d['o'])
 BAS=cv2.imread(ICI+'t/bas.png').astype(np.float32)
 SANS=cv2.imread(ICI+'t/main_sans.png').astype(np.float32)
 PX,PY=1184,1532
-ORD=['main','ballon','spirale','eclair','etoile','brochure']                  # une rangee de soirees, puis le mur dessous
-MUR=[ORD+['ballon'],['spirale','brochure','etoile','main','eclair','ballon','etoile'],['eclair','etoile','brochure','ballon','main','spirale','brochure'],['ballon','spirale','main','brochure','eclair','etoile','main']]
+ORD=['main','ballon','spirale','eclair','averse','brochure']                  # une rangee de soirees, puis le mur dessous
+MUR=[ORD+['ballon'],['spirale','brochure','averse','main','eclair','ballon','averse'],['eclair','averse','brochure','ballon','main','spirale','brochure'],['ballon','spirale','main','brochure','eclair','averse','main']]
 petit={n:dict(nu=cv2.resize(d['nu'],None,fx=.3,fy=.3,interpolation=cv2.INTER_AREA),pl=cv2.resize(d['pl'],None,fx=.3,fy=.3,interpolation=cv2.INTER_AREA),o=cv2.resize(d['o'],None,fx=.3,fy=.3,interpolation=cv2.INTER_NEAREST)) for n,d in A.items()}
 PHOTO=cv2.imread(ICI+'t/photo.png').astype(np.float32)   # k=3.24 px par pixel d'origine
 PXY=((0-270)*2.7,215*2.7);PK=2.7/3.24
@@ -26,7 +26,7 @@ BK=SANS[60:700,60:700].mean((0,1));_n=np.tile(np.vstack([SANS[60:700,60:760]-BK]
 def noir():return BK+_n
 # ---------- temps : tout tombe sur la demi-seconde (120 battements par minute)
 DUREE=24.;TC=3.5;TN=4.95;TE=6.0;DE=2.0;TR=8.0;TS=11.5;TF=16.;TL=19.
-SOI=[('ballon',11.5),('spirale',13.),('eclair',14.),('etoile',15.)]
+SOI=[('ballon',11.5),('spirale',13.),('eclair',14.),('averse',15.)]
 def vue(cx,cy,s):return np.array([cx,cy,np.log(s)])
 def vif(u):return u**3/(u**3+(1-u)**2.2+1e-9)            # part net, se pose en douceur
 OUV=vue(560,760,.68)
