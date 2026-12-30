@@ -30,4 +30,5 @@ Demande d'Ewen : au moins un réel monté par semaine, au niveau du réel du bil
 - Moteur : `une-date/` (lancer de rayons en C, cartes et papiers posés dans un décor, caméra à étapes). `bash une-date/installer.sh`, puis recopier `sc.py` et `tex.py` dans un nouveau dossier et changer les faces, la scène et la caméra. Toutes les fonctions utiles sont dans `reel/table3/sc2.py`.
 - Ordre : faces (`tex.py`), planche rapide (`python3 sc.py pl 24 8 planche.jpg`), corrections, images en grand aux moments lus (`python3 sc.py im 0.3 2.5 …`), puis le film (`python3 sc.py film k`, reprend où il s'est arrêté, environ 15 secondes par image sur deux cœurs), puis `enc.sh`.
 - Le film se calcule par tranches au premier plan (590 secondes), jamais en tâche de fond laissée seule.
+- En base, mettre `rappel = true` : la musique se choisit dans Instagram, au rappel sur le téléphone d'Ewen. Dire dans la légende quand la salle, le commerce ou le comité est imaginaire.
 - Regarder la planche du film fini en entier : fautes, textes coupés, cartes translucides, saut entre deux images.
