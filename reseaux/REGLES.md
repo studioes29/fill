@@ -105,3 +105,16 @@ Décision d'Ewen : à partir des prochains posts proposés, le format est le ré
 - Un réel par sujet, une histoire portée par un papier que tout le monde connaît (CV, notes autocollantes, notice).
 - Comprendre avant tout : une situation vécue, puis une seule transformation montrée du début à la fin. Un réel qui aligne des étiquettes a été rejeté (« j'ai rien compris »).
 - Musique connue et dans la tendance, choisie à la programmation, jamais une musique libre de droits sans énergie.
+
+## 30 décembre 2026, au soir : deux réels par semaine, et rien d'autre (l'emporte sur ce qui précède en cas de contradiction)
+
+- Demande d'Ewen : sur Fill, deux réels par semaine, le mardi et le jeudi. Plus de posts ni de carrousels, « La com de <mois> » comprise : elle devient un réel. Les carrousels déjà programmés jusqu'au 14 janvier partent comme prévu.
+- **Aucun prix affiché dans la vidéo ni dans la légende**, dernière carte comprise : le logo, la promesse, fill.studioes.fr. On vend par la démonstration.
+- Les formats se relaient, jamais deux fois de suite le même. Des formats propres à Fill, proposés à Ewen le 30 décembre :
+  1. **Le mot devient l'affiche** : un message ordinaire se transforme en visuel.
+  2. **Le papier que tout le monde connaît** : un CV, une notice, un mot scotché sur une porte raconte une situation.
+  3. **Dans l'Espace Fill** : une vraie fonction, du premier au dernier geste (déposer une demande, corriger sur l'image, suivre, retrouver un fichier).
+  4. **Une semaine tenue** : du lundi au vendredi, ce qui sort pour une commune ou une entreprise, pendant qu'on y fait autre chose.
+  5. **Trois lecteurs** : la même information, écrite pour un parent, un commerçant et un nouvel arrivant.
+  6. **Pendant l'absence** : un bureau vide, une communication qui continue.
+- Ewen valide tous les contenus, Fill et Studio ES, en une fois, **le mardi matin**. Un réel doit donc être prêt au plus tard le lundi soir, au moins une semaine avant sa parution.
