@@ -1,8 +1,10 @@
 # Fabrique dans t/ : la photo agrandie, l'affiche de saison, les affiches de soiree, la brochure (nu, encre, ordre du trait)
 from main import *
 import main as M_,math
-Z4={}
+import os
+Z4={};ORIG={'pub-festidreuz-7':'/tmp/w/orig.jpg'}
 def x4(f,morceaux):
+    if f in ORIG and os.path.exists(ORIG[f]):Z4[f]=cv2.resize(cv2.imread(ORIG[f]),(3300,4400),interpolation=cv2.INTER_CUBIC).astype(np.float32);return Z4[f]          # le vrai fichier d'Ewen, plus besoin d'agrandir
     x=cv2.imread(P_+f+'.jpg');y=cv2.resize(x,None,fx=4,fy=4,interpolation=cv2.INTER_CUBIC).astype(np.float32)
     for n,a,b in morceaux:
         s=cv2.imread(f'/tmp/w/{n}.png').astype(np.float32);h,w=s.shape[:2];m=np.zeros((h,w),np.float32);m[24:-24 if b*4+h<y.shape[0] else h,(24 if a else 0):(-24 if a*4+w<y.shape[1] else w)]=1

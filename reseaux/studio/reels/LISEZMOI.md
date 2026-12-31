@@ -77,3 +77,10 @@ Le loto du village passe au 3 février, et la suite de l'ordre ci-dessous se dé
 - Nouveau réel : une nouvelle mise en scène, pas une copie avec d'autres images.
 - Regarder la planche du film fini en entier, deux images par seconde : fautes, textes qui se chevauchent au changement de plan, restes d'image, sauts.
 - En base : `rappel = false`. Ewen valide la vidéo sans son, y pose la musique et la renvoie ; c'est ce fichier qui est programmé, jamais le film muet. Dire dans la légende quand la salle, le commerce ou le comité est imaginaire.
+
+## Ce qui fait la patte (31 déc.)
+1. Une vraie photo d'Ewen, dans son fichier d'origine, plein écran, en couverture.
+2. Un seul grand mot par phrase, pris dans la profondeur (derrière les mains) ou dans la matière (peint sur un mur).
+3. Les cartes quand elles disent quelque chose : un métier est une carte, un duo est la réunion de deux cartes. Une affiche reste une affiche.
+4. Marges de 96 px.
+5. Pour les duos : la fusion des deux métiers doit être montrée et comprise avant la fin.

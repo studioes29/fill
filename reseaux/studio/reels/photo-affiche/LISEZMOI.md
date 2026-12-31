@@ -32,3 +32,11 @@ Retours sur la v4 : il préfère les visages au début ; « Studio ES photograph
 - La foule entière revient en couverture et dans les coupes (son choix, la question des visages lui a été posée).
 - Fin : « Toute une saison, / partie d'une seule photo. » puis le crédit « Photo et affiches : Studio ES ». Retour au cadrage de la première image, le film boucle.
 - Règle pour les suivants : la fin conclut l'histoire, elle ne présente pas une offre. Un crédit suffit à dire qui a fait quoi.
+
+## Version 6 (31 déc.) : `film6.py` (0 à 22 s) puis `cartes.py` (22 à 28 s), `lumiere.py` d'abord
+Retours sur la v5 : « beaucoup mieux », mais l'identité des cartes et l'explication de la fusion des deux formules avaient disparu, et le texte était trop près des bords.
+- **La fusion** : les cartes Photo et Saison (symboles nacrés de studioes.fr, gabarit exact, liseré 5/313, moteur des stories `r11.c`) se rejoignent, se retournent ensemble, et ne font plus qu'une carte « Saison + Photo » : la photo en couleur et le trait de l'affiche. Texte : « Deux métiers, / la même main. » L'encoche de la carte porte son nom, elle a donc un sens.
+- **Marges** : 96 px à gauche et à droite pour tous les textes et les affiches (58 avant). Italiques un peu plus gras.
+- **Photo d'origine** : 2843 x 3790, sur le Mac d'Ewen, CLIENTS/FESTIDREUZ 2026/sans fili/@Studio ES_04_07_Franglish-165.jpg. À copier dans `/tmp/w/orig.jpg`, ne jamais la déposer dans ce dépôt public.
+- Les murs du film reçoivent la lumière de fenêtre des stories, pour que tout appartienne au même lieu.
+- Attention : `decl.py` relit b1, c1, d1, e1 dans `/tmp/w/` ; ne rien écrire d'autre sous ces noms.
