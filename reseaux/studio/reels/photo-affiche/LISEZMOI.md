@@ -26,3 +26,9 @@ Aucun visage : le bas de la photo passe dans l'ombre, le public y est flou. Le C
 Même rythme et mêmes textes que la v3 (acceptés). Vrais pixels de la photo (plus de Real-ESRGAN dans les plans couleur), aucun visage reconnaissable au premier plan, « Averse » à la place de « Polaire ».
 Un grand mot par phrase : derrière les mains et derrière le couple de dos (`evenement-masque.png`), peint au rouleau sur le crépi. Affiches collées l'une sur l'autre, sans carte.
 Si l'original de Festidreuz arrive : le mettre à la place de `pub-festidreuz-7.jpg` (825 x 1100, même cadrage) et adapter `k`.
+
+## Version 5 (31 déc.) : `film5.py`
+Retours sur la v4 : il préfère les visages au début ; « Studio ES photographie vos événements et en fait vos affiches » fait trop pub ; la photo du couple de dos n'est pas une bonne vitrine.
+- La foule entière revient en couverture et dans les coupes (son choix, la question des visages lui a été posée).
+- Fin : « Toute une saison, / partie d'une seule photo. » puis le crédit « Photo et affiches : Studio ES ». Retour au cadrage de la première image, le film boucle.
+- Règle pour les suivants : la fin conclut l'histoire, elle ne présente pas une offre. Un crédit suffit à dire qui a fait quoi.
