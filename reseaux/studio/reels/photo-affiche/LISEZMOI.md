@@ -21,3 +21,8 @@ Aucun visage : le bas de la photo passe dans l'ombre, le public y est flou. Le C
 2. `python3 sr.py <photo> x0 y0 x1 y1 /tmp/w/<nom>.png` :
    pub-festidreuz-7 0 0 420 480 a1 ; pub-festidreuz-7 400 0 825 480 a2 ; pub-petites-folies-8 770 90 1050 480 b1 ; pub-festidreuz-8 140 180 340 470 c1 ; pub-eucalyptus-8 240 230 450 620 d1 ; pub-eucalyptus-2 390 240 700 721 e1.
 3. `python3 decl.py` (affiches dans `t/`), `python3 reel.py pl 0 0 48 12 planche.jpg`, `python3 reel.py im 3 12 24`, `python3 reel.py film <dossier> [début fin]` (4 minutes à trois processus), puis ffmpeg depuis les PNG.
+
+## Version 4 (31 déc.) : `film4.py`, la photo d'abord
+Même rythme et mêmes textes que la v3 (acceptés). Vrais pixels de la photo (plus de Real-ESRGAN dans les plans couleur), aucun visage reconnaissable au premier plan, « Averse » à la place de « Polaire ».
+Un grand mot par phrase : derrière les mains et derrière le couple de dos (`evenement-masque.png`), peint au rouleau sur le crépi. Affiches collées l'une sur l'autre, sans carte.
+Si l'original de Festidreuz arrive : le mettre à la place de `pub-festidreuz-7.jpg` (825 x 1100, même cadrage) et adapter `k`.
